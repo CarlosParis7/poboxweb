@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight, Box, ShieldCheck, Zap, Globe, Clock } from 'lucide-react';
 import FloatingBoxes from './FloatingBoxes';
 
-const Hero = ({ onOpenModal }) => {
+const Hero = ({ onOpenModal, onOpenDemoModal }) => {
     const benefits = [
         { icon: Zap, title: "Rapidez", text: "Envíos expresos sin esperas." },
         { icon: ShieldCheck, title: "Seguro", text: "Tus paquetes protegidos al 100%." },
@@ -21,30 +21,36 @@ const Hero = ({ onOpenModal }) => {
                     </div>
 
                     <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight text-white mb-2">
-                        Abre tu <br />
+                        El sistema que <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-white drop-shadow-lg">
-                            casillero
+                            centraliza
                         </span> <br />
-                        en minutos.
+                        paquetes, clientes y cobros.
                     </h1>
 
                     <p className="text-lg md:text-xl text-text-muted max-w-xl leading-relaxed">
-                        La plataforma logística del futuro. Recibe, rastrea y gestiona tus paquetes internacionales desde un solo lugar con nuestra tecnología de punta.
+                        Diseñado para empresas de PO Box y logística que quieren reducir errores, automatizar la facturación y dar rastreo profesional a sus clientes.
                     </p>
 
                     <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-4">
                         <button
-                            onClick={onOpenModal}
+                            onClick={onOpenDemoModal}
                             className="bg-primary hover:bg-primary-glow text-white px-8 py-4 rounded-full text-base font-bold transition-all shadow-[0_0_30px_rgba(47,123,255,0.4)] hover:shadow-[0_0_40px_rgba(47,123,255,0.6)] hover:-translate-y-1 flex items-center justify-center gap-2"
                         >
-                            Abrir casillero gratis
+                            Solicitar demo
                             <ArrowRight className="w-5 h-5" />
                         </button>
                         <a href="#servicios" className="px-8 py-4 rounded-full text-white font-semibold border border-white/20 hover:bg-white/5 transition-all flex items-center justify-center gap-2">
                             <Box className="w-5 h-5" />
-                            Ver servicios
+                            Ver funciones de la plataforma
                         </a>
                     </div>
+                    <button
+                        onClick={onOpenModal}
+                        className="mt-6 text-sm text-text-muted hover:text-white transition-colors underline decoration-primary/50 hover:decoration-primary"
+                    >
+                        ¿Eres cliente final? Abrir casillero gratis
+                    </button>
                 </div>
 
                 {/* Right Column: Visual */}

@@ -3,12 +3,12 @@ import { Plane, Ship, Package, Briefcase, RefreshCw, Shield } from 'lucide-react
 
 const Services = () => {
     const services = [
-        { icon: Package, title: "Casillero USA", desc: "Dirección física en Miami para tus compras online." },
-        { icon: Plane, title: "Carga Aérea", desc: "Envíos rápidos de 3 a 5 días hábiles." },
-        { icon: Ship, title: "Carga Marítima", desc: "Ideal para cargas pesadas o voluminosas." },
-        { icon: Briefcase, title: "Consolidación", desc: "Junta varios paquetes en un solo envío y ahorra." },
-        { icon: RefreshCw, title: "Reempaque", desc: "Protección extra para artículos frágiles." },
-        { icon: Shield, title: "Seguro de Carga", desc: "Cobertura contra pérdida o daño total." },
+        { icon: Package, title: "Gestión de casilleros USA desde el sistema", desc: "Asigna direcciones y casilleros virtuales a tus clientes de forma automática." },
+        { icon: Plane, title: "Control de carga aérea con seguimiento y facturación", desc: "Monitorea guías aéreas y genera facturas por peso y volumen." },
+        { icon: Ship, title: "Gestión de carga marítima pesada y volumétrica", desc: "Administra contenedores, carga suelta y documentación aduanera." },
+        { icon: Briefcase, title: "Consolidación inteligente desde la plataforma", desc: "Agrupa múltiples paquetes de un cliente en un solo envío optimizado." },
+        { icon: RefreshCw, title: "Reempaque con control y registro", desc: "Registra servicios de reempaque y materiales directamente en la orden." },
+        { icon: Shield, title: "Seguro integrado al proceso logístico", desc: "Gestiona primas, coberturas y reclamos desde el dashboard." },
     ];
 
     return (

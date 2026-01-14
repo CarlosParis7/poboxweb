@@ -57,9 +57,12 @@ const Tracking = () => {
             <div className="max-w-3xl mx-auto">
                 <div className="text-center mb-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted text-xs font-bold tracking-wider uppercase mb-4">
-                        Rastreo en tiempo real
+                        Portal de Rastreo
                     </div>
-                    <h2 className="text-3xl md:text-5xl font-bold text-white">¿Dónde está mi paquete?</h2>
+                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Así rastrean tus clientes sus paquetes</h2>
+                    <p className="text-text-muted text-lg max-w-2xl mx-auto">
+                        Un portal profesional que reduce consultas y mejora la experiencia del cliente.
+                    </p>
                 </div>
 
                 {/* Search Bar */}
@@ -82,6 +85,11 @@ const Tracking = () => {
                             </>
                         )}
                     </button>
+                </div>
+                <div className="text-center -mt-8 mb-12">
+                    <p className="text-sm text-text-muted/60">
+                        Esto es lo que verán tus clientes al rastrear sus envíos.
+                    </p>
                 </div>
 
                 {/* Results */}

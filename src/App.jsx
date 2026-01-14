@@ -2,13 +2,17 @@ import React, { useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
+import PlatformFeatures from './components/PlatformFeatures';
 import Services from './components/Services';
 import Tracking from './components/Tracking';
 import Contact from './components/Contact';
 import Modal from './components/Modal';
+import DemoModal from './components/DemoModal';
+import CallToAction from './components/CallToAction';
 
 function App() {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
 
     return (
         <div className="min-h-screen w-full relative overflow-x-hidden selection:bg-primary selection:text-white scroll-smooth">
@@ -20,13 +24,15 @@ function App() {
             </div>
 
             <div className="relative z-10 flex flex-col items-center w-full">
-                <Header onOpenModal={() => setIsModalOpen(true)} />
+                <Header onOpenModal={() => setIsModalOpen(true)} onOpenDemoModal={() => setIsDemoModalOpen(true)} />
 
                 <main className="w-full max-w-7xl px-4 md:px-8 space-y-24">
-                    <Hero onOpenModal={() => setIsModalOpen(true)} />
+                    <Hero onOpenModal={() => setIsModalOpen(true)} onOpenDemoModal={() => setIsDemoModalOpen(true)} />
+                    <PlatformFeatures onOpenDemoModal={() => setIsDemoModalOpen(true)} />
                     <About />
                     <Services />
                     <Tracking />
+                    <CallToAction onOpenDemoModal={() => setIsDemoModalOpen(true)} />
                     <Contact />
                 </main>
 
@@ -46,6 +52,7 @@ function App() {
             </div >
 
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+            <DemoModal isOpen={isDemoModalOpen} onClose={() => setIsDemoModalOpen(false)} />
         </div >
     );
 }

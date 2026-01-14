@@ -50,7 +50,7 @@ const FloatingBoxes = () => {
                         <div className="space-y-1">
                             <div className="flex justify-between text-[10px] text-text-muted uppercase font-semibold">
                                 <span>MIA</span>
-                                <span>MEX</span>
+                                <span>PA</span>
                             </div>
                             <div className="h-1.5 w-full bg-surface rounded-full overflow-hidden border border-white/5">
                                 <div className="h-full w-[70%] bg-gradient-to-r from-primary to-primary-glow relative overflow-hidden">
