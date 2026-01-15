@@ -1,14 +1,14 @@
 import React from 'react';
-import { Plane, Ship, Package, Briefcase, RefreshCw, Shield } from 'lucide-react';
+import { Plane, Ship, Package, Briefcase, RefreshCw, Shield, ArrowRight } from 'lucide-react';
 
-const Services = () => {
+const Services = ({ onOpenDemoModal }) => {
     const services = [
-        { icon: Package, title: "Gestión de casilleros USA desde el sistema", desc: "Asigna direcciones y casilleros virtuales a tus clientes de forma automática." },
-        { icon: Plane, title: "Control de carga aérea con seguimiento y facturación", desc: "Monitorea guías aéreas y genera facturas por peso y volumen." },
-        { icon: Ship, title: "Gestión de carga marítima pesada y volumétrica", desc: "Administra contenedores, carga suelta y documentación aduanera." },
-        { icon: Briefcase, title: "Consolidación inteligente desde la plataforma", desc: "Agrupa múltiples paquetes de un cliente en un solo envío optimizado." },
-        { icon: RefreshCw, title: "Reempaque con control y registro", desc: "Registra servicios de reempaque y materiales directamente en la orden." },
-        { icon: Shield, title: "Seguro integrado al proceso logístico", desc: "Gestiona primas, coberturas y reclamos desde el dashboard." },
+        { icon: Package, title: "Gestión de casilleros dentro del sistema", desc: "Asigna direcciones y casilleros virtuales a tus clientes de forma automática." },
+        { icon: Plane, title: "Control de envíos aéreos con seguimiento y facturación integrada", desc: "Monitorea guías aéreas y genera facturas por peso y volumen." },
+        { icon: Ship, title: "Módulo de asignación de carga marítima", desc: "Administra contenedores, carga suelta y documentación aduanera desde un solo panel." },
+        { icon: Briefcase, title: "Sistema de consolidación inteligente", desc: "Agrupa múltiples paquetes de un cliente en un solo envío optimizado con un click." },
+        { icon: RefreshCw, title: "Registro digital de reempaques", desc: "Control de inventario de materiales y servicios de reempaque en cada orden." },
+        { icon: Shield, title: "Panel de gestión de seguros", desc: "Administra primas, coberturas y reportes de siniestros centralizados." },
     ];
 
     return (
@@ -36,6 +36,16 @@ const Services = () => {
                         </a>
                     </div>
                 ))}
+            </div>
+
+            <div className="mt-16 text-center">
+                <button
+                    onClick={onOpenDemoModal}
+                    className="bg-primary hover:bg-primary-glow text-white px-8 py-4 rounded-full text-base font-bold transition-all shadow-[0_0_30px_rgba(47,123,255,0.4)] hover:shadow-[0_0_40px_rgba(47,123,255,0.6)] hover:-translate-y-1 inline-flex items-center gap-2"
+                >
+                    Solicitar demo
+                    <ArrowRight className="w-5 h-5" />
+                </button>
             </div>
         </section>
     );

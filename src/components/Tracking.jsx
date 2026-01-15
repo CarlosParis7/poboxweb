@@ -59,7 +59,7 @@ const Tracking = () => {
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted text-xs font-bold tracking-wider uppercase mb-4">
                         Portal de Rastreo
                     </div>
-                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Así rastrean tus clientes sus paquetes</h2>
+                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Así rastrean tus clientes sus envíos</h2>
                     <p className="text-text-muted text-lg max-w-2xl mx-auto">
                         Un portal profesional que reduce consultas y mejora la experiencia del cliente.
                     </p>

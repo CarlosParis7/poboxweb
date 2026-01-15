@@ -15,7 +15,7 @@ const About = () => {
     ];
 
     return (
-        <section id="nosotros" className="py-20 relative">
+        <section id="servicios" className="py-20 relative">
             <div className="flex flex-col md:flex-row gap-12 items-center mb-16">
                 <div className="md:w-1/2">
                     <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">

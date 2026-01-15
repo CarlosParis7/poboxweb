@@ -1,16 +1,60 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 
-const Header = ({ onOpenModal, onOpenDemoModal }) => {
+const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState('');
 
     const navLinks = [
         { name: 'Inicio', href: '#inicio' },
-        { name: 'Nosotros', href: '#nosotros' },
         { name: 'Servicios', href: '#servicios' },
         { name: 'Rastreo', href: '#rastreo' },
         { name: 'Contáctenos', href: '#contacto' },
     ];
+
+    const businessNavLinks = [
+        { name: 'Solución', href: '#solucion' },
+        { name: 'Cómo funciona', href: '#como-funciona' },
+        { name: 'Precios', href: '#precios' },
+    ];
+
+    useEffect(() => {
+        const handleScroll = () => {
+            // Dynamically choose links based on page type
+            const links = isBusinessPage ? businessNavLinks : navLinks;
+            const sections = links.map(link => link.href.substring(1));
+            const scrollPosition = window.scrollY + 100;
+
+            for (const sectionId of sections) {
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    const { offsetTop, offsetHeight } = element;
+                    if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+                        setActiveSection(sectionId);
+                        break;
+                    }
+                }
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [isBusinessPage]); // Add dependency on page type
+
+    const handleNavClick = (e, href) => {
+        e.preventDefault();
+        const element = document.querySelector(href);
+        if (element) {
+            const offsetTop = element.getBoundingClientRect().top + window.pageYOffset - 100;
+            window.scrollTo({
+                top: offsetTop,
+                behavior: 'smooth'
+            });
+            window.history.pushState(null, '', href);
+            setActiveSection(href.substring(1));
+            setIsMenuOpen(false);
+        }
+    };
 
     return (
         <header className="sticky top-6 z-40 mx-auto w-full max-w-7xl px-4 md:px-8">
@@ -24,25 +68,46 @@ const Header = ({ onOpenModal, onOpenDemoModal }) => {
                 </a>
 
                 {/* Desktop Nav */}
-                <div className="hidden md:flex items-center gap-8">
-                    {navLinks.map((link) => (
+                <nav className="hidden md:flex items-center bg-white/5 rounded-full p-1 border border-white/10 mr-8">
+                    <a
+                        href="/"
+                        className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${!isBusinessPage ? 'bg-white/10 text-white shadow-sm' : 'text-text-muted hover:text-white'}`}
+                    >
+                        Para Clientes
+                    </a>
+                    <a
+                        href="/empresas"
+                        className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${isBusinessPage ? 'bg-primary text-white shadow-[0_0_15px_rgba(47,123,255,0.4)]' : 'text-text-muted hover:text-white'}`}
+                    >
+                        Para Empresas
+                    </a>
+                </nav>
+
+                <nav className="hidden md:flex items-center gap-8">
+                    {(isBusinessPage ? businessNavLinks : navLinks).map((link) => (
                         <a
                             key={link.name}
                             href={link.href}
-                            className="text-sm font-medium text-text-muted hover:text-white transition-colors"
+                            onClick={(e) => !isBusinessPage && handleNavClick(e, link.href)}
+                            className={`text-sm font-medium transition-colors ${activeSection === link.href.substring(1)
+                                ? 'text-primary'
+                                : 'text-text-muted hover:text-white'
+                                }`}
                         >
                             {link.name}
                         </a>
                     ))}
-                </div>
+                </nav>
 
                 {/* CTA Desktop */}
-                <button
-                    onClick={onOpenDemoModal}
-                    className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all border border-white/10"
-                >
-                    Solicitar demo
-                </button>
+                {isBusinessPage && (
+                    <button
+                        onClick={onOpenDemoModal}
+                        className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all border border-white/10"
+                    >
+                        Solicitar demo
+                    </button>
+                )}
                 <button
                     onClick={onOpenModal}
                     className="hidden md:flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-[0_0_20px_rgba(47,123,255,0.3)] hover:shadow-[0_0_30px_rgba(47,123,255,0.5)] group"
@@ -62,22 +127,33 @@ const Header = ({ onOpenModal, onOpenDemoModal }) => {
                 {/* Mobile Menu */}
                 {isMenuOpen && (
                     <div className="absolute top-full left-0 right-0 mt-4 p-4 glass rounded-[24px] flex flex-col gap-4 md:hidden animate-in fade-in slide-in-from-top-4">
-                        {navLinks.map((link) => (
+                        {/* Nav Links */}
+                        {(isBusinessPage ? businessNavLinks : navLinks).map((link) => (
                             <a
                                 key={link.name}
                                 href={link.href}
-                                className="text-base font-medium text-text-muted hover:text-white py-2 border-b border-white/5 last:border-0"
-                                onClick={() => setIsMenuOpen(false)}
+                                className={`text-base font-medium py-2 border-b border-white/5 last:border-0 ${activeSection === link.href.substring(1)
+                                    ? 'text-white'
+                                    : 'text-text-muted hover:text-white'
+                                    }`}
+                                onClick={(e) => {
+                                    if (!isBusinessPage) handleNavClick(e, link.href);
+                                    else setIsMenuOpen(false);
+                                }}
                             >
                                 {link.name}
                             </a>
                         ))}
-                        <button
-                            onClick={() => { onOpenDemoModal(); setIsMenuOpen(false); }}
-                            className="w-full flex items-center justify-center gap-2 bg-white/10 text-white px-6 py-3 rounded-full font-semibold border border-white/10"
-                        >
-                            Solicitar demo
-                        </button>
+
+                        {isBusinessPage && (
+                            <button
+                                onClick={() => { onOpenDemoModal(); setIsMenuOpen(false); }}
+                                className="w-full flex items-center justify-center gap-2 bg-white/10 text-white px-6 py-3 rounded-full font-semibold border border-white/10"
+                            >
+                                Solicitar demo
+                            </button>
+                        )}
+
                         <button
                             onClick={() => { onOpenModal(); setIsMenuOpen(false); }}
                             className="w-full flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold mt-2"
