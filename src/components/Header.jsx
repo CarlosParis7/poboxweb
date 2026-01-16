@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -69,18 +70,18 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
 
                 {/* Desktop Nav */}
                 <nav className="hidden md:flex items-center bg-white/5 rounded-full p-1 border border-white/10 mr-8">
-                    <a
-                        href="/"
+                    <Link
+                        to="/"
                         className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${!isBusinessPage ? 'bg-white/10 text-white shadow-sm' : 'text-text-muted hover:text-white'}`}
                     >
                         Para Clientes
-                    </a>
-                    <a
-                        href="/empresas"
+                    </Link>
+                    <Link
+                        to="/empresas"
                         className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${isBusinessPage ? 'bg-primary text-white shadow-[0_0_15px_rgba(47,123,255,0.4)]' : 'text-text-muted hover:text-white'}`}
                     >
                         Para Empresas
-                    </a>
+                    </Link>
                 </nav>
 
                 <nav className="hidden md:flex items-center gap-8">
@@ -108,13 +109,15 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
                         Solicitar demo
                     </button>
                 )}
-                <button
-                    onClick={onOpenModal}
-                    className="hidden md:flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-[0_0_20px_rgba(47,123,255,0.3)] hover:shadow-[0_0_30px_rgba(47,123,255,0.5)] group"
-                >
-                    Abrir casillero gratis
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
+                {!isBusinessPage && (
+                    <button
+                        onClick={onOpenModal}
+                        className="hidden md:flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-[0_0_20px_rgba(47,123,255,0.3)] hover:shadow-[0_0_30px_rgba(47,123,255,0.5)] group"
+                    >
+                        Abrir casillero gratis
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </button>
+                )}
 
                 {/* Mobile Toggle */}
                 <button
@@ -154,13 +157,15 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
                             </button>
                         )}
 
-                        <button
-                            onClick={() => { onOpenModal(); setIsMenuOpen(false); }}
-                            className="w-full flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold mt-2"
-                        >
-                            Abrir casillero gratis
-                            <ArrowRight className="w-4 h-4" />
-                        </button>
+                        {!isBusinessPage && (
+                            <button
+                                onClick={() => { onOpenModal(); setIsMenuOpen(false); }}
+                                className="w-full flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold mt-2"
+                            >
+                                Abrir casillero gratis
+                                <ArrowRight className="w-4 h-4" />
+                            </button>
+                        )}
                     </div>
                 )}
             </nav>
