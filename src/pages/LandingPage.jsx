@@ -12,6 +12,8 @@ import DemoModal from '../components/DemoModal';
 
 import BrandMarquee from '../components/BrandMarquee';
 
+import Pricing from '../components/Pricing';
+
 const LandingPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
@@ -37,6 +39,7 @@ const LandingPage = () => {
 
                 <main className="w-full max-w-7xl px-4 md:px-8 space-y-24 mt-24">
                     <Tracking />
+                    <Pricing />
                     <Contact />
                 </main>
 

@@ -15,10 +15,7 @@ const Hero = ({ onOpenModal }) => {
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center w-full mb-20">
                 {/* Left Column: Content */}
                 <div className="flex flex-col items-start gap-6 relative z-10 order-2 lg:order-1">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-wider uppercase animate-fade-in-up">
-                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                        Compras Online
-                    </div>
+
 
                     <h1 className="text-5xl md:text-7xl font-bold leading-[1.1] tracking-tight text-white mb-2">
                         Compra en el extranjero y <br />

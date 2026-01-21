@@ -38,15 +38,7 @@ const Services = ({ onOpenDemoModal }) => {
                 ))}
             </div>
 
-            <div className="mt-16 text-center">
-                <button
-                    onClick={onOpenDemoModal}
-                    className="bg-primary hover:bg-primary-glow text-white px-8 py-4 rounded-full text-base font-bold transition-all shadow-[0_0_30px_rgba(47,123,255,0.4)] hover:shadow-[0_0_40px_rgba(47,123,255,0.6)] hover:-translate-y-1 inline-flex items-center gap-2"
-                >
-                    Solicitar demo
-                    <ArrowRight className="w-5 h-5" />
-                </button>
-            </div>
+
         </section>
     );
 };
