@@ -255,7 +255,7 @@ const BusinessLanding = () => {
                             <span className="text-xl font-bold text-white">BoxExpress</span>
                             <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-text-muted">BUSINESS</span>
                         </div>
-                        <p className="text-text-muted">© 2024 BoxExpress. Soluciones para logística moderna.</p>
+                        <p className="text-text-muted">© 2026 BoxExpress. Soluciones para logística moderna.</p>
                     </div>
                 </footer>
             </main>

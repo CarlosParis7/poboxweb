@@ -45,7 +45,7 @@ const LandingPage = () => {
 
                 <footer className="w-full py-12 mt-24 border-t border-white/10 relative z-10 bg-[#0B1220]/80 backdrop-blur-md">
                     <div className="container mx-auto px-4 text-center">
-                        <p className="text-text-muted">© 2024 BoxExpress. Todos los derechos reservados.</p>
+                        <p className="text-text-muted">© 2026 BoxExpress. Todos los derechos reservados.</p>
                     </div>
                 </footer>
             </div>
