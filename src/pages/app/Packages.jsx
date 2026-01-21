@@ -1,0 +1,89 @@
+import React from 'react';
+import { Package, Search, Filter, Plus } from 'lucide-react';
+import { packages } from '../../data/mockData';
+
+const Packages = () => {
+    return (
+        <div className="space-y-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-white mb-2">Paquetes</h1>
+                    <p className="text-text-muted">Gestiona el inventario, estados y envíos.</p>
+                </div>
+                <button className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2">
+                    <Plus size={20} />
+                    Registrar Paquete
+                </button>
+            </div>
+
+            {/* Filters Bar */}
+            <div className="glass-card p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center">
+                <div className="relative flex-1 w-full">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} />
+                    <input
+                        type="text"
+                        placeholder="Buscar por tracking, cliente..."
+                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                    />
+                </div>
+                <div className="flex gap-2 w-full md:w-auto">
+                    <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors">
+                        <Filter size={18} />
+                        Filtros
+                    </button>
+                    <select className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer">
+                        <option>Todos los estados</option>
+                        <option>En Almacén</option>
+                        <option>En Tránsito</option>
+                        <option>Entregado</option>
+                    </select>
+                </div>
+            </div>
+
+            {/* Packages Table */}
+            <div className="glass-card rounded-2xl overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="bg-white/5 border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
+                                <th className="py-4 px-6 font-semibold">Tracking ID</th>
+                                <th className="py-4 px-6 font-semibold">Cliente</th>
+                                <th className="py-4 px-6 font-semibold">Tipo</th>
+                                <th className="py-4 px-6 font-semibold">Fecha</th>
+                                <th className="py-4 px-6 font-semibold">Peso</th>
+                                <th className="py-4 px-6 font-semibold">Estado</th>
+                                <th className="py-4 px-6 font-semibold text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody className="text-sm divide-y divide-white/5">
+                            {packages.map((pkg) => (
+                                <tr key={pkg.id} className="hover:bg-white/5 transition-colors group">
+                                    <td className="py-4 px-6 text-white font-mono font-medium">{pkg.id}</td>
+                                    <td className="py-4 px-6 text-white">{pkg.client}</td>
+                                    <td className="py-4 px-6 text-text-muted">{pkg.type}</td>
+                                    <td className="py-4 px-6 text-text-muted">{pkg.date}</td>
+                                    <td className="py-4 px-6 text-text-muted">{pkg.weight}</td>
+                                    <td className="py-4 px-6">
+                                        <span className={`px-3 py-1 rounded-full text-xs font-bold 
+                                            ${pkg.status === 'Entregado' ? 'bg-green-500/10 text-green-500' :
+                                                pkg.status === 'En Tránsito' ? 'bg-blue-500/10 text-blue-500' :
+                                                    pkg.status === 'En Almacén' ? 'bg-purple-500/10 text-purple-500' :
+                                                        'bg-yellow-500/10 text-yellow-500'
+                                            }`}>
+                                            {pkg.status}
+                                        </span>
+                                    </td>
+                                    <td className="py-4 px-6 text-right">
+                                        <button className="text-primary hover:text-white font-medium text-sm">Editar</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Packages;
