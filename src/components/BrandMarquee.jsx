@@ -4,33 +4,30 @@ import { motion } from 'framer-motion';
 const brands = [
     { name: "Amazon", logo: "/brands/Amazon-Logo-White-Transparent.png" },
     { name: "eBay", logo: "/brands/ebay.svg" },
-    { name: "Target" },
+    { name: "Target", logo: "/brands/Target_logo.svg.png" },
     { name: "Nike", logo: "/brands/nikePNG.png" },
     { name: "Adidas", logo: "/brands/Adidas_logo.png" },
     { name: "Apple", logo: "/brands/Apple_logo_black.svg.png" },
-    { name: "AliExpress" },
-    { name: "Temu" },
-    { name: "Sephora" },
+    { name: "AliExpress", logo: "/brands/Aliexpress_logo.svg.png" },
+    { name: "Copart", logo: "/brands/Copart_logo.svg.png" },
+    { name: "Sephora", logo: "/brands/sephora-logo.svg" },
     { name: "Zara", logo: "/brands/Zara_(retailer)-Logo.wine.svg" },
     { name: "ASOS", logo: "/brands/ASOS_(retailer)-Logo.wine.svg" },
     { name: "H&M", logo: "/brands/hm.svg" },
     { name: "Ikea", logo: "/brands/Ikea logo.png" },
     { name: "StockX", logo: "/brands/StockX_logo.svg.png" },
     { name: "Gymshark", logo: "/brands/Gymshark-Logo.svg" },
-    { name: "Michael Kors" },
+    { name: "Michael Kors", logo: "/brands/Michael_Kors_(brand)_logo.svg.png" },
     { name: "Shein", logo: "/brands/shein-1.svg" },
-    { name: "Alibaba", logo: "/brands/alibaba-svgrepo-com.svg" },
-    { name: "Walmart" },
-    { name: "Best Buy" },
-    { name: "Costco" },
-    { name: "Wayfair" },
-    { name: "Macy's" },
-    { name: "Lowe's" }
+    { name: "Alibaba", logo: "/brands/alibaba-com-logo-png_seeklogo-6545.png" },
+    { name: "Walmart", logo: "/brands/Walmart_logo_(2025;_Alt).svg.png" },
+    { name: "Best Buy" }
 ];
 
 const BrandCard = ({ brand }) => {
     const isApple = brand.name === 'Apple';
-    const isDarkLogo = ['Adidas', 'Nike', 'Zara', 'ASOS', 'StockX', 'Gymshark'].includes(brand.name); // Optional: Pre-invert other black logos if they are hard to see, but sticking to user request first.
+    const isTarget = brand.name === 'Target'; // Specific check for Target
+    const isDarkLogo = ['Adidas', 'Nike', 'Zara', 'ASOS', 'StockX', 'Gymshark', 'Sephora', 'Michael Kors', 'Alibaba'].includes(brand.name); // Added Alibaba back
 
     return (
         <div className="flex-shrink-0 mx-4 w-60 h-32 bg-[#0b1220] border border-white/5 rounded-2xl flex items-center justify-center group hover:border-primary/50 hover:bg-white/5 transition-all cursor-default relative overflow-hidden shadow-lg hover:shadow-primary/20">
@@ -41,7 +38,7 @@ const BrandCard = ({ brand }) => {
                 <img
                     src={brand.logo}
                     alt={brand.name}
-                    className={`${isApple ? 'h-10 md:h-12' : 'h-16 md:h-20'} w-auto max-w-[85%] object-contain opacity-60 group-hover:opacity-100 transition-all duration-300 relative z-10 
+                    className={`${isApple ? 'h-8 md:h-10' : isTarget ? 'h-14 md:h-18' : 'h-12 md:h-16'} w-auto max-w-[80%] object-contain opacity-60 group-hover:opacity-100 transition-all duration-300 relative z-10 
                         ${(isApple || isDarkLogo) ? 'brightness-0 invert' : 'grayscale group-hover:grayscale-0'}
                     `}
                 />
