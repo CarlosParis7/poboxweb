@@ -27,11 +27,11 @@ const BusinessLanding = () => {
                             SOLUCIÓN PARA EMPRESAS
                         </span>
                         <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-gray-400">
-                            El sistema que elimina el <br className="hidden md:block" />
-                            <span className="text-primary">caos operativo</span> en PO Box.
+                            Control, Automatización y <br className="hidden md:block" />
+                            <span className="text-primary">Escala Masiva</span> para tu Logística.
                         </h1>
                         <p className="text-xl md:text-2xl text-text-muted mb-10 max-w-3xl mx-auto leading-relaxed">
-                            Centraliza paquetes, clientes y cobros en un solo sistema. Diseñado para empresas que hoy operan con Excel, WhatsApp y procesos manuales.
+                            Sistema integral para empresas de PO Box y logística. Centraliza operaciones, facturación, paquetes y clientes en una sola plataforma.
                         </p>
 
                         <div className="flex flex-col md:flex-row gap-4 justify-center items-center mb-6">
@@ -41,42 +41,18 @@ const BusinessLanding = () => {
                             >
                                 Solicitar demo
                             </button>
-                            <button className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-full font-medium text-lg border border-white/10 transition-all flex items-center gap-2">
+                            <a href="#como-funciona" className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-full font-medium text-lg border border-white/10 transition-all flex items-center gap-2">
                                 Ver cómo funciona <ArrowRight size={20} />
-                            </button>
+                            </a>
                         </div>
                         <p className="text-sm text-text-muted flex items-center justify-center gap-2">
                             <CheckCircle2 size={16} className="text-green-500" />
-                            Ahorra horas operativas desde la primera semana.
+                            Optimiza tu operación desde el primer día.
                         </p>
                     </div>
                 </section>
 
-                {/* 2. PROBLEMS SECTION */}
-                <section className="py-20 px-4 bg-[#0B1220]/50 relative">
-                    <div className="container mx-auto max-w-6xl">
-                        <div className="text-center mb-16">
-                            <h2 className="text-3xl md:text-4xl font-bold mb-4">¿Te suena familiar?</h2>
-                            <p className="text-text-muted text-lg">Los problemas que frenan el crecimiento de tu logística.</p>
-                        </div>
 
-                        <div className="grid md:grid-cols-4 gap-6">
-                            {[
-                                { title: "Control manual con Excel", icon: FileText, color: "text-red-400" },
-                                { title: "Consultas por WhatsApp", icon: Users, color: "text-orange-400" },
-                                { title: "Errores de facturación", icon: XCircle, color: "text-yellow-400" },
-                                { title: "Sin visibilidad real", icon: BarChart3, color: "text-gray-400" }
-                            ].map((item, idx) => (
-                                <div key={idx} className="glass-card p-6 rounded-2xl text-center hover:bg-white/5 transition-all">
-                                    <div className={`w-16 h-16 mx-auto mb-4 rounded-full bg-white/5 flex items-center justify-center ${item.color}`}>
-                                        <item.icon size={32} />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </section>
 
                 {/* 3. SOLUTION SECTION */}
                 <section id="solucion" className="py-24 px-4 relative overflow-hidden">
@@ -87,21 +63,19 @@ const BusinessLanding = () => {
                             <h2 className="text-3xl md:text-5xl font-bold mb-6">Una plataforma diseñada para<br />operar tu empresa logística</h2>
                         </div>
 
-                        <div className="grid md:grid-cols-3 gap-8">
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                             {[
-                                { title: "Registro y Tracking", desc: "Escanea y registra paquetes con estados automáticos.", icon: Package },
-                                { title: "Facturación Automática", desc: "Genera facturas y controla pagos sin errores manuales.", icon: FileText },
-                                { title: "Portal de Clientes", desc: "Tus clientes ven sus paquetes y facturas online.", icon: Globe },
-                                { title: "Gestión de Rentabilidad", desc: "Reportes claros de ingresos y cuentas por cobrar.", icon: BarChart3 },
-                                { title: "Notificaciones Auto", desc: "Emails automáticos cuando llegan paquetes.", icon: Zap },
-                                { title: "Dashboard Admin", desc: "Control total de tu operación en una sola pantalla.", icon: LayoutDashboard },
+                                { title: "Gestión de Paquetes", desc: "Recepción, escaneo y clasificación automatizada.", icon: Package },
+                                { title: "Facturación Automática", desc: "Cálculos exactos de peso, volumen y servicios.", icon: FileText },
+                                { title: "Portal para Clientes", desc: "Autogestión, tracking y pagos en línea.", icon: Globe },
+                                { title: "Reportes y Control", desc: "Métricas operativas y financieras en tiempo real.", icon: BarChart3 },
                             ].map((feature, idx) => (
-                                <div key={idx} className="glass-card p-8 rounded-3xl border border-white/5 hover:border-primary/30 transition-all group">
-                                    <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                                <div key={idx} className="glass-card p-6 rounded-3xl border border-white/5 hover:border-primary/30 transition-all group hover:-translate-y-1">
+                                    <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
                                         <feature.icon size={24} />
                                     </div>
                                     <h3 className="text-xl font-bold text-white mb-3">{feature.title}</h3>
-                                    <p className="text-text-muted">{feature.desc}</p>
+                                    <p className="text-text-muted text-sm">{feature.desc}</p>
                                 </div>
                             ))}
                         </div>

@@ -59,17 +59,17 @@ const Tracking = () => {
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted text-xs font-bold tracking-wider uppercase mb-4">
                         Portal de Rastreo
                     </div>
-                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Así rastrean tus clientes sus envíos</h2>
+                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">Rastrea tu envío en tiempo real</h2>
                     <p className="text-text-muted text-lg max-w-2xl mx-auto">
-                        Un portal profesional que reduce consultas y mejora la experiencia del cliente.
+                        Consulta el estado de tu paquete de forma rápida y segura usando tu número de guía.
                     </p>
                 </div>
 
                 {/* Search Bar */}
-                <div className="glass p-2 rounded-full flex items-center mb-12 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
+                <div className="glass p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
                     <input
                         type="text"
-                        placeholder="Ingresa tu número de guía (Ej: BOX-123456)"
+                        placeholder="Ingresa tu número de guía (ej: BOX-123456)"
                         className="flex-1 bg-transparent border-none text-white px-6 py-3 focus:outline-none placeholder-white/30 text-lg uppercase"
                         value={trackingId}
                         onChange={(e) => setTrackingId(e.target.value)}
@@ -81,15 +81,31 @@ const Tracking = () => {
                         {result === 'loading' ? 'Buscando...' : (
                             <>
                                 <Search size={20} />
-                                Buscar
+                                Rastrear envío
                             </>
                         )}
                     </button>
                 </div>
-                <div className="text-center -mt-8 mb-12">
-                    <p className="text-sm text-text-muted/60">
-                        Esto es lo que verán tus clientes al rastrear sus envíos.
+
+                <div className="text-center -mt-4 mb-12 space-y-6">
+                    <p className="text-sm text-text-muted/80">
+                        Aquí podrás ver el estado actual de tu envío y su progreso hasta Panamá.
                     </p>
+
+                    <div className="flex flex-wrap justify-center gap-4 md:gap-8 text-sm text-white/60">
+                        <div className="flex items-center gap-2">
+                            <CheckCircle size={16} className="text-primary" />
+                            <span>Estado actualizado</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <CheckCircle size={16} className="text-primary" />
+                            <span>Información clara</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <CheckCircle size={16} className="text-primary" />
+                            <span>Sin llamadas ni mensajes</span>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Results */}

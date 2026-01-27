@@ -3,15 +3,15 @@ import { Users, Truck, Award } from 'lucide-react';
 
 const About = () => {
     const metrics = [
-        { value: "10+", label: "Años de experiencia" },
-        { value: "50k+", label: "Paquetes entregados" },
-        { value: "15", label: "Países cubiertos" }
+        { value: "Gratis", label: "Tu Casillero" },
+        { value: "Rápido", label: "Vuelos Diarios" },
+        { value: "Seguro", label: "Rastreo Total" }
     ];
 
     const reasons = [
-        { icon: Users, title: "Atención Personalizada", desc: "No eres un número de tracking más. Te conocemos." },
-        { icon: Truck, title: "Logística Propia", desc: "Controlamos toda la cadena para asegurar tu entrega." },
-        { icon: Award, title: "Garantía Total", desc: "Si tu paquete no llega, te devolvemos el valor + envío." }
+        { icon: Users, title: "Soporte Real", desc: "Te ayudamos con tus compras y dudas por WhatsApp." },
+        { icon: Truck, title: "Entrega Directa", desc: "De Miami a tus manos en tiempo récord." },
+        { icon: Award, title: "Tus Compras Seguras", desc: "Cuidamos tus paquetes como si fueran nuestros." }
     ];
 
     return (
@@ -19,14 +19,14 @@ const About = () => {
             <div className="flex flex-col md:flex-row gap-12 items-center mb-16">
                 <div className="md:w-1/2">
                     <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">
-                        Más que un casillero, <br />
-                        <span className="text-primary">somos tu socio logístico.</span>
+                        Comprar en USA <br />
+                        <span className="text-primary">nunca fue tan fácil.</span>
                     </h2>
                     <p className="text-text-muted text-lg leading-relaxed mb-6">
-                        Nacimos con la misión de eliminar las fronteras para tus compras. BoxExpress combina tecnología de vanguardia con un equipo humano obsesionado por la eficiencia.
+                        Olvídate de los trámites complicados. Te damos tu propia dirección física en Miami para que compres en Amazon, Shein y todas tus tiendas favoritas.
                     </p>
                     <p className="text-text-muted text-lg leading-relaxed">
-                        Ya sea que importes tecnología para tu empresa o compres regalos para tu familia, tratamos cada paquete como si fuera nuestro.
+                        Nosotros recibimos tus paquetes y los traemos a Panamá de forma rápida y segura. Sin contratos, sin costos ocultos, solo pagas por lo que traes.
                     </p>
                 </div>
 

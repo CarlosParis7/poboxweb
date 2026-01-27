@@ -7,15 +7,16 @@ export default {
     theme: {
         extend: {
             colors: {
-                background: '#05070D',
-                surface: '#0B1220',
+                background: '#09090b', // Neutral Dark (Zinc 950)
+                surface: '#18181b',    // Neutral Surface (Zinc 900)
                 primary: {
                     DEFAULT: '#2F7BFF', // Electric Blue
                     glow: '#1E6BFF',    // Lighter/Glow variant
                 },
+                secondary: '#2dd4bf', // Teal 400 (Soft Accent)
                 text: {
                     main: '#EAF0FF',
-                    muted: '#AAB3C5',
+                    muted: '#A1A1AA', // Zinc 400
                 }
             },
             fontFamily: {

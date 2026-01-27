@@ -21,13 +21,15 @@ const brands = [
     { name: "Shein", logo: "/brands/shein-1.svg" },
     { name: "Alibaba", logo: "/brands/alibaba.png" },
     { name: "Walmart", logo: "/brands/Walmart_logo_(2025;_Alt).svg.png" },
-    { name: "Best Buy", logo: "/brands/Best_Buy_logo_2018.svg.png" }
+    { name: "Best Buy", logo: "/brands/Best_Buy-Logo.wine.svg" }
 ];
 
 const BrandCard = ({ brand }) => {
     const isApple = brand.name === 'Apple';
-    const isTarget = brand.name === 'Target'; // Specific check for Target
-    const isDarkLogo = ['Adidas', 'Nike', 'Zara', 'ASOS', 'StockX', 'Gymshark', 'Sephora', 'Michael Kors', 'Alibaba', 'Shein', 'Best Buy'].includes(brand.name); // Added Alibaba back
+    const isSmallBrand = ['Best Buy', 'ASOS', 'Zara', 'Gymshark'].includes(brand.name);
+
+    // Merging upstream 'Alibaba' into local list
+    const isDarkLogo = ['Adidas', 'Nike', 'Zara', 'ASOS', 'StockX', 'Gymshark', 'Sephora', 'Michael Kors', 'Best Buy', 'Shein', 'Alibaba'].includes(brand.name);
 
     return (
         <div className="flex-shrink-0 mx-4 w-60 h-32 bg-[#0b1220] border border-white/5 rounded-2xl flex items-center justify-center group hover:border-primary/50 hover:bg-white/5 transition-all cursor-default relative overflow-hidden shadow-lg hover:shadow-primary/20">
@@ -38,7 +40,9 @@ const BrandCard = ({ brand }) => {
                 <img
                     src={brand.logo}
                     alt={brand.name}
-                    className={`${isApple ? 'h-8 md:h-10' : isTarget ? 'h-14 md:h-18' : 'h-12 md:h-16'} w-auto max-w-[80%] object-contain opacity-60 group-hover:opacity-100 transition-all duration-300 relative z-10 brightness-0 invert`}
+                    className={`${isSmallBrand ? 'h-14 md:h-16' : 'h-10 md:h-12'} w-auto max-w-[70%] object-contain opacity-60 group-hover:opacity-100 transition-all duration-300 relative z-10 
+                        ${(isApple || isDarkLogo) ? 'brightness-0 invert' : 'grayscale group-hover:grayscale-0'}
+                    `}
                 />
             ) : (
                 <span className="text-xl font-bold text-white/50 group-hover:text-white transition-colors uppercase tracking-widest text-center leading-none font-sans z-10">

@@ -5,7 +5,7 @@ const FloatingBoxes = () => {
     return (
         <div className="relative w-full h-[400px] lg:h-[500px] flex items-center justify-center perspective-1000">
             {/* Background Glow */}
-            <div className="absolute inset-0 bg-primary/5 blur-[100px] rounded-full animate-pulse-slow pointer-events-none" />
+            <div className="absolute inset-0 bg-primary/2 blur-[100px] rounded-full animate-pulse-slow pointer-events-none" />
 
             {/* Box 1: Recibido (Bottom Left - Secondary) */}
             <div className="absolute bottom-[10%] left-[5%] md:left-[10%] z-10 animate-float-rotate" style={{ animationDelay: '0s' }}>
