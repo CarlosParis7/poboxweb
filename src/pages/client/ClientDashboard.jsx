@@ -1,5 +1,6 @@
 import React from 'react';
-import { Package, Truck, AlertCircle, Search, ArrowRight, Clock } from 'lucide-react';
+import { Package, Truck, AlertCircle, Search, ArrowRight, Clock, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { clientPackages, clientInvoices } from '../../data/clientMockData';
 
 const ClientDashboard = () => {
@@ -9,27 +10,73 @@ const ClientDashboard = () => {
     const pendingInvoices = clientInvoices.filter(i => i.status === 'Pendiente').length;
 
     const stats = [
-        { label: "En Tránsito", value: inTransit, icon: Truck, color: "text-blue-500", bg: "bg-blue-500/10" },
-        { label: "Listos para Retirar", value: ready, icon: Package, color: "text-green-500", bg: "bg-green-500/10" },
-        { label: "Facturas Pendientes", value: pendingInvoices, icon: AlertCircle, color: "text-yellow-500", bg: "bg-yellow-500/10" }
+        {
+            label: "En Tránsito",
+            value: inTransit,
+            icon: Truck,
+            color: "text-blue-400",
+            bg: "bg-blue-400/10",
+            border: "border-blue-400/20",
+            link: "/client/packages?filter=transit",
+            action: null
+        },
+        {
+            label: "Listos para Retirar",
+            value: ready,
+            icon: Package,
+            color: "text-emerald-400",
+            bg: "bg-emerald-400/10",
+            border: "border-emerald-400/20",
+            link: "/client/packages?filter=ready",
+            action: "Ver instrucciones"
+        },
+        {
+            label: "Facturas Pendientes",
+            value: pendingInvoices,
+            icon: AlertCircle,
+            color: "text-amber-400",
+            bg: "bg-amber-400/10",
+            border: "border-amber-400/20",
+            link: "/client/invoices",
+            action: "Pagar ahora"
+        }
     ];
 
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'En Tránsito': return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+            case 'Listo': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+            default: return 'bg-gray-800 text-gray-400 border-gray-700';
+        }
+    };
+
     return (
-        <div className="max-w-5xl mx-auto space-y-8">
+        <div className="max-w-6xl mx-auto space-y-8">
             {/* Header & Quick Track */}
             <div className="flex flex-col md:flex-row gap-6 md:items-end justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Hola, Alejandra</h1>
-                    <p className="text-text-muted">Aquí tienes el resumen de tus casilleros.</p>
+                    <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Hola, Alejandra</h1>
+                    <p className="text-gray-400">Resumen operativo de tu cuenta.</p>
                 </div>
-                <div className="relative w-full md:w-96">
+            </div>
+
+            {/* Tracking Search - High Visibility */}
+            <div className="bg-[#0f1623] border border-white/5 p-1 rounded-2xl shadow-2xl relative overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                <div className="relative flex items-center">
+                    <div className="pl-6 text-gray-500">
+                        <Search size={22} />
+                    </div>
                     <input
                         type="text"
-                        placeholder="Rastrear paquete (Tracking ID)"
-                        className="w-full bg-white/5 border border-white/10 rounded-full pl-6 pr-12 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50"
+                        placeholder="Ingresa tu Tracking ID (ej. USA-12345)"
+                        className="w-full bg-transparent border-none px-6 py-5 text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-0 font-medium"
                     />
-                    <button className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-primary text-white rounded-full hover:bg-primary-glow transition-all">
-                        <Search size={16} />
+                    <button className="hidden md:flex items-center gap-2 m-2 px-8 py-3 bg-primary hover:bg-primary-glow text-white rounded-xl font-semibold transition-all shadow-lg shadow-primary/20">
+                        Rastrear
+                    </button>
+                    <button className="md:hidden m-2 p-3 bg-primary text-white rounded-xl">
+                        <ArrowRight size={20} />
                     </button>
                 </div>
             </div>
@@ -37,47 +84,95 @@ const ClientDashboard = () => {
             {/* KPIs */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {stats.map((stat, idx) => (
-                    <div key={idx} className="glass-card p-6 rounded-2xl flex items-center justify-between hover:bg-white/5 transition-colors">
-                        <div>
-                            <p className="text-text-muted text-sm font-medium mb-1">{stat.label}</p>
-                            <span className="text-4xl font-bold text-white">{stat.value}</span>
+                    <Link
+                        key={idx}
+                        to={stat.link}
+                        className={`group relative overflow-hidden bg-[#0f1623] border border-white/5 rounded-2xl p-6 transition-all duration-300 hover:border-white/10 hover:translate-y-[-2px] hover:shadow-xl`}
+                    >
+                        <div className={`absolute top-0 right-0 p-32 rounded-full blur-[80px] opacity-0 group-hover:opacity-10 transition-opacity ${stat.bg}`} />
+
+                        <div className="relative z-10 flex justify-between items-start mb-4">
+                            <div className={`p-3 rounded-xl ${stat.bg} ${stat.color} border ${stat.border}`}>
+                                <stat.icon size={24} />
+                            </div>
+                            {stat.value > 0 && stat.action && (
+                                <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                                    {stat.action} <ChevronRight size={12} />
+                                </span>
+                            )}
                         </div>
-                        <div className={`p-4 rounded-full ${stat.bg} ${stat.color}`}>
-                            <stat.icon size={24} />
+
+                        <div className="relative z-10">
+                            <span className="text-4xl font-bold text-white tracking-tight">{stat.value}</span>
+                            <p className="text-gray-400 text-sm font-medium mt-1">{stat.label}</p>
                         </div>
-                    </div>
+
+                        {/* Hover hint */}
+                        <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                            <ArrowRight className="text-gray-500" size={20} />
+                        </div>
+                    </Link>
                 ))}
             </div>
 
-            {/* Recent Activity */}
-            <div className="glass-card p-6 rounded-2xl">
-                <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <Clock size={20} className="text-primary" />
+            {/* Recent Activity Table */}
+            <div className="bg-[#0f1623] border border-white/5 rounded-2xl overflow-hidden">
+                <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Clock size={18} className="text-gray-400" />
                         Últimos Movimientos
                     </h3>
-                    <button className="text-sm text-primary hover:text-white transition-colors">Ver todo</button>
+                    <Link to="/client/packages" className="text-sm font-medium text-primary hover:text-white transition-colors flex items-center gap-1">
+                        Ver todo el historial
+                    </Link>
                 </div>
 
-                <div className="space-y-6 relative">
-                    <div className="absolute left-[9px] top-2 bottom-2 w-[2px] bg-white/5" />
-
-                    {clientPackages.slice(0, 3).map((pkg, idx) => (
-                        <div key={idx} className="relative pl-8 group">
-                            <div className="absolute left-0 top-1.5 w-5 h-5 rounded-full bg-[#0B1220] border-2 border-primary/50 group-hover:border-primary transition-colors z-10" />
-                            <div className="flex justify-between items-start p-4 rounded-xl hover:bg-white/5 transition-colors border border-transparent hover:border-white/5">
+                <div className="divide-y divide-white/5">
+                    {clientPackages.slice(0, 5).map((pkg, idx) => (
+                        <div key={idx} className="group flex flex-col md:flex-row md:items-center justify-between p-5 hover:bg-white/[0.02] transition-colors gap-4 cursor-pointer">
+                            {/* Icon & ID */}
+                            <div className="flex items-center gap-4 min-w-[200px]">
+                                <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 group-hover:bg-primary/20 group-hover:text-primary transition-colors">
+                                    <Package size={18} />
+                                </div>
                                 <div>
-                                    <h4 className="text-white font-bold">{pkg.desc}</h4>
-                                    <p className="text-sm text-text-muted">{pkg.status} • {pkg.origin}</p>
+                                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Tracking ID</p>
+                                    <p className="text-sm font-mono text-white group-hover:text-primary transition-colors">{pkg.id}</p>
                                 </div>
-                                <div className="text-right">
-                                    <span className="text-xs text-text-muted block">{pkg.date}</span>
-                                    <span className="text-xs font-mono text-primary">{pkg.id}</span>
-                                </div>
+                            </div>
+
+                            {/* Description */}
+                            <div className="flex-1 min-w-[200px]">
+                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Contenido</p>
+                                <p className="text-sm text-gray-300 font-medium">{pkg.desc}</p>
+                            </div>
+
+                            {/* Origin */}
+                            <div className="min-w-[120px] hidden md:block">
+                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Origen</p>
+                                <p className="text-sm text-gray-300">{pkg.origin}</p>
+                            </div>
+
+                            {/* Date */}
+                            <div className="min-w-[120px] hidden md:block">
+                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Fecha</p>
+                                <p className="text-sm text-gray-300">{pkg.date}</p>
+                            </div>
+
+                            {/* Status Endpoint */}
+                            <div className="min-w-[140px] flex justify-end">
+                                <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${getStatusColor(pkg.status)}`}>
+                                    {pkg.status}
+                                </span>
                             </div>
                         </div>
                     ))}
                 </div>
+                {clientPackages.length === 0 && (
+                    <div className="p-12 text-center text-gray-500">
+                        No hay actividad reciente.
+                    </div>
+                )}
             </div>
         </div>
     );

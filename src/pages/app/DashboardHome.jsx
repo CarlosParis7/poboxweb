@@ -1,14 +1,87 @@
 import React from 'react';
-import { ArrowUpRight, ArrowDownRight, Package, FileText } from 'lucide-react';
-import { stats, packages, invoices } from '../../data/mockData';
+import { ArrowUpRight, ArrowDownRight, Package, FileText, Plus, UserPlus, Send, BarChart3 } from 'lucide-react';
+import { stats, packages, invoices, revenueData } from '../../data/mockData'; // Added revenueData
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useState } from 'react';
 
 const DashboardHome = () => {
+    const navigate = useNavigate();
+    const { openPackageModal, openClientModal, openInvoiceModal } = useOutletContext();
+    const [packagesList, setPackagesList] = useState(packages);
+
+    const handleSavePackage = (data) => {
+        setPackagesList(prev => {
+            const existingIndex = prev.findIndex(p => p.id === data.trackingId);
+            if (existingIndex >= 0) {
+                const updated = [...prev];
+                updated[existingIndex] = {
+                    ...updated[existingIndex],
+                    client: data.client,
+                    type: data.description,
+                    weight: data.weight.includes('kg') || data.weight.includes('lb') ? data.weight : `${data.weight} lb`,
+                    status: data.status
+                };
+                return updated;
+            } else {
+                return [{
+                    id: data.trackingId,
+                    client: data.client,
+                    type: data.description,
+                    date: new Date().toISOString().split('T')[0],
+                    weight: data.weight.includes('kg') || data.weight.includes('lb') ? data.weight : `${data.weight} lb`,
+                    status: data.status
+                }, ...prev];
+            }
+        });
+    };
+
+    const handleCreatePackage = () => {
+        openPackageModal(null, handleSavePackage);
+    };
+
+    const handleEditPackage = (pkg) => {
+        // Map table data to form data structure if needed, or pass as is if matches
+        const data = {
+            trackingId: pkg.id, // Assuming id matches format
+            client: pkg.client, // This might need mapping back to ID if strictly validated
+            description: 'Paquete existente', // Mock description as it's not in table
+            weight: pkg.weight.replace(' lb', ''),
+            dimensions: '10x10x10', // Mock
+            value: '50.00', // Mock
+            status: pkg.status
+        };
+        openPackageModal(data, handleSavePackage);
+    };
+
+    const handleViewInvoice = (inv) => {
+        openInvoiceModal(inv);
+    };
+
     return (
         <div className="space-y-8">
-            {/* Header */}
-            <div>
-                <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
-                <p className="text-text-muted">Bienvenido de nuevo, Admin.</p>
+            {/* Header & Quick Actions */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
+                    <p className="text-text-muted">Bienvenido de nuevo, Admin.</p>
+                </div>
+                <div className="flex gap-2">
+                    <button
+                        onClick={handleCreatePackage}
+                        className="bg-primary hover:bg-primary-glow text-white px-4 py-2.5 rounded-xl font-bold shadow-lg transition-all flex items-center gap-2 text-sm"
+                    >
+                        <Plus size={18} />
+                        Registrar Paquete
+                    </button>
+                    <button
+                        onClick={openClientModal}
+                        className="bg-white/5 hover:bg-white/10 text-white border border-white/10 px-4 py-2.5 rounded-xl font-medium transition-all flex items-center gap-2 text-sm"
+                    >
+                        <UserPlus size={18} />
+                        Nuevo Cliente
+                    </button>
+                </div>
             </div>
 
             {/* KPI Grid */}
@@ -29,6 +102,105 @@ const DashboardHome = () => {
                 ))}
             </div>
 
+
+
+            {/* Charts Section */}
+            <div className="grid lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 glass-card p-6 rounded-2xl">
+                    <div className="flex items-center justify-between mb-6">
+                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                            <BarChart3 size={20} className="text-primary" />
+                            Ingresos Mensuales
+                        </h3>
+                        <select className="bg-white/5 border border-white/10 rounded-lg px-3 py-1 text-xs text-text-muted focus:outline-none">
+                            <option>Últimos 6 meses</option>
+                            <option>Este año</option>
+                        </select>
+                    </div>
+                    <div className="h-[300px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={revenueData}>
+                                <defs>
+                                    <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#2F7BFF" stopOpacity={0.3} />
+                                        <stop offset="95%" stopColor="#2F7BFF" stopOpacity={0} />
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                                <XAxis
+                                    dataKey="name"
+                                    stroke="#ecf0f1"
+                                    fontSize={12}
+                                    opacity={0.5}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    dy={10}
+                                />
+                                <YAxis
+                                    stroke="#ecf0f1"
+                                    fontSize={12}
+                                    opacity={0.5}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    tickFormatter={(value) => `$${value}`}
+                                />
+                                <Tooltip
+                                    contentStyle={{ backgroundColor: '#0B1221', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#fff' }}
+                                    itemStyle={{ color: '#fff' }}
+                                    cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
+                                />
+                                <Area type="monotone" dataKey="income" stroke="#2F7BFF" strokeWidth={3} fillOpacity={1} fill="url(#colorIncome)" />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                <div className="glass-card p-6 rounded-2xl flex flex-col justify-center relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full blur-[40px] pointer-events-none" />
+
+                    <h3 className="text-lg font-bold text-white mb-6 relative z-10">Estado de Operación</h3>
+
+                    <div className="space-y-6 relative z-10">
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm text-text-muted">Capacidad de Almacén</span>
+                                <span className="text-sm font-bold text-white">78%</span>
+                            </div>
+                            <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div className="h-full bg-gradient-to-r from-green-500 to-emerald-400 w-[78%]" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm text-text-muted">Envíos a Tiempo</span>
+                                <span className="text-sm font-bold text-white">96.5%</span>
+                            </div>
+                            <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 w-[96.5%]" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm text-text-muted">Tickets Resueltos</span>
+                                <span className="text-sm font-bold text-white">100%</span>
+                            </div>
+                            <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500 w-full" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-white/5">
+                        <p className="text-xs text-text-muted text-center">
+                            Última actualización: Hace 5 minutos
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Recent Activity Section */}
             {/* Recent Activity Section */}
             <div className="grid lg:grid-cols-2 gap-8">
                 {/* Recent Packages */}
@@ -38,7 +210,12 @@ const DashboardHome = () => {
                             <Package size={20} className="text-primary" />
                             Últimos Paquetes
                         </h3>
-                        <button className="text-sm text-primary hover:text-white transition-colors">Ver todo</button>
+                        <button
+                            onClick={() => navigate('/app/packages')}
+                            className="text-sm text-primary hover:text-white transition-colors"
+                        >
+                            Ver todo
+                        </button>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
@@ -47,10 +224,11 @@ const DashboardHome = () => {
                                     <th className="py-3 px-2">ID</th>
                                     <th className="py-3 px-2">Cliente</th>
                                     <th className="py-3 px-2">Estado</th>
+                                    <th className="py-3 px-2 text-right">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody className="text-sm">
-                                {packages.slice(0, 5).map((pkg) => (
+                                {packagesList.slice(0, 5).map((pkg) => (
                                     <tr key={pkg.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
                                         <td className="py-3 px-2 text-white font-medium">{pkg.id}</td>
                                         <td className="py-3 px-2 text-text-muted">{pkg.client}</td>
@@ -58,6 +236,14 @@ const DashboardHome = () => {
                                             <span className="px-2 py-1 rounded-full text-xs font-bold bg-white/10 text-white">
                                                 {pkg.status}
                                             </span>
+                                        </td>
+                                        <td className="py-3 px-2 text-right">
+                                            <button
+                                                onClick={() => handleEditPackage(pkg)}
+                                                className="text-primary hover:text-white font-medium text-sm"
+                                            >
+                                                Editar
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -73,11 +259,20 @@ const DashboardHome = () => {
                             <FileText size={20} className="text-yellow-500" />
                             Facturas Pendientes
                         </h3>
-                        <button className="text-sm text-primary hover:text-white transition-colors">Ver todo</button>
+                        <button
+                            onClick={() => navigate('/app/invoices')}
+                            className="text-sm text-primary hover:text-white transition-colors"
+                        >
+                            Ver todo
+                        </button>
                     </div>
                     <div className="space-y-4">
                         {invoices.filter(inv => inv.status !== 'Pagada').map((inv) => (
-                            <div key={inv.id} className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+                            <div
+                                key={inv.id}
+                                onClick={() => handleViewInvoice(inv)}
+                                className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5 cursor-pointer group"
+                            >
                                 <div className="flex items-center gap-4">
                                     <div className="w-10 h-10 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500 font-bold">
                                         $
@@ -96,7 +291,9 @@ const DashboardHome = () => {
                     </div>
                 </div>
             </div>
-        </div>
+
+
+        </div >
     );
 };
 

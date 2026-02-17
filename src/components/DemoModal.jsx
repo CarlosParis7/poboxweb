@@ -142,7 +142,7 @@ const DemoModal = ({ isOpen, onClose }) => {
                                     value={formData.whatsapp}
                                     onChange={(e) => setFormData(prev => ({ ...prev, whatsapp: e.target.value }))}
                                     className="w-full bg-surface/50 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
-                                    placeholder="+57 300 123 4567"
+                                    placeholder="+507 6123 4567"
                                 />
                             </div>
 

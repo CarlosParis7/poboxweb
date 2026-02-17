@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { User, Mail, Smartphone, Bell, Lock, HelpCircle, MapPin, Copy, Check, Clipboard, Send, X, Loader2 } from 'lucide-react';
+import { User, Mail, Smartphone, Bell, Lock, HelpCircle, MapPin, Copy, Check, Clipboard, Send, X, Loader2, ShieldCheck, ChevronRight } from 'lucide-react';
 import { clientProfile } from '../../data/clientMockData';
 
 // --- Subcomponents ---
 
-const CopyButton = ({ text }) => {
+const CopyButton = ({ text, label }) => {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = () => {
@@ -16,30 +16,31 @@ const CopyButton = ({ text }) => {
     return (
         <button
             onClick={handleCopy}
-            className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-text-muted hover:text-white transition-colors relative group"
-            title="Copiar"
+            className="group relative p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+            title={label || "Copiar"}
         >
-            {copied ? <Check size={16} className="text-green-500" /> : <Copy size={16} />}
-            {copied && (
-                <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-xs bg-green-500 text-white px-2 py-1 rounded shadow-lg animate-in fade-in zoom-in pointer-events-none">
-                    Copiado
-                </span>
-            )}
+            {copied ? <Check size={16} className="text-emerald-500" /> : <Copy size={16} />}
         </button>
     );
 };
 
-const AddressField = ({ label, value }) => (
-    <div className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 group hover:border-primary/20 transition-colors">
-        <div>
-            <label className="text-xs text-text-muted uppercase tracking-wider block mb-1">{label}</label>
-            <p className="text-white font-medium select-all">{value}</p>
+const AddressGroup = ({ title, children }) => (
+    <div className="space-y-3">
+        <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">{title}</h4>
+        <div className="space-y-2">
+            {children}
         </div>
+    </div>
+);
+
+const AddressField = ({ value, isTarget }) => (
+    <div className={`flex items-center justify-between p-3 rounded-lg border transition-all ${isTarget ? 'bg-primary/10 border-primary/30' : 'bg-[#0f1623]/50 border-white/5 hover:border-white/10'}`}>
+        <span className={`font-medium ${isTarget ? 'text-white' : 'text-gray-300'}`}>{value}</span>
         <CopyButton text={value} />
     </div>
 );
 
-const EmailModal = ({ isOpen, onClose, defaultEmail, addressData }) => {
+const EmailModal = ({ isOpen, onClose, defaultEmail }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [success, setSuccess] = useState(false);
     const [email, setEmail] = useState(defaultEmail);
@@ -64,10 +65,10 @@ const EmailModal = ({ isOpen, onClose, defaultEmail, addressData }) => {
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-            <div className="w-full max-w-md glass-card rounded-2xl overflow-hidden animate-in zoom-in-95 border border-white/10">
-                <div className="p-6 border-b border-white/10 flex justify-between items-center">
+            <div className="w-full max-w-md glass-card rounded-2xl overflow-hidden animate-in zoom-in-95 border border-white/10 shadow-2xl">
+                <div className="p-6 border-b border-white/10 flex justify-between items-center bg-white/[0.02]">
                     <h3 className="text-xl font-bold text-white">Enviar dirección</h3>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-text-muted hover:text-white transition-colors">
+                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors">
                         <X size={20} />
                     </button>
                 </div>
@@ -75,33 +76,33 @@ const EmailModal = ({ isOpen, onClose, defaultEmail, addressData }) => {
                 <div className="p-6">
                     {success ? (
                         <div className="text-center py-8">
-                            <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <div className="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
                                 <Check size={32} />
                             </div>
                             <h4 className="text-xl font-bold text-white mb-2">¡Enviado!</h4>
-                            <p className="text-text-muted">Revisa tu bandeja de entrada.</p>
+                            <p className="text-gray-400">Revisa tu bandeja de entrada.</p>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="space-y-1">
-                                <label className="text-sm font-medium text-text-muted">Enviar a email</label>
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium text-gray-400">Enviar a email</label>
                                 <input
                                     type="email"
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50"
+                                    className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
                                 />
                             </div>
 
-                            <label className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors">
+                            <label className="flex items-center gap-3 p-3 rounded-xl bg-[#0f1623]/50 border border-white/5 cursor-pointer hover:bg-white/5 transition-colors">
                                 <input
                                     type="checkbox"
                                     checked={includeInstructions}
                                     onChange={(e) => setIncludeInstructions(e.target.checked)}
                                     className="rounded bg-white/10 border-white/20 text-primary focus:ring-0 w-5 h-5"
                                 />
-                                <span className="text-sm text-white">Incluir instrucciones de uso</span>
+                                <span className="text-sm text-gray-300">Incluir instrucciones de uso</span>
                             </label>
 
                             <div className="pt-2 flex gap-3">
@@ -129,11 +130,74 @@ const EmailModal = ({ isOpen, onClose, defaultEmail, addressData }) => {
     );
 };
 
+const ChangePasswordModal = ({ isOpen, onClose }) => {
+    const [isLoading, setIsLoading] = useState(false);
+    const [success, setSuccess] = useState(false);
+
+    if (!isOpen) return null;
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setTimeout(() => {
+            setIsLoading(false);
+            setSuccess(true);
+            setTimeout(() => {
+                setSuccess(false);
+                onClose();
+            }, 1500);
+        }, 1000);
+    };
+
+    return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+            <div className="w-full max-w-md glass-card rounded-2xl overflow-hidden animate-in zoom-in-95 border border-white/10 shadow-2xl">
+                <div className="p-6 border-b border-white/10 flex justify-between items-center bg-white/[0.02]">
+                    <h3 className="text-xl font-bold text-white">Cambiar Contraseña</h3>
+                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors">
+                        <X size={20} />
+                    </button>
+                </div>
+                <div className="p-6">
+                    {success ? (
+                        <div className="text-center py-6">
+                            <div className="w-14 h-14 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-500/20">
+                                <Check size={28} />
+                            </div>
+                            <h4 className="text-lg font-bold text-white">¡Contraseña Actualizada!</h4>
+                        </div>
+                    ) : (
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium text-gray-400">Contraseña Actual</label>
+                                <input type="password" required className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-medium text-gray-400">Nueva Contraseña</label>
+                                <input type="password" required className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                            </div>
+                            <div className="pt-2 flex gap-3">
+                                <button type="button" onClick={onClose} className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-medium">Cancelar</button>
+                                <button type="submit" disabled={isLoading} className="flex-[2] py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-lg flex items-center justify-center gap-2">
+                                    {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Lock size={18} />}
+                                    {isLoading ? 'Guardando...' : 'Actualizar'}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 // --- Main Component ---
 
 const ClientProfile = () => {
     const [fullAddressCopied, setFullAddressCopied] = useState(false);
     const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+    const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+    const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
     // Safely access address to avoid crashes if mock data is incomplete during hot reload
     const address = clientProfile.address || {};
@@ -153,145 +217,174 @@ Locker: ${clientProfile.lockerId}
     };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8">
-            <h1 className="text-3xl font-bold text-white">Mi Perfil</h1>
-
-            {/* Main Profile Card */}
-            <div className="glass-card p-8 rounded-3xl text-center md:text-left flex flex-col md:flex-row items-center gap-8">
-                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">
-                    {clientProfile.avatar}
+        <div className="max-w-5xl mx-auto space-y-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-white tracking-tight">Mi Perfil</h1>
+                    <p className="text-gray-400 text-sm mt-1">Administra tu cuenta y preferencias.</p>
                 </div>
-                <div className="flex-1 space-y-2">
-                    <h2 className="text-2xl font-bold text-white">{clientProfile.name}</h2>
-                    <p className="text-primary font-mono bg-primary/10 inline-block px-3 py-1 rounded-lg border border-primary/20">
-                        Casillero: {clientProfile.lockerId}
-                    </p>
-                    <p className="text-text-muted">{clientProfile.company}</p>
+                <div className="hidden md:flex items-center gap-2 text-sm font-medium text-emerald-400 bg-emerald-400/10 px-3 py-1.5 rounded-full border border-emerald-400/20">
+                    <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    Cuenta Operativa
                 </div>
             </div>
 
-            {/* Address Section */}
-            {address.street && (
-                <div>
-                    <div className="mb-4">
-                        <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                            <MapPin size={24} className="text-primary" />
-                            Dirección de Casillero
-                        </h3>
-                        <p className="text-text-muted text-sm ml-8">Usa esta dirección para tus compras internacionales.</p>
+            {/* Header & Locker Card Container */}
+            <div className="grid md:grid-cols-[300px_1fr] gap-6 items-start">
+
+                {/* Visual Identity Column */}
+                <div className="space-y-6">
+                    <div className="glass-card p-6 rounded-2xl flex flex-col items-center text-center space-y-4 border-white/5 bg-[#0f1623]/50">
+                        <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[#1a2333] to-[#0f1623] flex items-center justify-center text-3xl font-bold text-gray-300 shadow-2xl border-4 border-[#0f1623] ring-1 ring-white/10">
+                            {clientProfile.avatar}
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-bold text-white mb-1">{clientProfile.name}</h2>
+                            <p className="text-gray-500 text-sm">{clientProfile.company}</p>
+                        </div>
+                        <div className="w-full pt-4 border-t border-white/5">
+                            <div className="inline-flex flex-col items-center">
+                                <span className="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Tu Casillero</span>
+                                <span className="text-2xl font-mono font-bold text-white tracking-wider px-4 py-1.5 bg-white/5 rounded-lg border border-white/10">
+                                    {clientProfile.lockerId}
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden">
-                        {/* Background decoration */}
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
+                    {/* Compact Contact Info - REMOVED */}
 
-                        <div className="relative z-10 grid gap-4 mb-8">
-                            <AddressField label="Nombre Completo" value={clientProfile.name} />
-                            <AddressField label="Dirección (Address Line 1)" value={address.street} />
-                            <div className="grid md:grid-cols-2 gap-4">
-                                <AddressField label="Ciudad / Estado / ZIP" value={`${address.city}, ${address.state} ${address.zip}`} />
-                                <AddressField label="País" value={address.country} />
+                </div>
+
+                {/* Main Locker Address - Focal Point */}
+                <div className="space-y-6">
+                    <div className="glass-card p-6 md:p-8 rounded-2xl relative overflow-hidden border border-white/10 bg-[#151e2d] shadow-2xl">
+                        {/* Subtle Header */}
+                        <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/5">
+                            <div>
+                                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                                    <MapPin size={20} className="text-primary" />
+                                    Dirección de Casillero
+                                </h3>
+                                <p className="text-gray-500 text-xs mt-1">Usa estos datos exactos para tus compras.</p>
                             </div>
-                            <AddressField label="Tu Casillero (Obligatorio)" value={clientProfile.lockerId} />
+                            <div className="hidden sm:block">
+                                <span className="text-xs font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded border border-emerald-400/20">
+                                    Dirección Verificada
+                                </span>
+                            </div>
                         </div>
 
-                        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-6 border-t border-white/10">
-                            <p className="text-sm text-text-muted flex items-center gap-2">
-                                <HelpCircle size={16} />
-                                Incluye siempre tu número de casillero para evitar retrasos.
-                            </p>
-                            <div className="flex gap-3 w-full md:w-auto">
-                                <button
-                                    onClick={() => setIsEmailModalOpen(true)}
-                                    className="flex-1 md:flex-none px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 border border-white/10"
-                                >
-                                    <Mail size={18} />
-                                    Enviar por email
-                                </button>
+                        {/* Grouped Fields */}
+                        <div className="grid gap-6">
+                            <AddressGroup title="1. Identificación">
+                                <AddressField value={clientProfile.name} />
+                            </AddressGroup>
+
+                            <AddressGroup title="2. Dirección Física">
+                                <AddressField value={address.street} />
+                                <div className="grid grid-cols-2 gap-3">
+                                    <AddressField value={`${address.city}, ${address.state} ${address.zip}`} />
+                                    <AddressField value={address.country} />
+                                </div>
+                            </AddressGroup>
+
+                            <AddressGroup title="3. Tu Identificador Único (Vital)">
+                                <AddressField value={clientProfile.lockerId} isTarget={true} />
+                            </AddressGroup>
+                        </div>
+
+                        {/* Action Bar */}
+                        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 mt-4">
+                            <div className="flex gap-3 w-full">
                                 <button
                                     onClick={handleCopyFull}
-                                    className="flex-[2] md:flex-none px-6 py-3 bg-primary hover:bg-primary-glow text-white rounded-xl font-bold shadow-lg transition-all flex items-center justify-center gap-2"
+                                    className="flex-1 px-6 py-3.5 bg-primary hover:bg-primary-glow text-white rounded-xl font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                                 >
                                     {fullAddressCopied ? <Check size={18} /> : <Clipboard size={18} />}
-                                    {fullAddressCopied ? '¡Copiado!' : 'Copiar todo'}
+                                    {fullAddressCopied ? '¡Datos Copiados!' : 'Copiar Dirección Completa'}
+                                </button>
+                                <button
+                                    onClick={() => setIsEmailModalOpen(true)}
+                                    className="px-4 py-3.5 bg-white/5 hover:bg-white/10 text-white rounded-xl font-medium border border-white/10 transition-colors flex items-center justify-center gap-2"
+                                    title="Enviar por email"
+                                >
+                                    <Mail size={18} />
                                 </button>
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
 
-            {/* Details Grid */}
-            <div className="grid md:grid-cols-2 gap-6">
-                {/* Contact Info */}
-                <div className="glass-card p-6 rounded-2xl space-y-4">
-                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <User size={20} className="text-primary" />
-                        Datos de Contacto
-                    </h3>
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
-                            <Mail size={18} className="text-text-muted" />
-                            <div>
-                                <label className="text-xs text-text-muted block">Email</label>
-                                <span className="text-white text-sm">{clientProfile.email}</span>
+                    {/* Functional Preferences */}
+                    <div className="glass-card p-6 rounded-2xl border-white/5 bg-[#0f1623]/30">
+                        <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
+                            <SettingsIcon size={16} className="text-primary" />
+                            Preferencias
+                        </h3>
+
+                        <div className="space-y-3">
+                            {/* Contact Info Reference */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 p-4 rounded-xl bg-[#0f1623] border border-white/5">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 rounded-lg bg-white/5 text-gray-400">
+                                        <Mail size={16} />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold block">Email</span>
+                                        <span className="text-gray-300 text-sm font-medium">{clientProfile.email}</span>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 rounded-lg bg-white/5 text-gray-400">
+                                        <Smartphone size={16} />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold block">Teléfono</span>
+                                        <span className="text-gray-300 text-sm font-medium">{clientProfile.phone}</span>
+                                    </div>
+                                </div>
                             </div>
+
+                            <div className="flex items-center justify-between p-4 rounded-xl bg-[#0f1623] border border-white/5 transition-colors">
+                                <div className="flex items-center gap-3">
+                                    <Bell size={18} className="text-gray-400" />
+                                    <span className="text-gray-200 font-medium text-sm">Notificaciones Email</span>
+                                </div>
+                                <button
+                                    onClick={() => setNotificationsEnabled(!notificationsEnabled)}
+                                    className={`w-11 h-6 rounded-full relative transition-colors duration-200 flex items-center ${notificationsEnabled ? 'bg-primary' : 'bg-gray-700'}`}
+                                >
+                                    <span className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform duration-200 ${notificationsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                                </button>
+                            </div>
+
+                            <button
+                                onClick={() => setIsPasswordModalOpen(true)}
+                                className="w-full flex items-center justify-between p-4 rounded-xl bg-[#0f1623] border border-white/5 hover:bg-white/5 hover:border-white/10 transition-all text-left group"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <Lock size={18} className="text-gray-400 group-hover:text-white transition-colors" />
+                                    <span className="text-gray-200 group-hover:text-white font-medium text-sm transition-colors">Cambiar Contraseña</span>
+                                </div>
+                                <ChevronRight size={16} className="text-gray-600 group-hover:text-gray-400" />
+                            </button>
                         </div>
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
-                            <Smartphone size={18} className="text-text-muted" />
-                            <div>
-                                <label className="text-xs text-text-muted block">Teléfono</label>
-                                <span className="text-white text-sm">{clientProfile.phone}</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
-
-                {/* Preferences */}
-                <div className="glass-card p-6 rounded-2xl space-y-4">
-                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                        <SettingsIcon size={20} className="text-primary" />
-                        Preferencias
-                    </h3>
-
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-                            <div className="flex items-center gap-3">
-                                <Bell size={18} className="text-text-muted" />
-                                <span className="text-white text-sm">Notificaciones Email</span>
-                            </div>
-                            <div className="w-10 h-5 bg-primary rounded-full relative cursor-pointer">
-                                <div className="absolute right-1 top-1 w-3 h-3 bg-white rounded-full shadow-sm" />
-                            </div>
-                        </div>
-                        <button className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors text-left">
-                            <Lock size={18} className="text-text-muted" />
-                            <span className="text-white text-sm">Cambiar Contraseña</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Support */}
-            <div className="glass-card p-6 rounded-2xl flex items-center justify-between bg-gradient-to-r from-primary/20 to-transparent border-primary/20">
-                <div className="flex items-center gap-4">
-                    <div className="p-3 bg-white/10 rounded-full text-white">
-                        <HelpCircle size={24} />
-                    </div>
-                    <div>
-                        <h3 className="text-lg font-bold text-white">¿Necesitas ayuda?</h3>
-                        <p className="text-sm text-text-muted">Contacta con nuestro equipo de soporte.</p>
-                    </div>
-                </div>
-                <button className="px-6 py-2 bg-primary text-white rounded-full font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                    Soporte WhatsApp
-                </button>
             </div>
 
             <EmailModal
                 isOpen={isEmailModalOpen}
                 onClose={() => setIsEmailModalOpen(false)}
                 defaultEmail={clientProfile.email}
+            />
+
+            <ChangePasswordModal
+                isOpen={isPasswordModalOpen}
+                onClose={() => setIsPasswordModalOpen(false)}
             />
         </div>
     );

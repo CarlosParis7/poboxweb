@@ -7,21 +7,38 @@ const Modal = ({ isOpen, onClose }) => {
     const modalRef = useRef(null);
 
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-            // Simple focus trap or just focus first input
-            setTimeout(() => modalRef.current?.querySelector('input')?.focus(), 100);
-        } else {
-            document.body.style.overflow = 'unset';
+        if (!isOpen) {
             setFormState('idle');
             setFormData({ name: '', email: '', password: '' });
+            return;
         }
 
+        const prevOverflow = document.body.style.overflow;
+        const prevPaddingRight = document.body.style.paddingRight;
+
+        // Evita “salto” por desaparición del scrollbar
+        const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+        document.body.style.overflow = "hidden";
+        if (scrollBarWidth > 0) document.body.style.paddingRight = `${scrollBarWidth}px`;
+
+        // Focus management
+        setTimeout(() => modalRef.current?.querySelector('input')?.focus(), 100);
+
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            document.body.style.paddingRight = prevPaddingRight;
+        };
+    }, [isOpen]);
+
+    useEffect(() => {
         const handleEscape = (e) => {
             if (e.key === 'Escape') onClose();
         };
 
-        window.addEventListener('keydown', handleEscape);
+        if (isOpen) {
+            window.addEventListener('keydown', handleEscape);
+        }
         return () => window.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
@@ -39,9 +56,14 @@ const Modal = ({ isOpen, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-            onClick={(e) => e.target === e.currentTarget && onClose()}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            onMouseDown={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
         >
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200" />
             <div
                 ref={modalRef}
                 role="dialog"

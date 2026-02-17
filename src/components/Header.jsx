@@ -10,6 +10,7 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
 
     const navLinks = [
         { name: 'Servicios', href: '#servicios' },
+        { name: 'Tarifas', href: '#tarifas' },
         { name: 'Rastreo', href: '#rastreo' },
     ];
 
@@ -88,10 +89,10 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
                             <span className="text-[10px] uppercase tracking-wider text-text-muted mb-1 font-semibold">Estás viendo:</span>
                             <div className="flex items-center bg-white/5 rounded-full p-1 border border-white/10 h-9 relative">
                                 <div className={`absolute top-1 bottom-1 w-[calc(50%-4px)] bg-primary rounded-full transition-all duration-300 ${isBusinessPage ? 'left-[calc(50%+2px)]' : 'left-1'}`} />
-                                <Link to="/" className={`relative z-10 px-4 h-full flex items-center justify-center rounded-full text-xs font-medium transition-all ${!isBusinessPage ? 'text-white' : 'text-text-muted hover:text-white'}`}>
+                                <Link to="/" className={`relative z-10 w-24 h-full flex items-center justify-center rounded-full text-xs font-medium transition-all ${!isBusinessPage ? 'text-white' : 'text-text-muted hover:text-white'}`}>
                                     Clientes
                                 </Link>
-                                <Link to="/empresas" className={`relative z-10 px-4 h-full flex items-center justify-center rounded-full text-xs font-medium transition-all ${isBusinessPage ? 'text-white' : 'text-text-muted hover:text-white'}`}>
+                                <Link to="/empresas" className={`relative z-10 w-24 h-full flex items-center justify-center rounded-full text-xs font-medium transition-all ${isBusinessPage ? 'text-white' : 'text-text-muted hover:text-white'}`}>
                                     Empresas
                                 </Link>
                             </div>

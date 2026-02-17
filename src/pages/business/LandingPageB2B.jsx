@@ -1,8 +1,10 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, XCircle, BarChart3, Users, FileText, Globe, Package, LayoutDashboard, Clock, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, XCircle, BarChart3, Users, FileText, Globe, Package, LayoutDashboard, Clock, Zap, Check } from 'lucide-react';
 import Header from '../../components/Header';
 import DemoModal from '../../components/DemoModal';
-import { useState } from 'react';
+import BookingModal from '../../components/BookingModal';
+import { useState, useEffect } from 'react';
+import { motion, useAnimation, useInView } from 'framer-motion';
 
 // Reusing Footer component structure inline or importing if it was separate, 
 // but based on previous LandingPage.jsx it was inline or imported. 
@@ -11,6 +13,7 @@ import { useState } from 'react';
 
 const BusinessLanding = () => {
     const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+    const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
     return (
         <div className="min-h-screen bg-[#020617] text-white font-sans selection:bg-primary selection:text-white">
@@ -24,14 +27,14 @@ const BusinessLanding = () => {
 
                     <div className="container mx-auto max-w-6xl relative z-10 text-center">
                         <span className="inline-block py-1 px-3 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold mb-6 tracking-wide">
-                            SOLUCIÓN PARA EMPRESAS
+                            PARA EMPRESAS DE LOGÍSTICA, COURIER Y PO BOX
                         </span>
                         <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-gray-400">
-                            Control, Automatización y <br className="hidden md:block" />
-                            <span className="text-primary">Escala Masiva</span> para tu Logística.
+                            Control, Automatización y Escala. <br className="hidden md:block" />
+                            <span className="text-primary">Elimina el caos del Excel</span> y los errores manuales.
                         </h1>
                         <p className="text-xl md:text-2xl text-text-muted mb-10 max-w-3xl mx-auto leading-relaxed">
-                            Sistema integral para empresas de PO Box y logística. Centraliza operaciones, facturación, paquetes y clientes en una sola plataforma.
+                            Centraliza recepción, facturación y clientes en una sola plataforma. Opera tu negocio logístico sin interrupciones.
                         </p>
 
                         <div className="flex flex-col md:flex-row gap-4 justify-center items-center mb-6">
@@ -41,13 +44,13 @@ const BusinessLanding = () => {
                             >
                                 Solicitar demo
                             </button>
-                            <a href="#como-funciona" className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-full font-medium text-lg border border-white/10 transition-all flex items-center gap-2">
-                                Ver cómo funciona <ArrowRight size={20} />
+                            <a href="#plataforma" className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-full font-medium text-lg border border-white/10 transition-all flex items-center gap-2">
+                                Ver la plataforma en acción <ArrowRight size={20} />
                             </a>
                         </div>
                         <p className="text-sm text-text-muted flex items-center justify-center gap-2">
                             <CheckCircle2 size={16} className="text-green-500" />
-                            Optimiza tu operación desde el primer día.
+                            Potenciando operaciones logísticas modernas que buscan crecer sin límites.
                         </p>
                     </div>
                 </section>
@@ -55,7 +58,7 @@ const BusinessLanding = () => {
 
 
                 {/* 3. SOLUTION SECTION */}
-                <section id="solucion" className="py-24 px-4 relative overflow-hidden">
+                <section id="soluciones" className="py-24 px-4 relative overflow-hidden">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
                     <div className="container mx-auto max-w-6xl relative z-10">
@@ -65,10 +68,10 @@ const BusinessLanding = () => {
 
                         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                             {[
-                                { title: "Gestión de Paquetes", desc: "Recepción, escaneo y clasificación automatizada.", icon: Package },
-                                { title: "Facturación Automática", desc: "Cálculos exactos de peso, volumen y servicios.", icon: FileText },
-                                { title: "Portal para Clientes", desc: "Autogestión, tracking y pagos en línea.", icon: Globe },
-                                { title: "Reportes y Control", desc: "Métricas operativas y financieras en tiempo real.", icon: BarChart3 },
+                                { title: "Bye, Paquetes Perdidos", desc: "Escaneo y clasificación blindada. Cero pérdidas, cero reclamos.", icon: Package },
+                                { title: "Recupera cada Centavo", desc: "El sistema pesa, mide y cobra. Elimina el 'ojo de buen cubero' en tu caja.", icon: FileText },
+                                { title: "Menos WhatsApp, Más Ventas", desc: "Tus clientes rastrean y pagan online. Reduce el soporte un 80%.", icon: Globe },
+                                { title: "El Control en tu Mano", desc: "Métricas de rentabilidad en tiempo real. Deja de manejar tu negocio a ciegas.", icon: BarChart3 },
                             ].map((feature, idx) => (
                                 <div key={idx} className="glass-card p-6 rounded-3xl border border-white/5 hover:border-primary/30 transition-all group hover:-translate-y-1">
                                     <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
@@ -83,7 +86,7 @@ const BusinessLanding = () => {
                 </section>
 
                 {/* 4. HOW IT WORKS */}
-                <section id="como-funciona" className="py-20 px-4 bg-white/5 border-y border-white/5">
+                <section id="plataforma" className="py-20 px-4 bg-white/5 border-y border-white/5">
                     <div className="container mx-auto max-w-6xl">
                         <h2 className="text-3xl md:text-4xl font-bold mb-16 text-center">Cómo funciona</h2>
                         <div className="grid md:grid-cols-4 gap-8 relative">
@@ -108,116 +111,311 @@ const BusinessLanding = () => {
                     </div>
                 </section>
 
-                {/* 5. BENEFITS */}
-                <section className="py-20 px-4">
-                    <div className="container mx-auto max-w-5xl glass-card p-10 md:p-16 rounded-[3rem] relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 blur-[100px] pointer-events-none" />
+                {/* 5. RESULTADOS REALES (Improved) */}
+                <section id="beneficios" className="py-24 px-4 bg-[#020617] relative overflow-hidden">
+                    {/* Background Elements */}
+                    <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
 
-                        <div className="grid md:grid-cols-2 gap-12 items-center relative z-10">
-                            <div>
-                                <h2 className="text-3xl md:text-4xl font-bold mb-6">Resultados Reales</h2>
-                                <p className="text-text-muted mb-8 text-lg">
-                                    Deja de perder tiempo en tareas repetitivas y enfócate en crecer tu cartera de clientes.
+                    <div className="container mx-auto max-w-6xl relative z-10">
+                        <div className="grid lg:grid-cols-2 gap-16 items-center">
+
+                            {/* Left Column: Content */}
+                            <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.6 }}
+                            >
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold mb-6 tracking-wider uppercase">
+                                    <Zap size={14} /> Resultados Comprobados
+                                </div>
+                                <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+                                    Resultados que se ven en <span className="text-primary">tu balance</span>
+                                </h2>
+                                <p className="text-lg text-text-muted mb-10 leading-relaxed">
+                                    Deja de perder tiempo en hojas de cálculo y WhatsApp. Automatiza tu operación y enfócate en crecer.
                                 </p>
-                                <ul className="space-y-4">
+
+                                {/* Metrics Row */}
+                                <div className="flex gap-12 mb-10 border-l-4 border-primary/20 pl-6">
+                                    <div>
+                                        <div className="text-5xl font-bold text-white mb-1 flex items-baseline">
+                                            <CountUp end={90} suffix="%" duration={2.5} />
+                                        </div>
+                                        <p className="text-sm text-text-muted font-medium uppercase tracking-wide">Menos errores</p>
+                                    </div>
+                                    <div>
+                                        <div className="text-5xl font-bold text-white mb-1 flex items-baseline">
+                                            <CountUp end={15} suffix="h" duration={2} />
+                                        </div>
+                                        <p className="text-sm text-text-muted font-medium uppercase tracking-wide">Ahorro semanal</p>
+                                    </div>
+                                </div>
+
+                                {/* Benefits List */}
+                                <ul className="space-y-4 mb-10">
                                     {[
-                                        "90% menos errores operativos",
-                                        "Ahorra 15h semanales de gestión",
-                                        "Elimina consultas repetitivas de WhatsApp",
-                                        "Mayor control de caja y facturación"
-                                    ].map((benefit, idx) => (
-                                        <li key={idx} className="flex items-center gap-3 text-white font-medium">
-                                            <div className="w-6 h-6 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center">
-                                                <Check />
+                                        "Implementación guiada paso a paso",
+                                        "Datos seguros y respaldados",
+                                        "Control total de caja y facturación"
+                                    ].map((item, idx) => (
+                                        <motion.li
+                                            key={idx}
+                                            initial={{ opacity: 0, x: -10 }}
+                                            whileInView={{ opacity: 1, x: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ delay: 0.2 + (idx * 0.1) }}
+                                            className="flex items-center gap-3 text-white font-medium"
+                                        >
+                                            <div className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-primary shrink-0">
+                                                <CheckCircle2 size={16} />
                                             </div>
-                                            {benefit}
-                                        </li>
+                                            {item}
+                                        </motion.li>
                                     ))}
                                 </ul>
-                            </div>
-                            <div className="bg-[#0B1220] p-6 rounded-2xl border border-white/5 shadow-2xl skew-y-1 transform">
-                                {/* Abstract Dashboard Mock */}
-                                <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-4">
-                                    <div className="w-20 h-4 bg-white/10 rounded" />
-                                    <div className="w-8 h-8 bg-primary rounded-full" />
+
+                                {/* CTAs */}
+                                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                                    <button
+                                        onClick={() => setIsDemoModalOpen(true)}
+                                        className="px-8 py-3.5 bg-primary hover:bg-primary-glow text-white rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(47,123,255,0.3)] transition-all hover:scale-105"
+                                    >
+                                        Ver demo
+                                    </button>
+                                    <button
+                                        onClick={() => setIsBookingModalOpen(true)}
+                                        className="px-8 py-3.5 bg-transparent border border-white/10 hover:bg-white/5 text-white rounded-xl font-medium text-lg transition-all flex items-center gap-2 group"
+                                    >
+                                        Agendar una llamada <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                                    </button>
                                 </div>
-                                <div className="space-y-3">
-                                    <div className="h-20 bg-white/5 rounded-xl border border-white/5" />
-                                    <div className="h-20 bg-white/5 rounded-xl border border-white/5" />
-                                    <div className="h-20 bg-white/5 rounded-xl border border-white/5" />
+                            </motion.div>
+
+                            {/* Right Column: Dashboard Mockup */}
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.95, y: 30 }}
+                                whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8, ease: "easeOut" }}
+                                className="relative"
+                            >
+                                {/* Decorative Glow behind mockup */}
+                                <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent blur-[60px] rounded-full opacity-50" />
+
+                                <div className="relative bg-[#0B1221] border border-white/10 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-sm">
+                                    {/* Mockup Header */}
+                                    <div className="h-10 border-b border-white/10 bg-white/5 flex items-center px-4 gap-2">
+                                        <div className="flex gap-1.5">
+                                            <div className="w-3 h-3 rounded-full bg-red-500/50" />
+                                            <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
+                                            <div className="w-3 h-3 rounded-full bg-green-500/50" />
+                                        </div>
+                                    </div>
+
+                                    {/* Mockup Content Grid */}
+                                    <div className="p-6 grid gap-4">
+                                        {/* Widget 1: Tracking Stats */}
+                                        <div className="bg-[#020617] rounded-xl p-4 border border-white/5">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <h4 className="text-sm font-semibold text-white flex items-center gap-2">
+                                                    <Package size={14} className="text-blue-400" /> Tracking
+                                                </h4>
+                                                <span className="text-[10px] bg-green-500/10 text-green-500 px-2 py-0.5 rounded-full">En vivo</span>
+                                            </div>
+                                            <div className="flex justify-between items-end">
+                                                <div>
+                                                    <div className="text-2xl font-bold text-white">1,248</div>
+                                                    <div className="text-xs text-text-muted">Paquetes hoy</div>
+                                                </div>
+                                                <div className="h-10 flex items-end gap-1">
+                                                    {[40, 70, 50, 90, 60, 80].map((h, i) => (
+                                                        <div key={i} className="w-2 bg-primary/40 rounded-t-sm" style={{ height: `${h}%` }} />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-4">
+                                            {/* Widget 2: Billing */}
+                                            <div className="bg-[#020617] rounded-xl p-4 border border-white/5">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <div className="p-1.5 bg-purple-500/10 rounded-lg text-purple-400">
+                                                        <FileText size={14} />
+                                                    </div>
+                                                    <span className="text-xs font-semibold text-white">Facturado</span>
+                                                </div>
+                                                <div className="text-xl font-bold text-white">$4,850</div>
+                                                <div className="text-[10px] text-green-400 flex items-center gap-1 mt-1">
+                                                    <Zap size={10} /> +12% vs mes anterior
+                                                </div>
+                                            </div>
+
+                                            {/* Widget 3: Support/Pending */}
+                                            <div className="bg-[#020617] rounded-xl p-4 border border-white/5">
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <div className="p-1.5 bg-orange-500/10 rounded-lg text-orange-400">
+                                                        <Clock size={14} />
+                                                    </div>
+                                                    <span className="text-xs font-semibold text-white">Pendientes</span>
+                                                </div>
+                                                <div className="text-xl font-bold text-white">12</div>
+                                                <div className="w-full bg-white/10 h-1.5 rounded-full mt-3 overflow-hidden">
+                                                    <div className="bg-orange-400 h-full rounded-full w-[30%]" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+
+                                {/* Floating Badge */}
+                                <motion.div
+                                    initial={{ opacity: 0, x: 20 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    transition={{ delay: 0.5, type: 'spring' }}
+                                    className="absolute -right-4 top-10 bg-white text-[#020617] p-4 rounded-xl shadow-xl max-w-[180px]"
+                                >
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <div className="flex -space-x-2">
+                                            {[1, 2, 3].map(i => (
+                                                <div key={i} className="w-6 h-6 rounded-full bg-gray-300 border-2 border-white" />
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <p className="text-xs font-bold leading-tight">
+                                        +500 empresas usan BoxExpress
+                                    </p>
+                                </motion.div>
+                            </motion.div>
                         </div>
                     </div>
                 </section>
 
-                {/* 6. PRICING PANAMA */}
-                <section id="precios" className="py-24 px-4">
+                {/* 6. PRICING B2B (Licencias de Operación) */}
+                <section id="precios" className="py-24 px-4 relative">
                     <div className="container mx-auto max-w-6xl">
-                        <div className="text-center mb-16">
-                            <h2 className="text-3xl md:text-4xl font-bold mb-4">Planes pensados para Panamá</h2>
-                            <p className="text-text-muted">Precios en USD. Sin contratos forzosos.</p>
-                        </div>
-
-                        <div className="grid md:grid-cols-3 gap-8">
-                            {/* Starter */}
-                            <div className="glass-card p-8 rounded-3xl border border-white/5 hover:-translate-y-2 transition-transform">
-                                <h3 className="text-xl font-bold text-white mb-2">Starter</h3>
-                                <div className="text-4xl font-bold text-white mb-6">$29<span className="text-lg text-text-muted font-normal">/mes</span></div>
-                                <ul className="space-y-4 mb-8 text-text-muted text-sm">
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Hasta 100 clientes</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Tracking básico</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> 1 Usuario admin</li>
-                                </ul>
-                                <button onClick={() => setIsDemoModalOpen(true)} className="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors">Solicitar demo</button>
+                        <div className="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-gray-800 pb-8">
+                            <div>
+                                <h2 className="text-3xl font-bold mb-3 tracking-tight text-gray-200">
+                                    Licencias de Operación
+                                </h2>
+                                <p className="text-gray-400 text-lg max-w-2xl">
+                                    Infraestructura digital para control de carga y facturación.
+                                </p>
                             </div>
-
-                            {/* Pro - Recommended */}
-                            <div className="glass-card p-8 rounded-3xl border border-primary/50 bg-primary/5 relative hover:-translate-y-2 transition-transform transform scale-105 z-10">
-                                <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full tracking-wide">
-                                    MÁS RECOMENDADO
+                            <div className="mt-6 md:mt-0">
+                                <span className="inline-flex items-center gap-2 px-3 py-1 bg-blue-900/10 border border-blue-900/20 rounded-md text-sm font-bold text-blue-200 uppercase tracking-wider">
+                                    <Globe size={14} /> Software Profesional
                                 </span>
-                                <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
-                                <div className="text-4xl font-bold text-white mb-6">$69<span className="text-lg text-text-muted font-normal">/mes</span></div>
-                                <ul className="space-y-4 mb-8 text-white text-sm">
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Clientes ilimitados</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Portal de Clientes **</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Facturación Auto</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> 3 Usuarios admin</li>
-                                </ul>
-                                <button onClick={() => setIsDemoModalOpen(true)} className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-lg transition-all">Solicitar demo</button>
-                            </div>
-
-                            {/* Business */}
-                            <div className="glass-card p-8 rounded-3xl border border-white/5 hover:-translate-y-2 transition-transform">
-                                <h3 className="text-xl font-bold text-white mb-2">Business</h3>
-                                <div className="text-4xl font-bold text-white mb-6">$129<span className="text-lg text-text-muted font-normal">/mes</span></div>
-                                <ul className="space-y-4 mb-8 text-text-muted text-sm">
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Todo lo de Pro</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> API Access</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Soporte Prioritario</li>
-                                    <li className="flex gap-2"><Check size={16} className="text-primary" /> Usuarios ilimitados</li>
-                                </ul>
-                                <button onClick={() => setIsDemoModalOpen(true)} className="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors">Solicitar demo</button>
                             </div>
                         </div>
-                        <div className="text-center mt-8 text-text-muted text-sm">
-                            Setup inicial desde $49 · Entrenamiento incluido
+
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {/* LICENCIA STANDARD */}
+                            <div className="bg-[#0E1218] rounded-xl border border-white/5 hover:border-white/10 transition-colors group">
+                                <div className="p-8 border-b border-white/5">
+                                    <h3 className="text-xl font-bold text-gray-200 mb-1">Licencia Standard</h3>
+                                    <p className="text-base text-gray-500 mb-6">Para paquetería consolidada.</p>
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-4xl font-bold text-gray-200">$29</span>
+                                        <span className="text-base text-gray-500">/mes + setup</span>
+                                    </div>
+                                </div>
+                                <div className="p-8">
+                                    <ul className="space-y-3 text-base text-gray-400">
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Módulo de Facturación</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Base de datos de clientes</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Tracking interno simple</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> 1 Terminal de usuario</li>
+                                    </ul>
+                                    <button onClick={() => setIsDemoModalOpen(true)} className="w-full mt-8 py-3 bg-white/5 hover:bg-white/10 text-gray-300 font-semibold text-base border border-white/5 transition-colors rounded-lg">
+                                        Solicitar demostración
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* LICENCIA PROFESSIONAL (Recommended) */}
+                            <div className="bg-[#111827] rounded-xl border border-blue-900/30 relative shadow-lg shadow-black/20">
+                                <div className="absolute top-0 inset-x-0 h-0.5 bg-blue-600/50 rounded-t-xl"></div>
+                                <div className="p-8 border-b border-white/5">
+                                    <h3 className="text-xl font-bold text-white mb-1">Licencia Professional</h3>
+                                    <p className="text-base text-blue-200/60 mb-6">Control de flujo aéreo/marítimo.</p>
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-4xl font-bold text-white">$69</span>
+                                        <span className="text-base text-gray-500">/mes + setup</span>
+                                    </div>
+                                </div>
+                                <div className="p-8">
+                                    <ul className="space-y-3 text-base text-gray-300">
+                                        <li className="flex gap-3"><div className="mt-0.5 text-blue-500"><Check size={18} /></div> Portal de Clientes Web</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-blue-500"><Check size={18} /></div> Alertas Email Automáticas</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-blue-500"><Check size={18} /></div> Facturación Masiva</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-blue-500"><Check size={18} /></div> Escaneo de Códigos de Barra</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-blue-500"><Check size={18} /></div> 3 Terminales Administrativas</li>
+                                    </ul>
+                                    <button onClick={() => setIsDemoModalOpen(true)} className="w-full mt-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-base transition-colors rounded-lg shadow-sm shadow-blue-900/20">
+                                        Agendar presentación
+                                    </button>
+                                    <p className="text-center text-sm font-medium text-gray-500 mt-4">Implementación guiada incluida</p>
+                                </div>
+                            </div>
+
+                            {/* LICENCIA ENTERPRISE */}
+                            <div className="bg-[#0E1218] rounded-xl border border-white/5 hover:border-white/10 transition-colors group">
+                                <div className="p-8 border-b border-white/5">
+                                    <h3 className="text-xl font-bold text-gray-200 mb-1">Licencia Enterprise</h3>
+                                    <p className="text-base text-gray-500 mb-6">Alta densidad y sucursales.</p>
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-4xl font-bold text-gray-200">$129</span>
+                                        <span className="text-base text-gray-500">/mes + setup</span>
+                                    </div>
+                                </div>
+                                <div className="p-8">
+                                    <ul className="space-y-3 text-base text-gray-400">
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> API de Integración (JSON)</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Gestión Multimoneda</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Soporte Técnico Prioritario</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Usuarios Operativos Ilimitados</li>
+                                        <li className="flex gap-3"><div className="mt-0.5 text-gray-600"><Check size={18} /></div> Dominio Personalizado</li>
+                                    </ul>
+                                    <button onClick={() => setIsDemoModalOpen(true)} className="w-full mt-8 py-3 bg-white/5 hover:bg-white/10 text-gray-300 font-semibold text-base border border-white/5 transition-colors rounded-lg">
+                                        Contactar ventas
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-12 text-center border-t border-gray-800 pt-8 max-w-2xl mx-auto">
+                            <p className="text-base text-gray-500">
+                                Precios en USD. Sin contratos forzosos. Cancelación en cualquier momento.
+                            </p>
                         </div>
                     </div>
                 </section>
 
                 {/* 7. FINAL CTA */}
-                <section className="py-24 px-4 text-center relative overflow-hidden">
-                    <div className="rounded-[3rem] bg-gradient-to-b from-primary/20 to-transparent p-1 md:p-20 max-w-5xl mx-auto glass-card border-none">
-                        <div className="relative z-10">
-                            <h2 className="text-4xl md:text-5xl font-bold mb-8">¿Listo para ordenar tu<br />operación logística?</h2>
+                <section id="contacto" className="py-24 px-4 text-center relative overflow-hidden bg-[#020617]">
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-[500px] bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+
+                    <div className="relative z-10 max-w-3xl mx-auto">
+                        <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight text-white">
+                            Toma el control total de tu<br />
+                            <span className="text-primary">facturación y logística</span>
+                        </h2>
+                        <p className="text-lg text-gray-400 mb-10 leading-relaxed max-w-2xl mx-auto">
+                            Elimina los puntos ciegos operativos. Centraliza tracking, clientes y cobros en una plataforma diseñada para escalar.
+                        </p>
+
+                        <div className="flex flex-col items-center gap-4">
                             <button
                                 onClick={() => setIsDemoModalOpen(true)}
-                                className="px-12 py-5 bg-primary hover:bg-primary-glow text-white rounded-full font-bold text-xl shadow-[0_0_30px_rgba(47,123,255,0.5)] transition-all hover:scale-105"
+                                className="px-10 py-4 bg-primary hover:bg-primary-glow text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-primary/20 transition-all hover:-translate-y-0.5"
                             >
-                                Solicitar demo
+                                Agendar demostración
                             </button>
+                            <p className="text-sm text-gray-500 font-medium">
+                                Recibe un plan de implementación a medida.
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -235,25 +433,33 @@ const BusinessLanding = () => {
             </main>
 
             <DemoModal isOpen={isDemoModalOpen} onClose={() => setIsDemoModalOpen(false)} />
+            <BookingModal isOpen={isBookingModalOpen} onClose={() => setIsBookingModalOpen(false)} />
         </div>
     );
 };
 
-// Simple Check Icon for benefits
-const Check = ({ size = 20, className = "" }) => (
-    <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={className}
-    >
-        <polyline points="20 6 9 17 4 12"></polyline>
-    </svg>
-);
+// CountUp Component for animated numbers
+const CountUp = ({ end, duration = 2, suffix = "" }) => {
+    const [count, setCount] = useState(0);
+    const nodeRef = React.useRef(null);
+    const isInView = useInView(nodeRef, { once: true, margin: "-10px" });
 
+    useEffect(() => {
+        if (isInView) {
+            let start = 0;
+            const stepTime = Math.abs(Math.floor(duration * 1000 / end));
+            const timer = setInterval(() => {
+                start += 1;
+                setCount(start);
+                if (start >= end) clearInterval(timer);
+            }, stepTime);
+            return () => clearInterval(timer);
+        }
+    }, [isInView, end, duration]);
+
+    return <span ref={nodeRef}>{count}{suffix}</span>;
+};
+
+// Simple Check Icon for benefits (Exported elsewhere or reused)
+// I'll keep it here since it was in the original file
 export default BusinessLanding;

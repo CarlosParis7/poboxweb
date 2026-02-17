@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Filter, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock } from 'lucide-react';
+import { Search, Filter, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock, ChevronRight, Info } from 'lucide-react';
 import { clientPackages } from '../../data/clientMockData';
 
 const ClientPackages = () => {
@@ -8,20 +8,23 @@ const ClientPackages = () => {
     return (
         <div className="max-w-5xl mx-auto space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <h1 className="text-3xl font-bold text-white">Mis Paquetes</h1>
+                <div>
+                    <h1 className="text-3xl font-bold text-white tracking-tight">Mis Paquetes</h1>
+                    <p className="text-gray-400 text-sm mt-1">Gestiona tus envíos activos e historial.</p>
+                </div>
 
-                <div className="flex gap-2">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={16} />
+                <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <div className="relative flex-1 sm:w-80">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                         <input
                             type="text"
-                            placeholder="Buscar..."
-                            className="bg-white/5 border border-white/10 rounded-full pl-10 pr-4 py-2 text-white text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
+                            placeholder="Buscar por Tracking, tienda o contenido"
+                            className="w-full bg-[#0f1623] border border-white/10 rounded-xl pl-12 pr-4 py-2.5 text-white text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:bg-white/[0.02] transition-all placeholder-gray-600"
                         />
                     </div>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors text-sm">
+                    <button className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0f1623] hover:bg-white/5 text-white border border-white/10 transition-colors text-sm font-medium">
                         <Filter size={16} />
-                        <span className="hidden sm:inline">Filtrar</span>
+                        <span>Filtrar</span>
                     </button>
                 </div>
             </div>
@@ -29,75 +32,105 @@ const ClientPackages = () => {
             {/* List */}
             <div className="grid gap-4">
                 {clientPackages.map((pkg) => (
-                    <div key={pkg.id} className="glass-card p-5 rounded-xl hover:bg-white/5 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-start gap-4">
-                            <div className="p-3 bg-primary/10 rounded-xl text-primary mt-1">
+                    <div
+                        key={pkg.id}
+                        onClick={() => setSelectedPackage(pkg)}
+                        className="group glass-card p-5 rounded-2xl cursor-pointer hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 border-white/5 bg-[#0f1623]/50"
+                    >
+                        <div className="flex items-start gap-5">
+                            <div className="p-3.5 bg-gray-800/50 rounded-2xl text-gray-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
                                 <Box size={24} />
                             </div>
                             <div>
-                                <h3 className="text-lg font-bold text-white">{pkg.desc}</h3>
-                                <p className="text-sm text-text-muted font-mono">{pkg.id}</p>
-                                <div className="flex flex-wrap gap-3 mt-2 text-xs text-text-muted/80">
-                                    <span className="flex items-center gap-1"><MapPin size={12} /> {pkg.origin}</span>
-                                    <span className="flex items-center gap-1"><Calendar size={12} /> {pkg.date}</span>
-                                    <span className="flex items-center gap-1"><Scale size={12} /> {pkg.weight}</span>
+                                <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors">{pkg.desc}</h3>
+                                <p className="text-sm text-gray-500 font-mono tracking-wide mt-0.5">{pkg.id}</p>
+                                <div className="flex flex-wrap gap-4 mt-3 text-xs text-gray-500 font-medium">
+                                    <span className="flex items-center gap-1.5"><MapPin size={13} /> {pkg.origin}</span>
+                                    <span className="flex items-center gap-1.5"><Calendar size={13} /> {pkg.date}</span>
+                                    <span className="flex items-center gap-1.5"><Scale size={13} /> {pkg.weight}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-white/5 pt-4 md:pt-0">
-                            <span className={`px-3 py-1 rounded-full text-xs font-bold 
-                                ${pkg.status === 'Entregado' ? 'bg-green-500/10 text-green-500' :
-                                    pkg.status === 'Listo' ? 'bg-green-500/10 text-green-500' :
-                                        'bg-blue-500/10 text-blue-500'
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between md:justify-end gap-5 border-t md:border-t-0 border-white/5 pt-4 md:pt-0 min-w-[280px]">
+                            <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${pkg.status === 'Entregado' ? 'bg-gray-800/50 text-gray-400 border-gray-700' :
+                                    pkg.status === 'Listo' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                                        'bg-blue-500/10 text-blue-400 border-blue-500/20'
                                 }`}>
                                 {pkg.status}
                             </span>
-                            <button
-                                onClick={() => setSelectedPackage(pkg)}
-                                className="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors"
-                            >
-                                Ver Detalle
-                            </button>
+
+                            <div className="flex gap-3 w-full sm:w-auto">
+                                {pkg.status === 'Listo' ? (
+                                    <button className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all transform active:scale-95">
+                                        Coordinar retiro
+                                    </button>
+                                ) : pkg.status === 'En Tránsito' ? (
+                                    <button className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-sm font-bold transition-all">
+                                        Ver tracking
+                                    </button>
+                                ) : (
+                                    <div className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-white transition-colors">
+                                        Ver detalle <ChevronRight size={16} />
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 ))}
             </div>
 
+            {/* Promo / Tip Block */}
+            <div className="mt-8 p-1 border border-white/5 rounded-2xl bg-[#0f1623]/30">
+                <div className="bg-gradient-to-r from-primary/10 via-transparent to-transparent p-4 rounded-xl flex items-center gap-4">
+                    <div className="p-2 bg-primary/20 rounded-lg text-primary shrink-0">
+                        <Info size={20} />
+                    </div>
+                    <div>
+                        <h4 className="text-white font-bold text-sm">💡 Tip de Ahorro</h4>
+                        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">Consolida varios paquetes en un solo envío para reducir costos de logística. <span className="text-primary hover:underline cursor-pointer">Aprender más</span></p>
+                    </div>
+                </div>
+            </div>
+
             {/* Detail Modal */}
             {selectedPackage && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-                    <div className="w-full max-w-2xl glass-card rounded-2xl overflow-hidden animate-in zoom-in-95">
-                        <div className="p-6 border-b border-white/10 flex justify-between items-start">
+                    <div className="w-full max-w-2xl glass-card rounded-2xl overflow-hidden animate-in zoom-in-95 border border-white/10 shadow-2xl">
+                        <div className="p-6 border-b border-white/10 flex justify-between items-start bg-white/[0.02]">
                             <div>
                                 <h2 className="text-2xl font-bold text-white">{selectedPackage.desc}</h2>
-                                <p className="text-primary font-mono">{selectedPackage.id}</p>
+                                <p className="text-primary font-mono mt-1">{selectedPackage.id}</p>
                             </div>
-                            <button onClick={() => setSelectedPackage(null)} className="p-2 hover:bg-white/10 rounded-full text-text-muted hover:text-white transition-colors">
+                            <button onClick={() => setSelectedPackage(null)} className="p-2 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors">
                                 <X size={20} />
                             </button>
                         </div>
 
-                        <div className="p-6 md:p-8 grid md:grid-cols-2 gap-8">
+                        <div className="p-6 md:p-8 grid md:grid-cols-2 gap-8 bg-[#0f1623]">
                             {/* Info */}
-                            <div className="space-y-4">
+                            <div className="space-y-6">
                                 <div>
-                                    <label className="text-xs text-text-muted uppercase tracking-wider">Estado Actual</label>
-                                    <p className="text-xl font-bold text-white">{selectedPackage.status}</p>
+                                    <label className="text-xs text-gray-500 uppercase tracking-wider font-bold">Estado Actual</label>
+                                    <p className="text-xl font-bold text-white flex items-center gap-2 mt-1">
+                                        <span className={`w-2.5 h-2.5 rounded-full ${selectedPackage.status === 'Listo' ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]'
+                                            }`}></span>
+                                        {selectedPackage.status}
+                                    </p>
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="text-xs text-text-muted uppercase tracking-wider">Peso</label>
-                                        <p className="text-white">{selectedPackage.weight}</p>
+                                    <div className="p-3 bg-white/5 rounded-xl border border-white/5">
+                                        <label className="text-xs text-gray-500 uppercase tracking-wider font-bold block mb-1">Peso</label>
+                                        <p className="text-white font-medium">{selectedPackage.weight}</p>
                                     </div>
-                                    <div>
-                                        <label className="text-xs text-text-muted uppercase tracking-wider">Origen</label>
-                                        <p className="text-white">{selectedPackage.origin}</p>
+                                    <div className="p-3 bg-white/5 rounded-xl border border-white/5">
+                                        <label className="text-xs text-gray-500 uppercase tracking-wider font-bold block mb-1">Origen</label>
+                                        <p className="text-white font-medium">{selectedPackage.origin}</p>
                                     </div>
                                 </div>
 
-                                <div className="pt-4">
-                                    <button className="w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-bold transition-colors border border-primary/20">
+                                <div className="pt-2">
+                                    <button className="w-full py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all border border-white/10 hover:border-white/20 flex items-center justify-center gap-2">
                                         Ver Factura Relacionada
                                     </button>
                                 </div>
@@ -105,18 +138,21 @@ const ClientPackages = () => {
 
                             {/* Timeline */}
                             <div className="relative">
-                                <h3 className="text-sm font-bold text-white mb-4">Tracking History</h3>
-                                <div className="absolute left-[15px] top-8 bottom-0 w-[2px] bg-white/10" />
-                                <div className="space-y-6">
+                                <h3 className="text-sm font-bold text-white mb-5 flex items-center gap-2">
+                                    <Clock size={16} className="text-primary" />
+                                    Historial de Rastreo
+                                </h3>
+                                <div className="absolute left-[15px] top-8 bottom-0 w-[2px] bg-white/5" />
+                                <div className="space-y-6 relative">
                                     {selectedPackage.history.map((event, idx) => (
-                                        <div key={idx} className="relative flex gap-4">
-                                            <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 
-                                                ${event.done ? 'bg-primary border-primary text-white' : 'bg-[#0B1220] border-white/20 text-text-muted'}`}>
-                                                {event.done ? <CheckCircle size={14} /> : <Clock size={14} />}
+                                        <div key={idx} className="relative flex gap-4 group">
+                                            <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 transition-colors
+                                                ${event.done ? 'bg-primary border-primary text-white shadow-lg shadow-primary/20' : 'bg-[#0B1220] border-white/10 text-gray-600'}`}>
+                                                {event.done ? <CheckCircle size={14} /> : <div className="w-2 h-2 rounded-full bg-current" />}
                                             </div>
                                             <div className={`${event.done ? '' : 'opacity-40'}`}>
-                                                <p className="text-white font-medium text-sm">{event.event}</p>
-                                                <p className="text-xs text-text-muted">{event.date}</p>
+                                                <p className="text-white font-bold text-sm">{event.event}</p>
+                                                <p className="text-xs text-gray-500 mt-0.5">{event.date}</p>
                                             </div>
                                         </div>
                                     ))}

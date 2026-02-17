@@ -33,10 +33,10 @@ export const clientPackages = [
     {
         id: "TRK-22334455",
         status: "Listo",
-        desc: "Zapatillas Nike",
+        desc: "Componentes Electrónicos",
         weight: "2.0 lbs",
         date: "2024-03-05",
-        origin: "Nike Store",
+        origin: "Tech Distributors Inc.",
         history: [
             { event: "Recibido en Miami", date: "05 Mar, 09:00 AM", done: true },
             { event: "En vuelo", date: "06 Mar, 11:00 PM", done: true },
@@ -63,7 +63,7 @@ export const clientInvoices = [
         amount: 45.50,
         status: "Pendiente",
         items: [
-            { desc: "Flete Aéreo - Zapatillas", val: 15.00 },
+            { desc: "Flete Aéreo - Carga General", val: 15.00 },
             { desc: "Seguro", val: 2.50 },
             { desc: "Impuestos", val: 28.00 }
         ]

@@ -1,8 +1,51 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Package, Search, Filter, Plus } from 'lucide-react';
 import { packages } from '../../data/mockData';
+import { useOutletContext } from 'react-router-dom';
 
 const Packages = () => {
+    const { openPackageModal } = useOutletContext();
+    const [packagesList, setPackagesList] = useState(packages);
+
+    const handleSavePackage = (data) => {
+        setPackagesList(prev => {
+            const existingIndex = prev.findIndex(p => p.id === data.trackingId);
+            if (existingIndex >= 0) {
+                const updated = [...prev];
+                updated[existingIndex] = {
+                    ...updated[existingIndex],
+                    client: data.client,
+                    type: data.description,
+                    weight: data.weight.includes('kg') || data.weight.includes('lb') ? data.weight : `${data.weight} lb`,
+                    status: data.status
+                };
+                return updated;
+            } else {
+                return [{
+                    id: data.trackingId,
+                    client: data.client,
+                    type: data.description,
+                    date: new Date().toISOString().split('T')[0],
+                    weight: data.weight.includes('kg') || data.weight.includes('lb') ? data.weight : `${data.weight} lb`,
+                    status: data.status
+                }, ...prev];
+            }
+        });
+    };
+
+    const handleEditPackage = (pkg) => {
+        const data = {
+            trackingId: pkg.id,
+            client: pkg.client,
+            description: pkg.type, // Map Type to Description for now
+            weight: pkg.weight.replace(' kg', '').replace(' lb', ''), // Adjust unit stripping as needed
+            dimensions: '10x10x10', // Mock
+            value: '0.00', // Mock
+            status: pkg.status
+        };
+        openPackageModal(data, handleSavePackage);
+    };
+
     return (
         <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -10,7 +53,10 @@ const Packages = () => {
                     <h1 className="text-3xl font-bold text-white mb-2">Paquetes</h1>
                     <p className="text-text-muted">Gestiona el inventario, estados y envíos.</p>
                 </div>
-                <button className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2">
+                <button
+                    onClick={() => openPackageModal(null, handleSavePackage)}
+                    className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2"
+                >
                     <Plus size={20} />
                     Registrar Paquete
                 </button>
@@ -56,7 +102,7 @@ const Packages = () => {
                             </tr>
                         </thead>
                         <tbody className="text-sm divide-y divide-white/5">
-                            {packages.map((pkg) => (
+                            {packagesList.map((pkg) => (
                                 <tr key={pkg.id} className="hover:bg-white/5 transition-colors group">
                                     <td className="py-4 px-6 text-white font-mono font-medium">{pkg.id}</td>
                                     <td className="py-4 px-6 text-white">{pkg.client}</td>
@@ -74,7 +120,12 @@ const Packages = () => {
                                         </span>
                                     </td>
                                     <td className="py-4 px-6 text-right">
-                                        <button className="text-primary hover:text-white font-medium text-sm">Editar</button>
+                                        <button
+                                            onClick={() => handleEditPackage(pkg)}
+                                            className="text-primary hover:text-white font-medium text-sm"
+                                        >
+                                            Editar
+                                        </button>
                                     </td>
                                 </tr>
                             ))}
@@ -82,6 +133,7 @@ const Packages = () => {
                     </table>
                 </div>
             </div>
+
         </div>
     );
 };
