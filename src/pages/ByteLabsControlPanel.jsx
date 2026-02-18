@@ -36,24 +36,24 @@ const ByteLabsControlPanel = () => {
                 {/* Header */}
                 <div className="text-center space-y-3 md:space-y-4 pt-4 md:pt-0">
                     <h1 className="text-3xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">
-                        Byte Labs Control
+                        Byte Labs Portal
                     </h1>
-                    <p className="text-slate-400 text-base md:text-xl font-light px-4">Selecciona el entorno de demostración</p>
+                    <p className="text-slate-400 text-base md:text-xl font-light px-4">Selecciona tu plataforma de acceso</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
                     <PortalCard
                         title="Portal Empresa"
-                        desc="Panel administrativo para gestión logística, control de paquetes, clientes y facturación."
-                        to="/app/dashboard"
+                        desc="Gestión corporativa, logística y facturación empresarial."
+                        to="/empresas"
                         icon={Shield}
                         bgGradient="bg-gradient-to-br from-slate-900 to-slate-800 hover:from-blue-900/40 hover:to-slate-900"
                     />
 
                     <PortalCard
                         title="Portal Cliente"
-                        desc="Vista del usuario final para rastreo de paquetes y gestión de perfil."
-                        to="/client/dashboard"
+                        desc="Rastreo de paquetes, compras y gestión personal."
+                        to="/"
                         icon={Globe}
                         bgGradient="bg-gradient-to-br from-slate-900 to-slate-800 hover:from-emerald-900/40 hover:to-slate-900"
                     />

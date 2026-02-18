@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, XCircle, BarChart3, Users, FileText, Globe, Package, LayoutDashboard, Clock, Zap, Check } from 'lucide-react';
+import { ArrowRight, CheckCircle2, XCircle, BarChart3, Users, FileText, Globe, Package, LayoutDashboard, Clock, Zap, Check, Palette, Settings } from 'lucide-react';
 import Header from '../../components/Header';
 import DemoModal from '../../components/DemoModal';
 import BookingModal from '../../components/BookingModal';
@@ -37,17 +37,7 @@ const BusinessLanding = () => {
                             Centraliza recepción, facturación y clientes en una sola plataforma. Opera tu negocio logístico sin interrupciones.
                         </p>
 
-                        <div className="flex flex-col md:flex-row gap-4 justify-center items-center mb-6">
-                            <button
-                                onClick={() => setIsDemoModalOpen(true)}
-                                className="px-8 py-4 bg-primary hover:bg-primary-glow text-white rounded-full font-bold text-lg shadow-[0_0_20px_rgba(47,123,255,0.4)] transition-all transform hover:-translate-y-1"
-                            >
-                                Solicitar demo
-                            </button>
-                            <a href="#plataforma" className="px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-full font-medium text-lg border border-white/10 transition-all flex items-center gap-2">
-                                Ver la plataforma en acción <ArrowRight size={20} />
-                            </a>
-                        </div>
+
                         <p className="text-sm text-text-muted flex items-center justify-center gap-2">
                             <CheckCircle2 size={16} className="text-green-500" />
                             Potenciando operaciones logísticas modernas que buscan crecer sin límites.
@@ -111,7 +101,81 @@ const BusinessLanding = () => {
                     </div>
                 </section>
 
-                {/* 5. RESULTADOS REALES (Improved) */}
+                {/* 5. CUSTOMIZATION SECTION */}
+                <section className="py-32 px-4 bg-[#050B14] relative overflow-hidden border-y border-white/[0.05]">
+                    {/* Background Effects */}
+                    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 mix-blend-soft-light pointer-events-none"></div>
+                    <div className="absolute top-0 left-0 w-full h-full bg-grid-white/[0.02] [mask-image:linear-gradient(to_bottom,transparent,black,transparent)] pointer-events-none" />
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/20 hover:bg-primary/30 blur-[120px] rounded-full opacity-20 pointer-events-none transition-all duration-700"></div>
+
+                    <div className="container mx-auto max-w-5xl relative z-10 text-center">
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5 }}
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/5 hover:bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold tracking-[0.2em] uppercase mb-8 transition-colors backdrop-blur-sm"
+                        >
+                            <Palette size={10} /> Marca Blanca
+                        </motion.div>
+
+                        <h2 className="text-4xl md:text-6xl font-extrabold mb-6 text-white tracking-tight leading-[1.1]">
+                            No es nuestro software, <br className="hidden md:block" />
+                            <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-blue-200 to-indigo-300">es el tuyo.</span>
+                        </h2>
+
+                        <p className="text-lg md:text-xl text-gray-400/90 mb-20 max-w-2xl mx-auto leading-relaxed font-light">
+                            Tu marca es tu activo más valioso. Por eso, BoxExpress desaparece visualmente para que <span className="text-gray-200 font-medium border-b border-primary/30">tu identidad sea la protagonista</span>.
+                        </p>
+
+                        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+                            {[
+                                {
+                                    icon: Palette,
+                                    title: "Identidad Visual",
+                                    desc: "Sube tu logo, define tu paleta de colores corporativos y personaliza el login.",
+                                    color: "text-purple-400",
+                                    bg: "bg-purple-500/10",
+                                    border: "border-purple-500/20"
+                                },
+                                {
+                                    icon: Globe,
+                                    title: "Dominio Propio",
+                                    desc: "Tus clientes acceden a <code class='text-xs bg-white/10 px-1 py-0.5 rounded text-white font-mono'>app.tuempresa.com</code>. Confianza y profesionalismo total.",
+                                    color: "text-blue-400",
+                                    bg: "bg-blue-500/10",
+                                    border: "border-blue-500/20"
+                                },
+                                {
+                                    icon: Settings,
+                                    title: "Reglas de Negocio",
+                                    desc: "Configura tus propias tarifas, estados de tracking y plantillas de correo automático.",
+                                    color: "text-emerald-400",
+                                    bg: "bg-emerald-500/10",
+                                    border: "border-emerald-500/20"
+                                }
+                            ].map((item, idx) => (
+                                <motion.div
+                                    key={idx}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.5, delay: idx * 0.1 }}
+                                    className="p-8 rounded-3xl bg-white/[0.02] backdrop-blur-sm border border-white/[0.06] hover:bg-white/[0.04] hover:border-white/[0.12] transition-all duration-300 group hover:-translate-y-1 hover:shadow-[0_0_40px_-10px_rgba(0,0,0,0.5)] flex flex-col items-center md:items-start text-center md:text-left relative overflow-hidden"
+                                >
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                    <div className={`w-12 h-12 ${item.bg} rounded-xl flex items-center justify-center ${item.color} mb-6 border border-transparent group-hover:${item.border} transition-all duration-300 shadow-inner group-hover:scale-110`}>
+                                        <item.icon size={22} strokeWidth={1.5} />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-white mb-3 tracking-wide">{item.title}</h3>
+                                    <p className="text-gray-400 text-sm leading-relaxed font-light" dangerouslySetInnerHTML={{ __html: item.desc }}></p>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* 6. RESULTADOS REALES (Improved) */}
                 <section id="beneficios" className="py-24 px-4 bg-[#020617] relative overflow-hidden">
                     {/* Background Elements */}
                     <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
@@ -177,12 +241,7 @@ const BusinessLanding = () => {
 
                                 {/* CTAs */}
                                 <div className="flex flex-col sm:flex-row gap-4 items-start">
-                                    <button
-                                        onClick={() => setIsDemoModalOpen(true)}
-                                        className="px-8 py-3.5 bg-primary hover:bg-primary-glow text-white rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(47,123,255,0.3)] transition-all hover:scale-105"
-                                    >
-                                        Ver demo
-                                    </button>
+
                                     <button
                                         onClick={() => setIsBookingModalOpen(true)}
                                         className="px-8 py-3.5 bg-transparent border border-white/10 hover:bg-white/5 text-white rounded-xl font-medium text-lg transition-all flex items-center gap-2 group"
