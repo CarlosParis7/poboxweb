@@ -59,10 +59,13 @@ const ByteLabsControlPanel = () => {
                     />
                 </div>
 
-                <div className="text-center pt-4 md:pt-8 pb-4 safe-area-bottom">
-                    <Link to="/" className="text-slate-500 hover:text-white text-xs md:text-sm transition-colors py-2 px-4">
-                        ← Volver al sitio principal
-                    </Link>
+                <div className="mt-12 pt-8 border-t border-white/5 text-center space-y-2">
+                    <p className="text-slate-500 text-xs font-mono uppercase tracking-widest">
+                        BoxExpress Logistics System
+                    </p>
+                    <p className="text-slate-600 text-[10px]">
+                        © {new Date().getFullYear()} • Secure Access • v2.4.0
+                    </p>
                 </div>
 
             </div>
