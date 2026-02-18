@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import LandingPage from './pages/LandingPage';
 import BusinessLanding from './pages/business/LandingPageB2B';
 import Login from './pages/auth/Login';
+import ByteLabsControlPanel from './pages/ByteLabsControlPanel';
 
 // App Layout & Pages
 import DashboardLayout from './layout/DashboardLayout';
@@ -30,6 +31,7 @@ function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/empresas" element={<BusinessLanding />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/bytelabs-control" element={<ByteLabsControlPanel />} />
 
                 {/* App (Admin) Routes */}
                 <Route path="/app" element={<DashboardLayout />}>

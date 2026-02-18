@@ -5,8 +5,8 @@ import { Box, Lock, Mail, ArrowRight, Loader2 } from 'lucide-react';
 const Login = () => {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('admin@boxexpress.com');
+    const [password, setPassword] = useState('demo123');
 
     const handleLogin = (e) => {
         e.preventDefault();
@@ -97,6 +97,16 @@ const Login = () => {
                 </form>
 
                 <div className="mt-8 text-center pt-8 border-t border-white/10">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            localStorage.setItem('boxexpress_auth', 'true');
+                            navigate('/app/dashboard');
+                        }}
+                        className="w-full mb-4 bg-white/5 hover:bg-white/10 text-white font-bold py-3 rounded-xl border border-white/10 transition-all flex items-center justify-center gap-2"
+                    >
+                        🚀 Acceso Demo (Admin)
+                    </button>
                     <p className="text-text-muted text-sm">¿Aún no tienes casillero?</p>
                     <a href="/" className="text-primary font-bold hover:text-white transition-colors mt-2 inline-block">Crear cuenta gratis</a>
                 </div>
