@@ -36,7 +36,7 @@ const ByteLabsControlPanel = () => {
                 {/* Header */}
                 <div className="text-center space-y-3 md:space-y-4 pt-4 md:pt-0">
                     <h1 className="text-3xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">
-                        Byte Labs Portal
+                        BoxExpress Portal
                     </h1>
                     <p className="text-slate-400 text-base md:text-xl font-light px-4">Selecciona tu plataforma de acceso</p>
                 </div>
