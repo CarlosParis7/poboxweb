@@ -71,6 +71,12 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
         }
     };
 
+    const handleDemoAccess = () => {
+        localStorage.setItem('boxexpress_auth', 'true');
+        navigate('/app/dashboard');
+        window.dispatchEvent(new Event('storage'));
+    };
+
     return (
         <header className="sticky top-0 z-50 w-full">
             <nav className="w-full glass border-b border-white/5 bg-[#0b1220]/80 backdrop-blur-md">
@@ -112,8 +118,8 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
                         {isBusinessPage ? (
                             <>
                                 <a href="#plataforma" className="hidden lg:block text-sm font-medium text-text-muted hover:text-white transition-colors">Ver plataforma</a>
-                                <button onClick={onOpenDemoModal} className="flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg hover:shadow-primary/20">
-                                    Solicitar demo
+                                <button onClick={handleDemoAccess} className="flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg hover:shadow-primary/20">
+                                    Ver Demo Admin
                                 </button>
                             </>
                         ) : (
@@ -142,8 +148,8 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
                                 </a>
                             ))}
                             {isBusinessPage ? (
-                                <button onClick={() => { onOpenDemoModal(); setIsMenuOpen(false); }} className="w-full flex items-center justify-center gap-2 bg-white/10 text-white px-6 py-3 rounded-full font-semibold border border-white/10">
-                                    Solicitar demo
+                                <button onClick={() => { handleDemoAccess(); setIsMenuOpen(false); }} className="w-full flex items-center justify-center gap-2 bg-white/10 text-white px-6 py-3 rounded-full font-semibold border border-white/10">
+                                    Ver Demo Admin
                                 </button>
                             ) : (
                                 <button onClick={() => { onOpenModal(); setIsMenuOpen(false); }} className="w-full flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-full font-semibold mt-2">
