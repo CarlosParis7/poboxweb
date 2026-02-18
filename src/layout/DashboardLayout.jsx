@@ -7,6 +7,7 @@ import ClientModal from '../components/ClientModal';
 import InvoiceModal from '../components/InvoiceModal';
 
 const DashboardLayout = () => {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
     const [packageModalData, setPackageModalData] = useState(null);
     const [isClientModalOpen, setIsClientModalOpen] = useState(false);
@@ -29,11 +30,12 @@ const DashboardLayout = () => {
 
     return (
         <div className="min-h-screen bg-[#020617] flex font-sans selection:bg-primary selection:text-white">
-            <Sidebar />
+            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
             <div className="flex-1 flex flex-col min-h-screen h-screen overflow-hidden">
                 <Topbar
                     onOpenPackage={() => handleOpenPackageModal(null)}
                     onOpenClient={handleOpenClientModal}
+                    onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
                 />
                 <main className="flex-1 overflow-y-auto p-8 relative">
                     {/* Background Glow */}

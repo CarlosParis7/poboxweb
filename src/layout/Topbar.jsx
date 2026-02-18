@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, Plus, Package, User, FileText, X } from 'lucide-react';
+import { Search, Bell, Plus, Package, User, FileText, X, Menu } from 'lucide-react';
 
-const Topbar = ({ onOpenPackage, onOpenClient }) => {
+const Topbar = ({ onOpenPackage, onOpenClient, onToggleSidebar }) => {
     const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isNewMenuOpen, setIsNewMenuOpen] = useState(false);
     const notifRef = useRef(null);
@@ -29,7 +29,14 @@ const Topbar = ({ onOpenPackage, onOpenClient }) => {
     ];
 
     return (
-        <header className="h-20 bg-[#0B1220]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-8 sticky top-0 z-20">
+        <header className="h-20 bg-[#0B1220]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20 gap-4">
+            {/* Mobile Toggle */}
+            <button
+                onClick={onToggleSidebar}
+                className="lg:hidden text-text-muted hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
+            >
+                <Menu size={24} />
+            </button>
             {/* Search */}
             <div className="flex-1 max-w-md">
                 <div className="relative">

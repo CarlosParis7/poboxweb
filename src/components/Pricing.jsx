@@ -65,12 +65,12 @@ const PricingTicket = ({ tier, price, unit, features, recommended = false, color
 
 const Pricing = () => {
     return (
-        <section id="tarifas" className="py-24 px-4 relative">
+        <section id="tarifas" className="py-16 md:py-24 px-4 relative">
             <div className="absolute top-1/2 left-0 w-full h-[500px] bg-gradient-to-r from-primary/5 via-transparent to-primary/5 -skew-y-3 pointer-events-none" />
 
             <div className="container mx-auto">
-                <div className="text-center mb-16 max-w-3xl mx-auto">
-                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">
+                <div className="text-center mb-10 md:mb-16 max-w-3xl mx-auto">
+                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-4 md:mb-6">
                         Tarifas <span className="text-primary">Simples y Claras</span>
                     </h2>
                     <p className="text-text-muted text-lg">
