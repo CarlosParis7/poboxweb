@@ -66,22 +66,23 @@ const Tracking = () => {
                 </div>
 
                 {/* Search Bar */}
-                <div className="glass p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
+                <div className="glass p-1.5 md:p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
                     <input
                         type="text"
-                        placeholder="Ingresa tu número de guía (ej: BOX-123456)"
-                        className="flex-1 bg-transparent border-none text-white px-6 py-3 focus:outline-none placeholder-white/30 text-lg uppercase"
+                        placeholder="Número de guía (ej: BOX-123456)"
+                        className="flex-1 bg-transparent border-none text-white px-4 py-2 md:px-6 md:py-3 focus:outline-none placeholder-white/30 text-sm md:text-lg uppercase w-full"
                         value={trackingId}
                         onChange={(e) => setTrackingId(e.target.value)}
                     />
                     <button
                         onClick={handleSearch}
-                        className="bg-primary hover:bg-primary-glow text-white px-8 py-3 rounded-full font-bold transition-all flex items-center gap-2"
+                        className="bg-primary hover:bg-primary-glow text-white px-4 py-2 md:px-8 md:py-3 rounded-full font-bold transition-all flex items-center gap-2 text-sm md:text-base shrink-0"
                     >
-                        {result === 'loading' ? 'Buscando...' : (
+                        {result === 'loading' ? '...' : (
                             <>
-                                <Search size={20} />
-                                Rastrear envío
+                                <Search className="w-4 h-4 md:w-5 md:h-5" />
+                                <span className="hidden sm:inline">Rastrear envío</span>
+                                <span className="sm:hidden">Buscar</span>
                             </>
                         )}
                     </button>
