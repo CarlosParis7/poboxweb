@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, Clock, ChevronLeft, ChevronRight, CheckCircle, User, Mail, ArrowRight, Loader2, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import useScrollLock from '../hooks/useScrollLock';
 
 const BookingModal = ({ isOpen, onClose }) => {
     const [step, setStep] = useState(1); // 1: Date/Time, 2: Info Form, 3: Success
@@ -27,14 +28,14 @@ const BookingModal = ({ isOpen, onClose }) => {
         "09:00 AM", "10:30 AM", "01:00 PM", "02:30 PM", "04:00 PM"
     ];
 
+    // Custom hook to lock body scroll
+    useScrollLock(isOpen);
+
     useEffect(() => {
         if (isOpen) {
-            document.body.style.overflow = 'hidden';
             setStep(1);
             setSelectedDate(null);
             setSelectedTime(null);
-        } else {
-            document.body.style.overflow = 'unset';
         }
 
         const handleEscape = (e) => {
@@ -73,12 +74,19 @@ const BookingModal = ({ isOpen, onClose }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+            {/* Blocking Overlay */}
+            <div
+                className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-300 cursor-pointer"
+                onClick={onClose}
+                aria-hidden="true"
+            />
+
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-4xl glass-card rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex flex-col md:flex-row h-[600px]"
+                className="relative z-[1001] w-full max-w-4xl glass-card rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex flex-col md:flex-row h-[600px]"
             >
                 {/* Close Button */}
                 <button

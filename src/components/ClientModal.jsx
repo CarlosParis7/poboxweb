@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Loader2, User, Mail, Phone, MapPin, Briefcase } from 'lucide-react';
+import useScrollLock from '../hooks/useScrollLock';
 
 const ClientModal = ({ isOpen, onClose }) => {
     const [formState, setFormState] = useState('idle'); // idle, loading, success
@@ -12,12 +13,13 @@ const ClientModal = ({ isOpen, onClose }) => {
     });
     const modalRef = useRef(null);
 
+    // Custom hook to lock body scroll
+    useScrollLock(isOpen);
+
     useEffect(() => {
         if (isOpen) {
-            document.body.style.overflow = 'hidden';
             setTimeout(() => modalRef.current?.querySelector('input')?.focus(), 100);
         } else {
-            document.body.style.overflow = 'unset';
             setFormState('idle');
             setFormData({
                 name: '',
@@ -27,12 +29,16 @@ const ClientModal = ({ isOpen, onClose }) => {
                 plan: 'Estándar'
             });
         }
+    }, [isOpen]);
 
+    useEffect(() => {
         const handleEscape = (e) => {
             if (e.key === 'Escape') onClose();
         };
 
-        window.addEventListener('keydown', handleEscape);
+        if (isOpen) {
+            window.addEventListener('keydown', handleEscape);
+        }
         return () => window.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
@@ -50,29 +56,36 @@ const ClientModal = ({ isOpen, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
         >
+            {/* Blocking Overlay */}
+            <div
+                className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
+                onClick={onClose}
+                aria-hidden="true"
+            />
+
             <div
                 ref={modalRef}
+                className="relative z-[1001] w-full max-w-lg glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200 shadow-xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="client-modal-title"
-                className="relative w-full max-w-lg glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200"
             >
                 {/* Glow Effects */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-primary/20 rounded-full blur-[60px]" />
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-primary/20 rounded-full blur-[60px] pointer-events-none" />
 
                 {/* Close Button */}
                 <button
                     onClick={onClose}
-                    className="absolute top-4 right-4 text-text-muted hover:text-white transition-colors p-2 rounded-full hover:bg-white/5"
+                    className="absolute top-4 right-4 text-text-muted hover:text-white transition-colors p-2 rounded-full hover:bg-white/5 z-10"
                 >
                     <X size={20} />
                 </button>
 
                 {/* Content */}
                 {formState === 'success' ? (
-                    <div className="flex flex-col items-center text-center py-8">
+                    <div className="flex flex-col items-center text-center py-8 relative z-10">
                         <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center text-green-500 mb-4 animate-in zoom-in">
                             <CheckCircle size={32} />
                         </div>
@@ -96,7 +109,7 @@ const ClientModal = ({ isOpen, onClose }) => {
                         </div>
                     </div>
                 ) : (
-                    <>
+                    <div className="relative z-10">
                         <h2 id="client-modal-title" className="text-2xl font-bold text-white mb-2 relative flex items-center gap-2">
                             <User className="text-primary" /> Nuevo Cliente
                         </h2>
@@ -193,7 +206,7 @@ const ClientModal = ({ isOpen, onClose }) => {
                                 </button>
                             </div>
                         </form>
-                    </>
+                    </div>
                 )}
             </div>
         </div>

@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Loader2, FileText, DollarSign, Calendar, User, Download, CreditCard } from 'lucide-react';
+import useScrollLock from '../hooks/useScrollLock';
 
 const InvoiceModal = ({ isOpen, onClose, invoice }) => {
     const [actionState, setActionState] = useState('idle'); // idle, loading, success
     const modalRef = useRef(null);
 
+    // Custom hook to lock body scroll
+    useScrollLock(isOpen);
+
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
+        if (!isOpen) {
             setActionState('idle');
         }
 
@@ -17,7 +18,9 @@ const InvoiceModal = ({ isOpen, onClose, invoice }) => {
             if (e.key === 'Escape') onClose();
         };
 
-        window.addEventListener('keydown', handleEscape);
+        if (isOpen) {
+            window.addEventListener('keydown', handleEscape);
+        }
         return () => window.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
@@ -33,14 +36,21 @@ const InvoiceModal = ({ isOpen, onClose, invoice }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
         >
+            {/* Blocking Overlay */}
+            <div
+                className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
+                onClick={onClose}
+                aria-hidden="true"
+            />
+
             <div
                 ref={modalRef}
+                className="relative z-[1001] w-full max-w-lg glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200 shadow-xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="invoice-modal-title"
-                className="relative w-full max-w-lg glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200"
             >
                 {/* Glow Effects */}
                 <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/10 rounded-full blur-[80px] pointer-events-none" />

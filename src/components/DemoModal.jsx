@@ -1,26 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Loader2 } from 'lucide-react';
+import useScrollLock from '../hooks/useScrollLock';
 
 const DemoModal = ({ isOpen, onClose }) => {
     const [formState, setFormState] = useState('idle'); // idle, loading, success
     const [formData, setFormData] = useState({ company: '', name: '', email: '', whatsapp: '' });
     const modalRef = useRef(null);
 
+    // Custom hook to lock body scroll
+    useScrollLock(isOpen);
+
     useEffect(() => {
         if (isOpen) {
-            document.body.style.overflow = 'hidden';
             setTimeout(() => modalRef.current?.querySelector('input')?.focus(), 100);
         } else {
-            document.body.style.overflow = 'unset';
             setFormState('idle');
             setFormData({ company: '', name: '', email: '', whatsapp: '' });
         }
+    }, [isOpen]);
 
+    useEffect(() => {
         const handleEscape = (e) => {
             if (e.key === 'Escape') onClose();
         };
 
-        window.addEventListener('keydown', handleEscape);
+        if (isOpen) {
+            window.addEventListener('keydown', handleEscape);
+        }
         return () => window.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
@@ -38,30 +44,36 @@ const DemoModal = ({ isOpen, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-            onClick={(e) => e.target === e.currentTarget && onClose()}
+            className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
         >
+            {/* Blocking Overlay */}
+            <div
+                className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
+                onClick={onClose}
+                aria-hidden="true"
+            />
+
             <div
                 ref={modalRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="demo-modal-title"
-                className="relative w-full max-w-md glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200"
+                className="relative z-[1001] w-full max-w-md glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200 shadow-2xl ring-1 ring-white/10"
+                role="document"
             >
                 {/* Glow Effects */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-primary/20 rounded-full blur-[60px]" />
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-primary/20 rounded-full blur-[60px] pointer-events-none" />
 
                 {/* Close Button */}
                 <button
                     onClick={onClose}
-                    className="absolute top-4 right-4 text-text-muted hover:text-white transition-colors p-2 rounded-full hover:bg-white/5"
+                    className="absolute top-4 right-4 text-text-muted hover:text-white transition-colors p-2 rounded-full hover:bg-white/5 z-10"
                 >
                     <X size={20} />
                 </button>
 
                 {/* Content */}
                 {formState === 'success' ? (
-                    <div className="flex flex-col items-center text-center py-8">
+                    <div className="flex flex-col items-center text-center py-8 relative z-10">
                         <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4 animate-in zoom-in">
                             <CheckCircle size={32} />
                         </div>
@@ -77,7 +89,7 @@ const DemoModal = ({ isOpen, onClose }) => {
                         </button>
                     </div>
                 ) : (
-                    <>
+                    <div className="relative z-10">
                         <h2 id="demo-modal-title" className="text-2xl font-bold text-white mb-2 relative">
                             Solicitar Demo
                         </h2>
@@ -160,7 +172,7 @@ const DemoModal = ({ isOpen, onClose }) => {
                                 </button>
                             </div>
                         </form>
-                    </>
+                    </div>
                 )}
             </div>
         </div>
