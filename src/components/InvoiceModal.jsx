@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Loader2, FileText, DollarSign, Calendar, User, Download, CreditCard } from 'lucide-react';
 import useScrollLock from '../hooks/useScrollLock';
+import { generateInvoicePDF } from '../utils/invoiceGenerator';
 
 const InvoiceModal = ({ isOpen, onClose, invoice }) => {
     const [actionState, setActionState] = useState('idle'); // idle, loading, success
@@ -30,6 +31,10 @@ const InvoiceModal = ({ isOpen, onClose, invoice }) => {
         setTimeout(() => {
             setActionState('success');
         }, 1500);
+    };
+
+    const handleDownload = () => {
+        generateInvoicePDF(invoice);
     };
 
     if (!isOpen || !invoice) return null;
@@ -140,7 +145,10 @@ const InvoiceModal = ({ isOpen, onClose, invoice }) => {
                                 </button>
                             )}
 
-                            <button className="w-full px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium transition-all flex items-center justify-center gap-2">
+                            <button
+                                onClick={handleDownload}
+                                className="w-full px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium transition-all flex items-center justify-center gap-2"
+                            >
                                 <Download size={18} />
                                 Descargar PDF
                             </button>

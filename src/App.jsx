@@ -12,7 +12,10 @@ import DashboardLayout from './layout/DashboardLayout';
 import DashboardHome from './pages/app/DashboardHome';
 import Packages from './pages/app/Packages';
 import Customers from './pages/app/Customers';
+import CustomerProfile from './pages/app/CustomerProfile';
 import Invoices from './pages/app/Invoices';
+import OperationsProfit from './pages/app/OperationsProfit';
+import Quotes from './pages/app/Quotes';
 import Reports from './pages/app/Reports';
 import Settings from './pages/app/Settings';
 
@@ -39,7 +42,10 @@ function App() {
                     <Route path="dashboard" element={<DashboardHome />} />
                     <Route path="packages" element={<Packages />} />
                     <Route path="customers" element={<Customers />} />
+                    <Route path="customers/:id" element={<CustomerProfile />} />
                     <Route path="invoices" element={<Invoices />} />
+                    <Route path="operations" element={<OperationsProfit />} />
+                    <Route path="quotes" element={<Quotes />} />
                     <Route path="reports" element={<Reports />} />
                     <Route path="settings" element={<Settings />} />
                 </Route>

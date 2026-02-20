@@ -1,8 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Users, Mail, Phone, Package, Search } from 'lucide-react';
 import { customers } from '../../data/mockData';
 
 const Customers = () => {
+    const navigate = useNavigate();
     return (
         <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -48,7 +50,10 @@ const Customers = () => {
                             </div>
                         </div>
 
-                        <button className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors">
+                        <button
+                            onClick={() => navigate(`/app/customers/${customer.id}`)}
+                            className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors"
+                        >
                             Ver Perfil
                         </button>
                     </div>

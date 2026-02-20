@@ -1,8 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FileText, Download, Plus, Search, Filter } from 'lucide-react';
-import { invoices } from '../../data/mockData';
+import { invoices as initialInvoices } from '../../data/mockData';
+import CreateInvoiceModal from '../../components/CreateInvoiceModal';
+
+import { generateInvoicePDF } from '../../utils/invoiceGenerator';
 
 const Invoices = () => {
+    const [invoices, setInvoices] = useState(initialInvoices);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filterStatus, setFilterStatus] = useState('Todos los estados');
+
+    const handleCreateInvoice = (newInvoice) => {
+        setInvoices([newInvoice, ...invoices]);
+    };
+
+    const filteredInvoices = invoices.filter(inv => {
+        const matchesSearch = inv.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            inv.id.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesFilter = filterStatus === 'Todos los estados' || inv.status === filterStatus;
+        return matchesSearch && matchesFilter;
+    });
+
+    const handleDownloadInvoice = (invoice) => {
+        generateInvoicePDF(invoice);
+    };
+
     return (
         <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -10,7 +33,10 @@ const Invoices = () => {
                     <h1 className="text-3xl font-bold text-white mb-2">Facturación</h1>
                     <p className="text-text-muted">Gestiona cobros y facturas pendientes.</p>
                 </div>
-                <button className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2">
+                <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2"
+                >
                     <Plus size={20} />
                     Crear Factura
                 </button>
@@ -23,6 +49,8 @@ const Invoices = () => {
                     <input
                         type="text"
                         placeholder="Buscar por cliente, ID de factura..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-primary/50"
                     />
                 </div>
@@ -31,7 +59,11 @@ const Invoices = () => {
                         <Filter size={18} />
                         Filtros
                     </button>
-                    <select className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer">
+                    <select
+                        value={filterStatus}
+                        onChange={(e) => setFilterStatus(e.target.value)}
+                        className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
+                    >
                         <option>Todos los estados</option>
                         <option>Pendiente</option>
                         <option>Pagada</option>
@@ -54,14 +86,14 @@ const Invoices = () => {
                             </tr>
                         </thead>
                         <tbody className="text-sm divide-y divide-white/5">
-                            {invoices.map((inv) => (
+                            {filteredInvoices.map((inv) => (
                                 <tr key={inv.id} className="hover:bg-white/5 transition-colors group">
                                     <td className="py-4 px-6 text-white font-mono font-medium">{inv.id}</td>
                                     <td className="py-4 px-6 text-white">{inv.client}</td>
                                     <td className="py-4 px-6 text-text-muted">{inv.date}</td>
                                     <td className="py-4 px-6 text-white font-bold">{inv.amount}</td>
                                     <td className="py-4 px-6">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-bold 
+                                        <span className={`px-3 py-1 rounded-full text-xs font-bold
                                             ${inv.status === 'Pagada' ? 'bg-green-500/10 text-green-500' :
                                                 inv.status === 'Vencida' ? 'bg-red-500/10 text-red-500' :
                                                     'bg-yellow-500/10 text-yellow-500'
@@ -70,7 +102,11 @@ const Invoices = () => {
                                         </span>
                                     </td>
                                     <td className="py-4 px-6 text-right">
-                                        <button className="text-text-muted hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors group-hover:bg-white/10">
+                                        <button
+                                            onClick={() => handleDownloadInvoice(inv)}
+                                            className="text-text-muted hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors group-hover:bg-white/10"
+                                            title="Descargar Factura"
+                                        >
                                             <Download size={18} />
                                         </button>
                                     </td>
@@ -80,6 +116,12 @@ const Invoices = () => {
                     </table>
                 </div>
             </div>
+
+            <CreateInvoiceModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onCreate={handleCreateInvoice}
+            />
         </div>
     );
 };
