@@ -39,3 +39,16 @@ export const revenueData = [
     { name: 'Jun', income: 2390 },
     { name: 'Jul', income: 3490 },
 ];
+
+// Multi-tenant ready: all records include company_id
+const COMPANY_ID = 'company-001';
+
+export const providers = [
+    { id: 'PRV-001', company_id: COMPANY_ID, name: 'Maersk Line Panama', type: 'naviera', contact_name: 'Carlos Ríos', phone: '+507 6000-1111', email: 'crios@maersk.com', status: 'activo', created_at: '2024-01-10' },
+    { id: 'PRV-002', company_id: COMPANY_ID, name: 'Copa Airlines Cargo', type: 'aerolinea', contact_name: 'Andrea Mora', phone: '+507 6000-2222', email: 'amora@copaair.com', status: 'activo', created_at: '2024-01-12' },
+    { id: 'PRV-003', company_id: COMPANY_ID, name: 'Transportes El Rápido', type: 'transportista', contact_name: 'Pedro Solis', phone: '+507 6000-3333', email: 'psolis@rapidopa.com', status: 'activo', created_at: '2024-01-15' },
+    { id: 'PRV-004', company_id: COMPANY_ID, name: 'Agencia Aduana Castillo', type: 'corredor_aduana', contact_name: 'Luisa Castillo', phone: '+507 6000-4444', email: 'lcastillo@aduanacastillo.com', status: 'activo', created_at: '2024-01-18' },
+    { id: 'PRV-005', company_id: COMPANY_ID, name: 'Puerto Balboa Servicios', type: 'puerto', contact_name: 'Marcos Herrera', phone: '+507 6000-5555', email: 'mherrera@puertob.com', status: 'inactivo', created_at: '2024-01-20' },
+    { id: 'PRV-006', company_id: COMPANY_ID, name: 'Global Freight Forwarders', type: 'agente_carga', contact_name: 'Sara Chen', phone: '+507 6000-6666', email: 'schen@globalff.com', status: 'activo', created_at: '2024-02-01' },
+];
+

@@ -1,14 +1,16 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Package, Users, FileText, BarChart3, Settings, Box, LogOut, X, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, Package, Users, FileText, BarChart3, Settings, Box, LogOut, X, TrendingUp, Building2, FolderOpen } from 'lucide-react';
 
 const Sidebar = ({ isOpen, onClose }) => {
     const links = [
         { to: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
         { to: "/app/packages", icon: Package, label: "Paquetes" },
         { to: "/app/customers", icon: Users, label: "Clientes" },
+        { to: "/app/providers", icon: Building2, label: "Proveedores" },
         { to: "/app/quotes", icon: FileText, label: "Cotizaciones" },
         { to: "/app/operations", icon: TrendingUp, label: "Operaciones" },
+        { to: "/app/documents", icon: FolderOpen, label: "Documentos" },
         { to: "/app/invoices", icon: FileText, label: "Facturas" },
         { to: "/app/reports", icon: BarChart3, label: "Reportes" },
         { to: "/app/settings", icon: Settings, label: "Configuración" },

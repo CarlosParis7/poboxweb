@@ -18,6 +18,8 @@ import OperationsProfit from './pages/app/OperationsProfit';
 import Quotes from './pages/app/Quotes';
 import Reports from './pages/app/Reports';
 import Settings from './pages/app/Settings';
+import Providers from './pages/app/Providers';
+import Documents from './pages/app/Documents';
 
 // Client Layout & Pages
 import ClientLayout from './layout/ClientLayout';
@@ -46,6 +48,8 @@ function App() {
                     <Route path="invoices" element={<Invoices />} />
                     <Route path="operations" element={<OperationsProfit />} />
                     <Route path="quotes" element={<Quotes />} />
+                    <Route path="providers" element={<Providers />} />
+                    <Route path="documents" element={<Documents />} />
                     <Route path="reports" element={<Reports />} />
                     <Route path="settings" element={<Settings />} />
                 </Route>

@@ -6,6 +6,7 @@ import PackageModal from '../components/PackageModal';
 import ClientModal from '../components/ClientModal';
 import InvoiceModal from '../components/InvoiceModal';
 import QuoteModal from '../components/QuoteModal';
+import ProvidersModal from '../components/ProvidersModal';
 
 const DashboardLayout = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -15,6 +16,7 @@ const DashboardLayout = () => {
     const [selectedInvoice, setSelectedInvoice] = useState(null);
     const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
     const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+    const [isProviderModalOpen, setIsProviderModalOpen] = useState(false);
     const [onPackageSave, setOnPackageSave] = useState(null);
 
     const handleOpenPackageModal = (data = null, onSave = null) => {
@@ -25,6 +27,7 @@ const DashboardLayout = () => {
 
     const handleOpenClientModal = () => setIsClientModalOpen(true);
     const handleOpenQuoteModal = () => setIsQuoteModalOpen(true);
+    const handleOpenProviderModal = () => setIsProviderModalOpen(true);
 
     const handleOpenInvoiceModal = (invoice) => {
         setSelectedInvoice(invoice);
@@ -39,6 +42,7 @@ const DashboardLayout = () => {
                     onOpenPackage={() => handleOpenPackageModal(null)}
                     onOpenClient={handleOpenClientModal}
                     onOpenQuote={handleOpenQuoteModal}
+                    onOpenProvider={handleOpenProviderModal}
                     onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
                 />
                 <main className="flex-1 overflow-y-auto p-8 relative">
@@ -68,6 +72,7 @@ const DashboardLayout = () => {
                 invoice={selectedInvoice}
             />
             <QuoteModal isOpen={isQuoteModalOpen} onClose={() => setIsQuoteModalOpen(false)} />
+            <ProvidersModal isOpen={isProviderModalOpen} onClose={() => setIsProviderModalOpen(false)} onSave={() => { }} />
         </div>
     );
 };
