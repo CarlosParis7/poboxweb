@@ -1,15 +1,27 @@
-import React, { useState } from 'react';
-import { FileText, Download, Plus, Search, Filter } from 'lucide-react';
-import { invoices as initialInvoices } from '../../data/mockData';
+import React, { useState, useEffect } from 'react';
+import { FileText, Download, Plus, Search, Filter, Loader2 } from 'lucide-react';
+import { fetchInvoices, createInvoice } from '../../data/supabaseData';
 import CreateInvoiceModal from '../../components/CreateInvoiceModal';
 
 import { generateInvoicePDF } from '../../utils/invoiceGenerator';
 
+
 const Invoices = () => {
-    const [invoices, setInvoices] = useState(initialInvoices);
+    const [invoices, setInvoices] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('Todos los estados');
+
+    // Load invoices from Supabase
+    useEffect(() => {
+        const load = async () => {
+            const data = await fetchInvoices();
+            setInvoices(data);
+            setLoading(false);
+        };
+        load();
+    }, []);
 
     const handleCreateInvoice = (newInvoice) => {
         setInvoices([newInvoice, ...invoices]);

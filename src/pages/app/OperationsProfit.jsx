@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
     LayoutDashboard,
     TrendingUp,
@@ -14,18 +14,17 @@ import {
     Clock,
     ChevronRight,
     Save,
-    Loader2
+    Loader2,
+    MapPin,
+    CheckCircle,
+    FileText,
+    ArrowRight,
+    Anchor
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { downloadExcel } from '../../utils/excel_utils';
 
-// Mock Data for Initial Visualization
-const mockKPIs = [
-    { title: 'Ingresos Totales', value: '$124,500', change: '+12.5%', icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-    { title: 'Profit Neto', value: '$42,800', change: '+8.2%', icon: TrendingUp, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-    { title: 'Margen Promedio', value: '34.2%', change: '+2.1%', icon: LayoutDashboard, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-    { title: 'Operaciones Activas', value: '156', change: '+14', icon: Ship, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-];
+// KPIs are now computed dynamically — see useMemo in <OperationsProfit>
 
 const mockChartData = [
     { name: 'Ene', aereo: 4000, maritimo: 2400, terrestre: 2400 },
@@ -192,46 +191,193 @@ const CreateOperationModal = ({ isOpen, onClose, onSave }) => {
     );
 };
 
-// ─── Status Timeline Panel ────────────────────────────────────────────────────
+// ─── Tracking Steps For Stepper ─────────────────────────────────────────────
+const TRACKING_STEPS = [
+    { key: 'borrador', label: 'Cotizada', icon: FileText },
+    { key: 'confirmada', label: 'Confirmada', icon: CheckCircle },
+    { key: 'en_transito', label: 'En Tránsito', icon: Ship },
+    { key: 'retrasada', label: 'Aduanas', icon: Anchor },
+    { key: 'finalizada', label: 'Entregado', icon: MapPin },
+];
+
+const getStepIndex = (status) => {
+    if (status === 'cancelada' || status === 'no_zarpo') return -1;
+    const idx = TRACKING_STEPS.findIndex(s => s.key === status);
+    return idx >= 0 ? idx : 0;
+};
+
+// ─── Status Timeline Panel (Enhanced) ──────────────────────────────────────────
 const TimelinePanel = ({ operation, onClose, onStatusChange }) => {
+    const [activeTab, setActiveTab] = useState('tracking');
+
+    // Load linked documents — must be before early return (Rules of Hooks)
+    const linkedDocs = useMemo(() => {
+        if (!operation) return [];
+        try {
+            const allDocs = JSON.parse(localStorage.getItem('documents') || '[]');
+            return allDocs.filter(d => d.operation_id === operation.id);
+        } catch { return []; }
+    }, [operation?.id]);
+
     if (!operation) return null;
     const statusCfg = STATUS_CONFIG[operation.status];
+    const currentStep = getStepIndex(operation.status);
 
     return (
         <div className="fixed inset-0 z-50 flex justify-end">
             <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-sm h-full bg-[#080e1a] border-l border-white/10 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+            <div className="relative w-full max-w-md h-full bg-[#080e1a] border-l border-white/10 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+                {/* Header */}
                 <div className="p-6 border-b border-white/5">
                     <div className="flex items-center justify-between mb-2">
-                        <h2 className="font-bold text-white text-lg">Historia de Estado</h2>
+                        <h2 className="font-bold text-white text-lg">Seguimiento</h2>
                         <button onClick={onClose} className="p-1.5 text-text-muted hover:text-white hover:bg-white/5 rounded-lg"><X size={18} /></button>
                     </div>
-                    <p className="font-mono text-sm text-text-muted">{operation.id}</p>
-                    <p className="text-white text-sm font-medium mt-1">{operation.client}</p>
-                    <div className={`mt-3 inline-flex px-3 py-1 rounded-full text-xs font-bold border ${statusCfg?.color}`}>
-                        {statusCfg?.label}
+                    <div className="flex items-center gap-3">
+                        <div>
+                            <p className="font-mono text-sm text-text-muted">{operation.id}</p>
+                            <p className="text-white text-sm font-medium mt-0.5">{operation.client}</p>
+                        </div>
+                        <div className={`ml-auto inline-flex px-3 py-1 rounded-full text-xs font-bold border ${statusCfg?.color}`}>
+                            {statusCfg?.label}
+                        </div>
                     </div>
+
+                    {/* Route Display */}
+                    {(operation.origin || operation.dest || operation.destination) && (
+                        <div className="mt-4 flex items-center gap-2 text-sm bg-white/5 rounded-xl p-3 border border-white/5">
+                            <MapPin size={14} className="text-blue-400 shrink-0" />
+                            <span className="text-white font-medium">{operation.origin || '—'}</span>
+                            <ArrowRight size={14} className="text-text-muted shrink-0" />
+                            <MapPin size={14} className="text-emerald-400 shrink-0" />
+                            <span className="text-white font-medium">{operation.dest || operation.destination || '—'}</span>
+                        </div>
+                    )}
                 </div>
 
-                {/* Timeline */}
-                <div className="flex-1 overflow-y-auto p-6">
-                    <div className="relative pl-4">
-                        <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-white/10" />
-                        {(operation.logs || []).map((log, i) => {
-                            const toStatus = STATUS_CONFIG[log.new_status];
+                {/* Visual Tracking Stepper */}
+                <div className="px-6 py-5 border-b border-white/5">
+                    <div className="flex items-center justify-between relative">
+                        {/* Background line */}
+                        <div className="absolute top-4 left-4 right-4 h-0.5 bg-white/10" />
+                        {/* Progress line */}
+                        <div
+                            className="absolute top-4 left-4 h-0.5 bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-700"
+                            style={{ width: currentStep >= 0 ? `${(currentStep / (TRACKING_STEPS.length - 1)) * 100}%` : '0%', maxWidth: 'calc(100% - 32px)' }}
+                        />
+                        {TRACKING_STEPS.map((step, i) => {
+                            const isCompleted = currentStep >= i;
+                            const isCurrent = currentStep === i;
+                            const StepIcon = step.icon;
                             return (
-                                <div key={i} className="relative mb-6 pl-6">
-                                    <div className="absolute left-0 top-1 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-primary border-2 border-[#080e1a] shadow-[0_0_10px_rgba(47,123,255,0.5)]" />
-                                    <div className="p-3 rounded-xl bg-white/5 border border-white/5">
-                                        <div className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold border mb-1 ${toStatus?.color}`}>{toStatus?.label || log.new_status}</div>
-                                        <p className="text-xs text-text-muted">{log.changed_at}</p>
-                                        <p className="text-xs text-gray-400 mt-1">Por: <span className="text-white">{log.changed_by}</span></p>
+                                <div key={step.key} className="relative flex flex-col items-center z-10" style={{ width: '20%' }}>
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-500 ${isCurrent ? 'bg-primary border-primary shadow-[0_0_12px_rgba(47,123,255,0.6)] scale-110' :
+                                        isCompleted ? 'bg-emerald-500 border-emerald-500' :
+                                            'bg-[#1E293B] border-white/20'
+                                        }`}>
+                                        {isCompleted && !isCurrent ? <CheckCircle size={14} className="text-white" /> : <StepIcon size={14} className={isCurrent ? 'text-white' : 'text-slate-500'} />}
                                     </div>
+                                    <span className={`text-[10px] mt-1.5 font-medium text-center leading-tight ${isCurrent ? 'text-primary' : isCompleted ? 'text-emerald-400' : 'text-slate-500'}`}>
+                                        {step.label}
+                                    </span>
                                 </div>
                             );
                         })}
                     </div>
                 </div>
+
+                {/* Tabs */}
+                <div className="flex border-b border-white/5">
+                    {[{ key: 'tracking', label: 'Historial' }, { key: 'docs', label: `Documentos (${linkedDocs.length})` }].map(tab => (
+                        <button
+                            key={tab.key}
+                            onClick={() => setActiveTab(tab.key)}
+                            className={`flex-1 py-3 text-xs font-semibold uppercase tracking-wider transition-colors ${activeTab === tab.key ? 'text-primary border-b-2 border-primary' : 'text-text-muted hover:text-white'}`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Tab Content */}
+                <div className="flex-1 overflow-y-auto p-6">
+                    {activeTab === 'tracking' ? (
+                        <div className="relative pl-4">
+                            <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-white/10" />
+                            {(operation.logs || []).map((log, i) => {
+                                const toStatus = STATUS_CONFIG[log.new_status];
+                                return (
+                                    <div key={i} className="relative mb-6 pl-6">
+                                        <div className="absolute left-0 top-1 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-primary border-2 border-[#080e1a] shadow-[0_0_10px_rgba(47,123,255,0.5)]" />
+                                        <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                                            <div className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold border mb-1 ${toStatus?.color}`}>{toStatus?.label || log.new_status}</div>
+                                            <p className="text-xs text-text-muted">{log.changed_at}</p>
+                                            <p className="text-xs text-gray-400 mt-1">Por: <span className="text-white">{log.changed_by}</span></p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {linkedDocs.length === 0 ? (
+                                <div className="text-center py-8">
+                                    <FileText size={24} className="mx-auto mb-2 text-text-muted opacity-40" />
+                                    <p className="text-sm text-text-muted">No hay documentos vinculados</p>
+                                    <p className="text-xs text-slate-600 mt-1">Genera un documento desde el módulo Documentos usando el ID {operation.id}</p>
+                                </div>
+                            ) : (
+                                linkedDocs.map(doc => (
+                                    <div key={doc.id} className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
+                                        <div className="p-2 bg-blue-500/10 rounded-lg"><FileText size={16} className="text-blue-400" /></div>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm text-white font-mono truncate">{doc.document_number}</p>
+                                            <p className="text-xs text-text-muted">{doc.type} · {doc.created_at}</p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Generate Invoice — only for finalized operations */}
+                {operation.status === 'finalizada' && (() => {
+                    const existingInvoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+                    const hasInvoice = existingInvoices.some(inv => inv.operation_id === operation.id);
+                    return (
+                        <div className="px-4 pt-4 border-t border-white/5">
+                            {hasInvoice ? (
+                                <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                                    <CheckCircle size={16} className="text-emerald-500" />
+                                    <span className="text-xs font-medium text-emerald-400">Factura generada para esta operación</span>
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={() => {
+                                        const invoiceId = `INV-${String(Date.now()).slice(-4)}`;
+                                        const newInvoice = {
+                                            id: invoiceId,
+                                            operation_id: operation.id,
+                                            client: operation.client,
+                                            date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+                                            amount: `$${Number(operation.profit).toLocaleString()}`,
+                                            status: 'Pendiente'
+                                        };
+                                        const all = JSON.parse(localStorage.getItem('invoices') || '[]');
+                                        localStorage.setItem('invoices', JSON.stringify([newInvoice, ...all]));
+                                        window.dispatchEvent(new Event('invoice-created'));
+                                        alert(`✅ Factura ${invoiceId} creada por $${Number(operation.profit).toLocaleString()} para ${operation.client}`);
+                                    }}
+                                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-sm font-bold transition-all shadow-lg shadow-emerald-500/20"
+                                >
+                                    <DollarSign size={16} />
+                                    Generar Factura
+                                </button>
+                            )}
+                        </div>
+                    );
+                })()}
 
                 {/* Change Status */}
                 <div className="p-4 border-t border-white/5">
@@ -267,6 +413,34 @@ const OperationsProfit = () => {
         setOperations(savedOps.length > 0 ? savedOps : defaultOperations);
     }, []);
 
+    // ── Dynamic KPIs ──────────────────────────────────────────────────────────
+    const computedKPIs = useMemo(() => {
+        const totalProfit = operations.reduce((s, o) => s + (Number(o.profit) || 0), 0);
+        const totalRevenue = operations.reduce((s, o) => s + Math.max(Number(o.profit) || 0, 0), 0);
+        const activeOps = operations.filter(o => !['finalizada', 'cancelada'].includes(o.status)).length;
+        const avgMargin = operations.length > 0 ? (totalProfit / (totalRevenue || 1) * 100).toFixed(1) : '0.0';
+        return [
+            { title: 'Ingresos Totales', value: `$${totalRevenue.toLocaleString()}`, change: `+${operations.length}`, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+            { title: 'Profit Neto', value: `$${totalProfit.toLocaleString()}`, change: totalProfit >= 0 ? '+' : '', icon: TrendingUp, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+            { title: 'Margen Promedio', value: `${avgMargin}%`, change: `${operations.length} ops`, icon: LayoutDashboard, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+            { title: 'Operaciones Activas', value: `${activeOps}`, change: `de ${operations.length}`, icon: Ship, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+        ];
+    }, [operations]);
+
+    // ── Dynamic Breakdown per Type ────────────────────────────────────────────
+    const typeBreakdown = useMemo(() => {
+        const types = [
+            { key: 'Aéreo', icon: Plane, colorIcon: 'text-blue-500', colorBg: 'bg-blue-500/10', colorVal: 'text-blue-400' },
+            { key: 'Marítimo', icon: Ship, colorIcon: 'text-emerald-500', colorBg: 'bg-emerald-500/10', colorVal: 'text-emerald-400' },
+            { key: 'Terrestre', icon: Truck, colorIcon: 'text-orange-500', colorBg: 'bg-orange-500/10', colorVal: 'text-orange-400' },
+        ];
+        return types.map(t => {
+            const ops = operations.filter(o => o.type === t.key);
+            const profit = ops.reduce((s, o) => s + (Number(o.profit) || 0), 0);
+            return { ...t, count: ops.length, profit };
+        });
+    }, [operations]);
+
     const filteredOperations = operations.filter(op => {
         const matchType = filterType === 'all' || op.type === filterType;
         const matchStatus = filterStatus === 'all' || op.status === filterStatus;
@@ -293,13 +467,17 @@ const OperationsProfit = () => {
     };
 
     const handleStatusChange = (opId, newStatus) => {
-        setOperations(prev => prev.map(op => {
-            if (op.id !== opId) return op;
-            const log = { old_status: op.status, new_status: newStatus, changed_by: 'Admin', changed_at: new Date().toLocaleString() };
-            const updated = { ...op, status: newStatus, logs: [...(op.logs || []), log] };
-            if (selectedOp?.id === opId) setSelectedOp(updated);
+        setOperations(prev => {
+            const updated = prev.map(op => {
+                if (op.id !== opId) return op;
+                const log = { old_status: op.status, new_status: newStatus, changed_by: 'Admin', changed_at: new Date().toLocaleString() };
+                const updatedOp = { ...op, status: newStatus, logs: [...(op.logs || []), log] };
+                if (selectedOp?.id === opId) setSelectedOp(updatedOp);
+                return updatedOp;
+            });
+            localStorage.setItem('operations', JSON.stringify(updated));
             return updated;
-        }));
+        });
     };
 
     return (
@@ -363,15 +541,15 @@ const OperationsProfit = () => {
                 </div>
             )}
 
-            {/* KPI Grid */}
+            {/* KPI Grid — Dynamic */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {mockKPIs.map((kpi, index) => (
+                {computedKPIs.map((kpi, index) => (
                     <div key={index} className="p-4 rounded-xl bg-[#1E293B] border border-white/5 space-y-3">
                         <div className="flex items-center justify-between">
                             <div className={`p-2 rounded-lg ${kpi.bg}`}>
                                 <kpi.icon size={20} className={kpi.color} />
                             </div>
-                            <span className={`text-xs font-semibold px-2 py-1 rounded-full ${kpi.change.startsWith('+') ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'}`}>
+                            <span className="text-xs font-semibold px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-500">
                                 {kpi.change}
                             </span>
                         </div>
@@ -415,40 +593,22 @@ const OperationsProfit = () => {
                     </div>
                 </div>
 
-                {/* Info / Quick Stats Panel */}
+                {/* Info / Quick Stats Panel — Dynamic */}
                 <div className="p-6 rounded-xl bg-[#1E293B] border border-white/5 space-y-6">
                     <h3 className="text-lg font-semibold">Desglose Operativo</h3>
                     <div className="space-y-4">
-                        <div className="flex items-center justify-between p-3 rounded-lg bg-[#0F172A]/50">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-blue-500/10 rounded-lg"><Plane size={18} className="text-blue-500" /></div>
-                                <div>
-                                    <p className="font-medium">Aéreo</p>
-                                    <p className="text-xs text-slate-400">45 Operaciones</p>
+                        {typeBreakdown.map(tb => (
+                            <div key={tb.key} className="flex items-center justify-between p-3 rounded-lg bg-[#0F172A]/50">
+                                <div className="flex items-center gap-3">
+                                    <div className={`p-2 ${tb.colorBg} rounded-lg`}><tb.icon size={18} className={tb.colorIcon} /></div>
+                                    <div>
+                                        <p className="font-medium">{tb.key}</p>
+                                        <p className="text-xs text-slate-400">{tb.count} Operaciones</p>
+                                    </div>
                                 </div>
+                                <span className={`font-bold ${tb.colorVal}`}>${tb.profit >= 1000 ? (tb.profit / 1000).toFixed(1) + 'k' : tb.profit.toLocaleString()}</span>
                             </div>
-                            <span className="font-bold text-blue-400">$12.5k</span>
-                        </div>
-                        <div className="flex items-center justify-between p-3 rounded-lg bg-[#0F172A]/50">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-emerald-500/10 rounded-lg"><Ship size={18} className="text-emerald-500" /></div>
-                                <div>
-                                    <p className="font-medium">Marítimo</p>
-                                    <p className="text-xs text-slate-400">32 Operaciones</p>
-                                </div>
-                            </div>
-                            <span className="font-bold text-emerald-400">$24.8k</span>
-                        </div>
-                        <div className="flex items-center justify-between p-3 rounded-lg bg-[#0F172A]/50">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-orange-500/10 rounded-lg"><Truck size={18} className="text-orange-500" /></div>
-                                <div>
-                                    <p className="font-medium">Terrestre</p>
-                                    <p className="text-xs text-slate-400">79 Operaciones</p>
-                                </div>
-                            </div>
-                            <span className="font-bold text-orange-400">$5.5k</span>
-                        </div>
+                        ))}
                     </div>
                 </div>
             </div>
@@ -497,7 +657,7 @@ const OperationsProfit = () => {
                                         <td className="py-4 px-5 text-right">
                                             <button
                                                 onClick={() => setSelectedOp(op)}
-                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-primary border border-primary/20 hover:bg-primary/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-primary border border-primary/20 hover:bg-primary/10 rounded-lg transition-colors"
                                             >
                                                 <Clock size={12} /> Historial
                                             </button>

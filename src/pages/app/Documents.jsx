@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FolderOpen, Plus, Download, FileText, Ship, Plane, Package, Search, ChevronDown, Eye } from 'lucide-react';
 import { generateLogisticsDocument } from '../../utils/documentGenerator';
+
 
 const DOC_TYPES = {
     HBL: { label: 'HBL', desc: 'House Bill of Lading', icon: Ship, color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
@@ -95,10 +96,18 @@ const GenerateModal = ({ isOpen, onClose, onGenerate }) => {
 };
 
 const Documents = () => {
-    const [documents, setDocuments] = useState(MOCK_DOCUMENTS);
+    const [documents, setDocuments] = useState(() => {
+        const saved = localStorage.getItem('documents');
+        return saved ? JSON.parse(saved) : MOCK_DOCUMENTS;
+    });
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('Todos');
+
+    // Persist to localStorage
+    useEffect(() => {
+        localStorage.setItem('documents', JSON.stringify(documents));
+    }, [documents]);
 
     const filtered = documents.filter(d => {
         const matchSearch = d.document_number.toLowerCase().includes(searchTerm.toLowerCase()) ||

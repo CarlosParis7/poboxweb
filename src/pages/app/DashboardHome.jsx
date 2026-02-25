@@ -1,14 +1,32 @@
-import React from 'react';
-import { ArrowUpRight, ArrowDownRight, Package, FileText, Plus, UserPlus, Send, BarChart3 } from 'lucide-react';
-import { stats, packages, invoices, revenueData } from '../../data/mockData'; // Added revenueData
+import React, { useState, useEffect } from 'react';
+import { ArrowUpRight, ArrowDownRight, Package, FileText, Plus, UserPlus, Send, BarChart3, Loader2 } from 'lucide-react';
+import { fetchDashboardStats, fetchPackages, fetchInvoices } from '../../data/supabaseData';
+import { revenueData } from '../../data/mockData';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { useState } from 'react';
 
 const DashboardHome = () => {
     const navigate = useNavigate();
     const { openPackageModal, openClientModal, openInvoiceModal } = useOutletContext();
-    const [packagesList, setPackagesList] = useState(packages);
+    const [packagesList, setPackagesList] = useState([]);
+    const [invoices, setInvoices] = useState([]);
+    const [stats, setStats] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const load = async () => {
+            const [statsData, pkgData, invData] = await Promise.all([
+                fetchDashboardStats(),
+                fetchPackages(),
+                fetchInvoices(),
+            ]);
+            setStats(statsData);
+            setPackagesList(pkgData);
+            setInvoices(invData);
+            setLoading(false);
+        };
+        load();
+    }, []);
 
     const handleSavePackage = (data) => {
         setPackagesList(prev => {
@@ -86,20 +104,24 @@ const DashboardHome = () => {
 
             {/* KPI Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {stats.map((stat, idx) => (
-                    <div key={idx} className="glass-card p-6 rounded-2xl relative overflow-hidden group hover:-translate-y-1 transition-transform">
-                        <div className="flex justify-between items-start mb-4">
-                            <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
-                                <stat.icon size={20} />
+                {stats.map((stat, idx) => {
+                    const icons = [Package, FileText, ArrowDownRight, ArrowUpRight];
+                    const Icon = icons[idx] || Package;
+                    return (
+                        <div key={idx} className="glass-card p-6 rounded-2xl relative overflow-hidden group hover:-translate-y-1 transition-transform">
+                            <div className="flex justify-between items-start mb-4">
+                                <div className={`p-3 rounded-xl ${stat.bg} ${stat.color}`}>
+                                    <Icon size={20} />
+                                </div>
+                                <span className={`text-xs font-bold px-2 py-1 rounded-full ${stat.change.startsWith('+') ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+                                    {stat.change}
+                                </span>
                             </div>
-                            <span className={`text-xs font-bold px-2 py-1 rounded-full ${stat.change.startsWith('+') ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                                {stat.change}
-                            </span>
+                            <h3 className="text-text-muted text-sm font-medium mb-1">{stat.title}</h3>
+                            <p className="text-3xl font-bold text-white">{stat.value}</p>
                         </div>
-                        <h3 className="text-text-muted text-sm font-medium mb-1">{stat.title}</h3>
-                        <p className="text-3xl font-bold text-white">{stat.value}</p>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
 
 

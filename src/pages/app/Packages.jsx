@@ -1,11 +1,23 @@
-import React, { useState } from 'react';
-import { Package, Search, Filter, Plus } from 'lucide-react';
-import { packages } from '../../data/mockData';
+import React, { useState, useEffect } from 'react';
+import { Package, Search, Filter, Plus, Loader2 } from 'lucide-react';
+import { fetchPackages, createPackage } from '../../data/supabaseData';
 import { useOutletContext } from 'react-router-dom';
 
 const Packages = () => {
     const { openPackageModal } = useOutletContext();
-    const [packagesList, setPackagesList] = useState(packages);
+    const [packagesList, setPackagesList] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        loadPackages();
+    }, []);
+
+    const loadPackages = async () => {
+        setLoading(true);
+        const data = await fetchPackages();
+        setPackagesList(data);
+        setLoading(false);
+    };
 
     const handleSavePackage = (data) => {
         setPackagesList(prev => {

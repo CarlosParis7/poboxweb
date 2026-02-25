@@ -8,6 +8,7 @@ import {
     Calendar, Filter, Download, ArrowUpRight, ArrowDownRight
 } from 'lucide-react';
 
+
 // Mock Data for Executive Dashboard
 const financialHistory = [
     { month: 'Ene', income: 45000, cost: 32000, utility: 13000, margin: 28.8 },

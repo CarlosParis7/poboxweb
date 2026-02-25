@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Building2, Plus, Search, Pencil, Trash2, Phone, Mail, ChevronDown } from 'lucide-react';
-import { providers as initialProviders } from '../../data/mockData';
+import React, { useState, useEffect } from 'react';
+import { Building2, Plus, Search, Pencil, Trash2, Phone, Mail, ChevronDown, Loader2 } from 'lucide-react';
+import { fetchProviders, createProvider, updateProvider, deleteProvider } from '../../data/supabaseData';
 import ProvidersModal from '../../components/ProvidersModal';
+
 
 const TYPE_LABELS = {
     naviera: { label: 'Naviera', color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
@@ -14,11 +15,23 @@ const TYPE_LABELS = {
 };
 
 const Providers = () => {
-    const [providers, setProviders] = useState(initialProviders);
+    const [providers, setProviders] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editData, setEditData] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('Todos');
+
+    useEffect(() => {
+        loadProviders();
+    }, []);
+
+    const loadProviders = async () => {
+        setLoading(true);
+        const data = await fetchProviders();
+        setProviders(data);
+        setLoading(false);
+    };
 
     const filtered = providers.filter(p => {
         const matchSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -27,12 +40,13 @@ const Providers = () => {
         return matchSearch && matchType;
     });
 
-    const handleSave = (record, isEdit) => {
+    const handleSave = async (record, isEdit) => {
         if (isEdit) {
-            setProviders(prev => prev.map(p => p.id === record.id ? record : p));
+            await updateProvider(record.id, record);
         } else {
-            setProviders(prev => [record, ...prev]);
+            await createProvider(record);
         }
+        await loadProviders();
     };
 
     const handleEdit = (provider) => {
@@ -40,9 +54,10 @@ const Providers = () => {
         setIsModalOpen(true);
     };
 
-    const handleDelete = (id) => {
+    const handleDelete = async (id) => {
         if (window.confirm('¿Eliminar este proveedor?')) {
-            setProviders(prev => prev.filter(p => p.id !== id));
+            await deleteProvider(id);
+            await loadProviders();
         }
     };
 

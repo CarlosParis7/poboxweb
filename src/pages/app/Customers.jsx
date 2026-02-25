@@ -1,10 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Mail, Phone, Package, Search } from 'lucide-react';
-import { customers } from '../../data/mockData';
+import { Users, Mail, Phone, Package, Search, Loader2 } from 'lucide-react';
+import { fetchCustomers } from '../../data/supabaseData';
 
 const Customers = () => {
     const navigate = useNavigate();
+    const [customers, setCustomers] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const load = async () => {
+            const data = await fetchCustomers();
+            setCustomers(data);
+            setLoading(false);
+        };
+        load();
+    }, []);
     return (
         <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

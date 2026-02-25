@@ -1,8 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Package, Users, FileText, BarChart3, Settings, Box, LogOut, X, TrendingUp, Building2, FolderOpen } from 'lucide-react';
+import { LayoutDashboard, Package, Users, FileText, BarChart3, Settings, Box, LogOut, X, TrendingUp, Building2, FolderOpen, Lock } from 'lucide-react';
+import { useFeatures } from '../context/FeatureContext';
+import { ROUTE_FEATURE_MAP, FEATURE_LABELS } from '../config/featureConfig';
 
 const Sidebar = ({ isOpen, onClose }) => {
+    const { hasFeature, plan } = useFeatures();
+
     const links = [
         { to: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
         { to: "/app/packages", icon: Package, label: "Paquetes" },
@@ -50,7 +54,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                         <NavLink
                             key={link.to}
                             to={link.to}
-                            onClick={() => onClose()} // Close sidebar on mobile nav click
+                            onClick={() => onClose()}
                             className={({ isActive }) => `
                                 flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
                                 ${isActive
@@ -63,6 +67,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                         </NavLink>
                     ))}
                 </nav>
+
 
                 {/* User Profile / Logout */}
                 <div className="p-4 border-t border-white/10">
