@@ -13,7 +13,33 @@ const ClientPackages = () => {
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
-        if (companyId) loadData();
+        if (companyId) {
+            loadData();
+        } else {
+            // Demo mode — use mock data
+            const demoPackages = [
+                { id: 'BOX-10293', client: clientName, type: 'Electrónica', weight: '3.2 lb', date: '2026-03-01', status: 'En Tránsito' },
+                { id: 'BOX-10294', client: clientName, type: 'Ropa', weight: '1.5 lb', date: '2026-02-28', status: 'En Almacén' },
+                { id: 'BOX-10295', client: clientName, type: 'Accesorios', weight: '0.8 lb', date: '2026-02-25', status: 'Entregado' },
+                { id: 'BOX-10296', client: clientName, type: 'Libros', weight: '4.1 lb', date: '2026-02-20', status: 'En Tránsito' },
+            ];
+            const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
+            const enriched = demoPackages.map(pkg => {
+                const currentIdx = statusSteps.indexOf(pkg.status);
+                return {
+                    ...pkg,
+                    desc: pkg.type || 'Paquete',
+                    origin: 'Miami, FL',
+                    history: statusSteps.map((step, idx) => ({
+                        event: step,
+                        date: idx <= currentIdx ? pkg.date : 'Pendiente',
+                        done: idx <= currentIdx,
+                    })),
+                };
+            });
+            setPackages(enriched);
+            setLoading(false);
+        }
     }, [clientName, companyId]);
 
     const loadData = async () => {
@@ -21,11 +47,9 @@ const ClientPackages = () => {
         const allPackages = await fetchPackages(companyId);
         const myPackages = allPackages.filter(p => p.client === clientName);
 
-        // Enrich packages with tracking history for the detail modal
+        const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
         const enriched = myPackages.map(pkg => {
-            const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
             const currentIdx = statusSteps.indexOf(pkg.status);
-
             return {
                 ...pkg,
                 desc: pkg.type || 'Paquete',

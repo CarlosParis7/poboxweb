@@ -13,25 +13,23 @@ const ClientDashboard = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (companyId) loadData();
+        if (companyId) {
+            loadData();
+        } else {
+            // Demo mode — use mock data
+            setClientPackages([
+                { id: 'BOX-10293', client: clientName, type: 'Electrónica', weight: '3.2 lb', date: '2026-03-01', status: 'En Tránsito' },
+                { id: 'BOX-10294', client: clientName, type: 'Ropa', weight: '1.5 lb', date: '2026-02-28', status: 'En Almacén' },
+                { id: 'BOX-10295', client: clientName, type: 'Accesorios', weight: '0.8 lb', date: '2026-02-25', status: 'Entregado' },
+                { id: 'BOX-10296', client: clientName, type: 'Libros', weight: '4.1 lb', date: '2026-02-20', status: 'En Tránsito' },
+            ]);
+            setClientInvoices([
+                { id: 'INV-001', client: clientName, amount: '$25.00', status: 'Pendiente' },
+                { id: 'INV-002', client: clientName, amount: '$18.50', status: 'Pagada' },
+            ]);
+            setLoading(false);
+        }
     }, [companyId]);
-
-    const loadData = async () => {
-        setLoading(true);
-        // Fetch all data
-        const [allPackages, allInvoices] = await Promise.all([
-            fetchPackages(companyId),
-            fetchInvoices(companyId)
-        ]);
-
-        // Filter data specifically for this mocked logged-in client
-        const myPackages = allPackages.filter(p => p.client === clientName);
-        const myInvoices = allInvoices.filter(i => i.client === clientName);
-
-        setClientPackages(myPackages);
-        setClientInvoices(myInvoices);
-        setLoading(false);
-    };
 
     // KPI Calcs
     const inTransit = clientPackages.filter(p => p.status === 'En Tránsito').length;

@@ -17,15 +17,29 @@ const ClientInvoices = () => {
     const [selectedInvoice, setSelectedInvoice] = useState(null);
 
     useEffect(() => {
-        loadData();
-    }, []);
+        if (companyId) {
+            loadData();
+        } else {
+            // Demo mode — use mock data
+            setClientInvoices([
+                {
+                    id: 'INV-2026-001', client: clientName, date: '2026-03-01', amount: '$125.00', amount_raw: 125, status: 'Pendiente',
+                    items: [{ desc: 'Servicio de Flete Internacional', val: 100 }, { desc: 'Gestión Aduanal', val: 18.75 }, { desc: 'Seguro de Carga', val: 6.25 }]
+                },
+                {
+                    id: 'INV-2026-002', client: clientName, date: '2026-02-15', amount: '$89.50', amount_raw: 89.5, status: 'Pagada',
+                    items: [{ desc: 'Servicio de Flete Internacional', val: 71.60 }, { desc: 'Gestión Aduanal', val: 13.43 }, { desc: 'Seguro de Carga', val: 4.47 }]
+                },
+            ]);
+            setLoading(false);
+        }
+    }, [companyId]);
 
     const loadData = async () => {
         setLoading(true);
         const allInvoices = await fetchInvoices(companyId);
         const myInvoices = allInvoices.filter(i => i.client === clientName);
 
-        // Give invoices mock items for the detail view since Supabase items aren't fully joined here
         const invoicesWithItems = myInvoices.map(inv => ({
             ...inv,
             items: [
