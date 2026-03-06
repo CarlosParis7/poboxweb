@@ -13,7 +13,16 @@ const Customers = () => {
 
     useEffect(() => {
         const load = async () => {
-            if (!companyId) return;
+            if (!companyId) {
+                setCustomers([
+                    { id: 'c1', name: 'Juan Pérez', type: 'Personal', plan: 'Premium', email: 'juan@mail.com', phone: '+507 6987-1234', balances: '$125.00' },
+                    { id: 'c2', name: 'María López', type: 'Empresa', plan: 'Business', email: 'maria@corp.com', phone: '+507 6543-5678', balances: '$0.00' },
+                    { id: 'c3', name: 'Carlos Ruiz', type: 'Personal', plan: 'Básico', email: 'carlos@mail.com', phone: '+507 6111-2222', balances: '$340.00' },
+                    { id: 'c4', name: 'Ana García', type: 'Empresa', plan: 'Premium', email: 'ana@empresa.com', phone: '+507 6333-4444', balances: '$0.00' },
+                ]);
+                setLoading(false);
+                return;
+            }
             const data = await fetchCustomers(companyId);
             setCustomers(data);
             setLoading(false);

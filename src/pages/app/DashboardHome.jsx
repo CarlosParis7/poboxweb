@@ -18,7 +18,29 @@ const DashboardHome = () => {
 
     useEffect(() => {
         const load = async () => {
-            if (!companyId) return;
+            if (!companyId) {
+                // Demo mode — use mock data
+                setStats([
+                    { title: "Paquetes Total", value: "47", change: "+12%", color: "text-blue-500", bg: "bg-blue-500/10" },
+                    { title: "Facturas Pendientes", value: "5", change: "-5", color: "text-yellow-500", bg: "bg-yellow-500/10" },
+                    { title: "Por Cobrar", value: "$1,250.00", change: "+5%", color: "text-red-500", bg: "bg-red-500/10" },
+                    { title: "Ingresos Cobrados", value: "$8,340.00", change: "+18%", color: "text-green-500", bg: "bg-green-500/10" },
+                ]);
+                setPackagesList([
+                    { id: 'BOX-10293', client: 'Juan Pérez', type: 'Electrónica', date: '2026-03-01', weight: '3.2 lb', status: 'En Tránsito' },
+                    { id: 'BOX-10294', client: 'María López', type: 'Ropa', date: '2026-02-28', weight: '1.5 lb', status: 'En Almacén' },
+                    { id: 'BOX-10295', client: 'Carlos Ruiz', type: 'Accesorios', date: '2026-02-25', weight: '0.8 lb', status: 'Entregado' },
+                    { id: 'BOX-10296', client: 'Ana García', type: 'Libros', date: '2026-02-20', weight: '4.1 lb', status: 'En Tránsito' },
+                    { id: 'BOX-10297', client: 'Pedro Martínez', type: 'Suplementos', date: '2026-02-18', weight: '2.0 lb', status: 'En Almacén' },
+                ]);
+                setInvoices([
+                    { id: 'INV-001', client: 'Juan Pérez', date: '2026-03-01', amount: '$125.00', status: 'Pendiente' },
+                    { id: 'INV-002', client: 'María López', date: '2026-02-28', amount: '$89.50', status: 'Pendiente' },
+                    { id: 'INV-003', client: 'Carlos Ruiz', date: '2026-02-25', amount: '$340.00', status: 'Pagada' },
+                ]);
+                setLoading(false);
+                return;
+            }
             const [statsData, pkgData, invData] = await Promise.all([
                 fetchDashboardStats(companyId),
                 fetchPackages(companyId),

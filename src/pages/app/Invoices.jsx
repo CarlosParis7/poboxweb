@@ -18,7 +18,16 @@ const Invoices = () => {
     // Load invoices from Supabase
     useEffect(() => {
         const load = async () => {
-            if (!companyId) return;
+            if (!companyId) {
+                setInvoices([
+                    { id: 'INV-2026-001', client: 'Juan Pérez', date: '2026-03-01', amount: '$125.00', status: 'Pendiente' },
+                    { id: 'INV-2026-002', client: 'María López', date: '2026-02-28', amount: '$89.50', status: 'Pagada' },
+                    { id: 'INV-2026-003', client: 'Carlos Ruiz', date: '2026-02-20', amount: '$340.00', status: 'Pendiente' },
+                    { id: 'INV-2026-004', client: 'Ana García', date: '2026-02-15', amount: '$55.00', status: 'Pagada' },
+                ]);
+                setLoading(false);
+                return;
+            }
             const data = await fetchInvoices(companyId);
             setInvoices(data);
             setLoading(false);
