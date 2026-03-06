@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { Box, LayoutDashboard, Package, FileText, User, LogOut, Menu, X } from 'lucide-react';
+import { Box, LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Calculator } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const ClientLayout = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const navigate = useNavigate();
+    const { signOut } = useAuth();
 
     const links = [
         { to: "/client/dashboard", icon: LayoutDashboard, label: "Dashboard" },
         { to: "/client/packages", icon: Package, label: "Mis Paquetes" },
         { to: "/client/invoices", icon: FileText, label: "Facturas" },
+        { to: "/client/quoter", icon: Calculator, label: "Cotizador" },
         { to: "/client/profile", icon: User, label: "Mi Perfil" },
     ];
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        await signOut();
         navigate('/login');
     };
 

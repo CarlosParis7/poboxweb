@@ -1,9 +1,59 @@
-import React, { useState } from 'react';
-import { Search, Filter, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock, ChevronRight, Info } from 'lucide-react';
-import { clientPackages } from '../../data/clientMockData';
+import React, { useState, useEffect } from 'react';
+import { Search, Filter, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock, ChevronRight, Info, Loader2 } from 'lucide-react';
+import { fetchPackages } from '../../data/supabaseData';
+import { useAuth } from '../../context/AuthContext';
 
 const ClientPackages = () => {
+    const { profile } = useAuth();
+    const clientName = profile?.name || 'Cliente';
+    const companyId = profile?.company_id;
+    const [packages, setPackages] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [selectedPackage, setSelectedPackage] = useState(null);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        if (companyId) loadData();
+    }, [clientName, companyId]);
+
+    const loadData = async () => {
+        setLoading(true);
+        const allPackages = await fetchPackages(companyId);
+        const myPackages = allPackages.filter(p => p.client === clientName);
+
+        // Enrich packages with tracking history for the detail modal
+        const enriched = myPackages.map(pkg => {
+            const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
+            const currentIdx = statusSteps.indexOf(pkg.status);
+
+            return {
+                ...pkg,
+                desc: pkg.type || 'Paquete',
+                origin: 'Miami, FL',
+                history: statusSteps.map((step, idx) => ({
+                    event: step,
+                    date: idx <= currentIdx ? pkg.date : 'Pendiente',
+                    done: idx <= currentIdx,
+                })),
+            };
+        });
+
+        setPackages(enriched);
+        setLoading(false);
+    };
+
+    const filtered = packages.filter(pkg =>
+        pkg.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        pkg.desc?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (loading) {
+        return (
+            <div className="flex h-64 items-center justify-center">
+                <Loader2 className="animate-spin text-primary" size={32} />
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-5xl mx-auto space-y-8">
@@ -18,6 +68,8 @@ const ClientPackages = () => {
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                         <input
                             type="text"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Buscar por Tracking, tienda o contenido"
                             className="w-full bg-[#0f1623] border border-white/10 rounded-xl pl-12 pr-4 py-2.5 text-white text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:bg-white/[0.02] transition-all placeholder-gray-600"
                         />
@@ -31,7 +83,11 @@ const ClientPackages = () => {
 
             {/* List */}
             <div className="grid gap-4">
-                {clientPackages.map((pkg) => (
+                {filtered.length === 0 ? (
+                    <div className="p-12 text-center text-gray-500 border border-dashed border-white/10 rounded-2xl">
+                        {searchTerm ? 'No se encontraron paquetes con ese criterio.' : 'No tienes paquetes registrados.'}
+                    </div>
+                ) : filtered.map((pkg) => (
                     <div
                         key={pkg.id}
                         onClick={() => setSelectedPackage(pkg)}
@@ -54,26 +110,16 @@ const ClientPackages = () => {
 
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between md:justify-end gap-5 border-t md:border-t-0 border-white/5 pt-4 md:pt-0 min-w-[280px]">
                             <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${pkg.status === 'Entregado' ? 'bg-gray-800/50 text-gray-400 border-gray-700' :
-                                    pkg.status === 'Listo' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                                        'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                                pkg.status === 'Listo' || pkg.status === 'En Almacén' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                                    'bg-blue-500/10 text-blue-400 border-blue-500/20'
                                 }`}>
                                 {pkg.status}
                             </span>
 
                             <div className="flex gap-3 w-full sm:w-auto">
-                                {pkg.status === 'Listo' ? (
-                                    <button className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-bold shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all transform active:scale-95">
-                                        Coordinar retiro
-                                    </button>
-                                ) : pkg.status === 'En Tránsito' ? (
-                                    <button className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-sm font-bold transition-all">
-                                        Ver tracking
-                                    </button>
-                                ) : (
-                                    <div className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-white transition-colors">
-                                        Ver detalle <ChevronRight size={16} />
-                                    </div>
-                                )}
+                                <div className="flex items-center gap-1 text-sm text-gray-500 group-hover:text-white transition-colors">
+                                    Ver detalle <ChevronRight size={16} />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -113,7 +159,7 @@ const ClientPackages = () => {
                                 <div>
                                     <label className="text-xs text-gray-500 uppercase tracking-wider font-bold">Estado Actual</label>
                                     <p className="text-xl font-bold text-white flex items-center gap-2 mt-1">
-                                        <span className={`w-2.5 h-2.5 rounded-full ${selectedPackage.status === 'Listo' ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]'
+                                        <span className={`w-2.5 h-2.5 rounded-full ${['Listo', 'En Almacén'].includes(selectedPackage.status) ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]'
                                             }`}></span>
                                         {selectedPackage.status}
                                     </p>
@@ -127,12 +173,6 @@ const ClientPackages = () => {
                                         <label className="text-xs text-gray-500 uppercase tracking-wider font-bold block mb-1">Origen</label>
                                         <p className="text-white font-medium">{selectedPackage.origin}</p>
                                     </div>
-                                </div>
-
-                                <div className="pt-2">
-                                    <button className="w-full py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all border border-white/10 hover:border-white/20 flex items-center justify-center gap-2">
-                                        Ver Factura Relacionada
-                                    </button>
                                 </div>
                             </div>
 

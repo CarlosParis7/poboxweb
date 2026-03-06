@@ -4,8 +4,11 @@ import { fetchDashboardStats, fetchPackages, fetchInvoices } from '../../data/su
 import { revenueData } from '../../data/mockData';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const DashboardHome = () => {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const navigate = useNavigate();
     const { openPackageModal, openClientModal, openInvoiceModal } = useOutletContext();
     const [packagesList, setPackagesList] = useState([]);
@@ -15,10 +18,11 @@ const DashboardHome = () => {
 
     useEffect(() => {
         const load = async () => {
+            if (!companyId) return;
             const [statsData, pkgData, invData] = await Promise.all([
-                fetchDashboardStats(),
-                fetchPackages(),
-                fetchInvoices(),
+                fetchDashboardStats(companyId),
+                fetchPackages(companyId),
+                fetchInvoices(companyId),
             ]);
             setStats(statsData);
             setPackagesList(pkgData);
@@ -26,7 +30,7 @@ const DashboardHome = () => {
             setLoading(false);
         };
         load();
-    }, []);
+    }, [companyId]);
 
     const handleSavePackage = (data) => {
         setPackagesList(prev => {

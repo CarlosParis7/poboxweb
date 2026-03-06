@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User, Mail, Smartphone, Bell, Lock, HelpCircle, MapPin, Copy, Check, Clipboard, Send, X, Loader2, ShieldCheck, ChevronRight } from 'lucide-react';
-import { clientProfile } from '../../data/clientMockData';
+import { useAuth } from '../../context/AuthContext';
 
 // --- Subcomponents ---
 
@@ -194,12 +194,31 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
 // --- Main Component ---
 
 const ClientProfile = () => {
+    const { profile, user } = useAuth();
+
+    // Build a clientProfile object from Auth data
+    const clientProfile = {
+        name: profile?.name || user?.email || 'Cliente',
+        email: user?.email || 'sin@email.com',
+        lockerId: profile?.locker_id || 'MIA-0000',
+        company: profile?.name || 'Mi Empresa',
+        phone: profile?.phone || '+507 0000-0000',
+        avatar: (profile?.name || 'CL').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
+        address: {
+            street: '7890 NW 25th St',
+            city: 'Miami',
+            state: 'FL',
+            zip: '33122',
+            country: 'USA',
+            fullAddress: '7890 NW 25th St, Miami, FL 33122, USA'
+        }
+    };
+
     const [fullAddressCopied, setFullAddressCopied] = useState(false);
     const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
-    // Safely access address to avoid crashes if mock data is incomplete during hot reload
     const address = clientProfile.address || {};
 
     const handleCopyFull = () => {

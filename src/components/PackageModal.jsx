@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Loader2, Package, User, Scale, Box, DollarSign, FileText } from 'lucide-react';
 import useScrollLock from '../hooks/useScrollLock';
+import { createPackage, updatePackage } from '../data/supabaseData';
+import { useAuth } from '../context/AuthContext';
 
 const PackageModal = ({ isOpen, onClose, initialData = null, onSave }) => {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const [formState, setFormState] = useState('idle');
     const [formData, setFormData] = useState({
         trackingId: '',
@@ -50,15 +54,35 @@ const PackageModal = ({ isOpen, onClose, initialData = null, onSave }) => {
         return () => window.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setFormState('loading');
 
-        // Simulate API call
-        setTimeout(() => {
+        try {
+            if (initialData?._uuid) {
+                // Update existing package
+                await updatePackage(initialData._uuid, {
+                    status: formData.status,
+                    weight: formData.weight.includes('lb') ? formData.weight : `${formData.weight} lb`,
+                    description: formData.description,
+                });
+            } else {
+                // Create new package
+                await createPackage(companyId, {
+                    trackingId: formData.trackingId,
+                    description: formData.description,
+                    weight: formData.weight,
+                    status: formData.status,
+                });
+            }
+
             setFormState('success');
             if (onSave) onSave(formData);
-        }, 1000);
+        } catch (err) {
+            console.error('[PackageModal] Error:', err);
+            setFormState('idle');
+            alert('Error al guardar el paquete. Intenta de nuevo.');
+        }
     };
 
     if (!isOpen) return null;

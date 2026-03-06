@@ -19,10 +19,12 @@ import {
     CheckCircle,
     FileText,
     ArrowRight,
-    Anchor
+    Anchor,
+    MessageCircle
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { downloadExcel } from '../../utils/excel_utils';
+import WhatsAppPreviewModal from '../../components/WhatsAppPreviewModal';
 
 // KPIs are now computed dynamically — see useMemo in <OperationsProfit>
 
@@ -209,6 +211,7 @@ const getStepIndex = (status) => {
 // ─── Status Timeline Panel (Enhanced) ──────────────────────────────────────────
 const TimelinePanel = ({ operation, onClose, onStatusChange }) => {
     const [activeTab, setActiveTab] = useState('tracking');
+    const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
 
     // Load linked documents — must be before early return (Rules of Hooks)
     const linkedDocs = useMemo(() => {
@@ -231,7 +234,12 @@ const TimelinePanel = ({ operation, onClose, onStatusChange }) => {
                 <div className="p-6 border-b border-white/5">
                     <div className="flex items-center justify-between mb-2">
                         <h2 className="font-bold text-white text-lg">Seguimiento</h2>
-                        <button onClick={onClose} className="p-1.5 text-text-muted hover:text-white hover:bg-white/5 rounded-lg"><X size={18} /></button>
+                        <div className="flex gap-2">
+                            <button onClick={() => setIsWhatsAppModalOpen(true)} className="flex items-center gap-2 p-1.5 px-3 text-emerald-400 hover:text-white hover:bg-emerald-500/20 bg-emerald-500/10 rounded-lg transition-colors group">
+                                <MessageCircle size={16} /> <span className="text-xs font-bold text-emerald-500 group-hover:text-emerald-400">Simular WS</span>
+                            </button>
+                            <button onClick={onClose} className="p-1.5 text-text-muted hover:text-white hover:bg-white/5 rounded-lg"><X size={18} /></button>
+                        </div>
                     </div>
                     <div className="flex items-center gap-3">
                         <div>
@@ -396,6 +404,12 @@ const TimelinePanel = ({ operation, onClose, onStatusChange }) => {
                     </div>
                 </div>
             </div>
+
+            <WhatsAppPreviewModal
+                isOpen={isWhatsAppModalOpen}
+                onClose={() => setIsWhatsAppModalOpen(false)}
+                operation={operation}
+            />
         </div>
     );
 };

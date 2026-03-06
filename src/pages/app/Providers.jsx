@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Building2, Plus, Search, Pencil, Trash2, Phone, Mail, ChevronDown, Loader2 } from 'lucide-react';
 import { fetchProviders, createProvider, updateProvider, deleteProvider } from '../../data/supabaseData';
 import ProvidersModal from '../../components/ProvidersModal';
+import { useAuth } from '../../context/AuthContext';
 
 
 const TYPE_LABELS = {
@@ -15,6 +16,8 @@ const TYPE_LABELS = {
 };
 
 const Providers = () => {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const [providers, setProviders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,12 +26,12 @@ const Providers = () => {
     const [filterType, setFilterType] = useState('Todos');
 
     useEffect(() => {
-        loadProviders();
-    }, []);
+        if (companyId) loadProviders();
+    }, [companyId]);
 
     const loadProviders = async () => {
         setLoading(true);
-        const data = await fetchProviders();
+        const data = await fetchProviders(companyId);
         setProviders(data);
         setLoading(false);
     };
@@ -44,7 +47,7 @@ const Providers = () => {
         if (isEdit) {
             await updateProvider(record.id, record);
         } else {
-            await createProvider(record);
+            await createProvider(companyId, record);
         }
         await loadProviders();
     };

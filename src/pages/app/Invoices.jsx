@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { FileText, Download, Plus, Search, Filter, Loader2 } from 'lucide-react';
 import { fetchInvoices, createInvoice } from '../../data/supabaseData';
 import CreateInvoiceModal from '../../components/CreateInvoiceModal';
-
+import { useAuth } from '../../context/AuthContext';
 import { generateInvoicePDF } from '../../utils/invoiceGenerator';
 
 
 const Invoices = () => {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,12 +18,13 @@ const Invoices = () => {
     // Load invoices from Supabase
     useEffect(() => {
         const load = async () => {
-            const data = await fetchInvoices();
+            if (!companyId) return;
+            const data = await fetchInvoices(companyId);
             setInvoices(data);
             setLoading(false);
         };
         load();
-    }, []);
+    }, [companyId]);
 
     const handleCreateInvoice = (newInvoice) => {
         setInvoices([newInvoice, ...invoices]);

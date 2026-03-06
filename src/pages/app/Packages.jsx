@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Search, Filter, Plus, Loader2 } from 'lucide-react';
-import { fetchPackages, createPackage } from '../../data/supabaseData';
+import { Package, Search, Filter, Plus, Loader2, ScanLine } from 'lucide-react';
+import ScannerModal from '../../components/ScannerModal'; // ADDED ScannerModal
 import { useOutletContext } from 'react-router-dom';
 
 const Packages = () => {
     const { openPackageModal } = useOutletContext();
     const [packagesList, setPackagesList] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isScannerOpen, setIsScannerOpen] = useState(false); // ADDED scanner state
 
     useEffect(() => {
         loadPackages();
@@ -49,10 +50,10 @@ const Packages = () => {
         const data = {
             trackingId: pkg.id,
             client: pkg.client,
-            description: pkg.type, // Map Type to Description for now
-            weight: pkg.weight.replace(' kg', '').replace(' lb', ''), // Adjust unit stripping as needed
-            dimensions: '10x10x10', // Mock
-            value: '0.00', // Mock
+            description: pkg.type,
+            weight: pkg.weight.replace(' kg', '').replace(' lb', ''),
+            dimensions: '10x10x10',
+            value: '0.00',
             status: pkg.status
         };
         openPackageModal(data, handleSavePackage);
@@ -60,18 +61,34 @@ const Packages = () => {
 
     return (
         <div className="space-y-8">
+            <ScannerModal
+                isOpen={isScannerOpen}
+                onClose={() => setIsScannerOpen(false)}
+                onConfirm={(scannedData) => {
+                    handleSavePackage(scannedData);
+                }}
+            />
+
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Paquetes</h1>
-                    <p className="text-text-muted">Gestiona el inventario, estados y envíos.</p>
+                    <h1 className="text-3xl font-bold text-white mb-2">Inventario & Recepción</h1>
+                    <p className="text-text-muted">Escanea, captura fotos y asigna ubicaciones físicas en almacén.</p>
                 </div>
-                <button
-                    onClick={() => openPackageModal(null, handleSavePackage)}
-                    className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2"
-                >
-                    <Plus size={20} />
-                    Registrar Paquete
-                </button>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => openPackageModal(null, handleSavePackage)}
+                        className="bg-white/5 hover:bg-white/10 text-white px-5 py-2.5 rounded-xl font-medium border border-white/10 transition-all flex items-center gap-2"
+                    >
+                        Ingreso Manual
+                    </button>
+                    <button
+                        onClick={() => setIsScannerOpen(true)}
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2"
+                    >
+                        <ScanLine size={18} />
+                        Recibir (Escáner)
+                    </button>
+                </div>
             </div>
 
             {/* Filters Bar */}

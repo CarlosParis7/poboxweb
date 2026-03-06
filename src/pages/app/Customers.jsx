@@ -2,20 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, Mail, Phone, Package, Search, Loader2 } from 'lucide-react';
 import { fetchCustomers } from '../../data/supabaseData';
+import { useAuth } from '../../context/AuthContext';
 
 const Customers = () => {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const navigate = useNavigate();
     const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const load = async () => {
-            const data = await fetchCustomers();
+            if (!companyId) return;
+            const data = await fetchCustomers(companyId);
             setCustomers(data);
             setLoading(false);
         };
         load();
-    }, []);
+    }, [companyId]);
     return (
         <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

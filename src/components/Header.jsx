@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight, User } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('');
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const { user } = useAuth();
+    const isAuthenticated = !!user;
     const navigate = useNavigate();
 
     const navLinks = [
@@ -21,16 +23,6 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
     ];
 
     useEffect(() => {
-        // Check auth state
-        const checkAuth = () => {
-            const auth = localStorage.getItem('boxexpress_auth');
-            setIsAuthenticated(!!auth);
-        };
-
-        checkAuth();
-        // Listen for storage events (optional, but good for multi-tab sync)
-        window.addEventListener('storage', checkAuth);
-
         const handleScroll = () => {
             // Dynamically choose links based on page type
             const links = isBusinessPage ? businessNavLinks : navLinks;
@@ -52,7 +44,6 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
         window.addEventListener('scroll', handleScroll);
         return () => {
             window.removeEventListener('scroll', handleScroll);
-            window.removeEventListener('storage', checkAuth);
         };
     }, [isBusinessPage]);
 
@@ -72,9 +63,7 @@ const Header = ({ onOpenModal, onOpenDemoModal, isBusinessPage = false }) => {
     };
 
     const handleDemoAccess = () => {
-        localStorage.setItem('boxexpress_auth', 'true');
-        navigate('/app/dashboard');
-        window.dispatchEvent(new Event('storage'));
+        navigate('/login');
     };
 
     return (

@@ -2,15 +2,19 @@
  * Supabase Data Service
  * Replaces mockData.js — fetches live data from Supabase
  * and maps it to the same shape the UI expects.
+ * 
+ * All functions that require tenant isolation accept a companyId parameter.
+ * The caller (React component) is responsible for passing profile.company_id
+ * from the AuthContext.
  */
-import { supabase, DEMO_COMPANY_ID } from '../config/supabase';
+import { supabase } from '../config/supabase';
 
 // ─── PACKAGES ────────────────────────────────────────────────
-export async function fetchPackages() {
+export async function fetchPackages(companyId) {
     const { data, error } = await supabase
         .from('packages')
         .select('*, customers(name)')
-        .eq('company_id', DEMO_COMPANY_ID)
+        .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
     if (error) { console.error('fetchPackages:', error); return []; }
@@ -26,11 +30,11 @@ export async function fetchPackages() {
     }));
 }
 
-export async function createPackage(pkg) {
+export async function createPackage(companyId, pkg) {
     const { data, error } = await supabase
         .from('packages')
         .insert({
-            company_id: DEMO_COMPANY_ID,
+            company_id: companyId,
             tracking_number: pkg.trackingId || `BOX-${Date.now().toString().slice(-5)}`,
             status: pkg.status || 'En Almacén',
             type: pkg.description || 'Casillero',
@@ -55,11 +59,11 @@ export async function updatePackage(uuid, updates) {
 }
 
 // ─── CUSTOMERS ───────────────────────────────────────────────
-export async function fetchCustomers() {
+export async function fetchCustomers(companyId) {
     const { data, error } = await supabase
         .from('customers')
         .select('*')
-        .eq('company_id', DEMO_COMPANY_ID)
+        .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
     if (error) { console.error('fetchCustomers:', error); return []; }
@@ -76,10 +80,10 @@ export async function fetchCustomers() {
     }));
 }
 
-export async function createCustomer(customer) {
+export async function createCustomer(companyId, customer) {
     const { data, error } = await supabase
         .from('customers')
-        .insert({ ...customer, company_id: DEMO_COMPANY_ID })
+        .insert({ ...customer, company_id: companyId })
         .select()
         .single();
     if (error) throw error;
@@ -87,11 +91,11 @@ export async function createCustomer(customer) {
 }
 
 // ─── INVOICES ────────────────────────────────────────────────
-export async function fetchInvoices() {
+export async function fetchInvoices(companyId) {
     const { data, error } = await supabase
         .from('invoices')
         .select('*, customers(name)')
-        .eq('company_id', DEMO_COMPANY_ID)
+        .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
     if (error) { console.error('fetchInvoices:', error); return []; }
@@ -107,11 +111,11 @@ export async function fetchInvoices() {
     }));
 }
 
-export async function createInvoice(invoice) {
+export async function createInvoice(companyId, invoice) {
     const { data, error } = await supabase
         .from('invoices')
         .insert({
-            company_id: DEMO_COMPANY_ID,
+            company_id: companyId,
             invoice_number: invoice.id || `INV-${Date.now().toString().slice(-5)}`,
             customer_id: invoice.customer_id,
             date: invoice.date || new Date().toISOString().split('T')[0],
@@ -125,11 +129,11 @@ export async function createInvoice(invoice) {
 }
 
 // ─── QUOTES ──────────────────────────────────────────────────
-export async function fetchQuotes() {
+export async function fetchQuotes(companyId) {
     const { data, error } = await supabase
         .from('quotes')
         .select('*')
-        .eq('company_id', DEMO_COMPANY_ID)
+        .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
     if (error) { console.error('fetchQuotes:', error); return []; }
@@ -148,11 +152,11 @@ export async function fetchQuotes() {
     }));
 }
 
-export async function createQuote(quote) {
+export async function createQuote(companyId, quote) {
     const { data, error } = await supabase
         .from('quotes')
         .insert({
-            company_id: DEMO_COMPANY_ID,
+            company_id: companyId,
             quote_number: quote.id || `COT-${Date.now().toString().slice(-4)}`,
             client_name: quote.client,
             type: quote.type,
@@ -181,11 +185,11 @@ export async function updateQuote(uuid, updates) {
 }
 
 // ─── OPERATIONS ──────────────────────────────────────────────
-export async function fetchOperations() {
+export async function fetchOperations(companyId) {
     const { data, error } = await supabase
         .from('operations')
         .select('*, operation_logs(*)')
-        .eq('company_id', DEMO_COMPANY_ID)
+        .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
     if (error) { console.error('fetchOperations:', error); return []; }
@@ -211,11 +215,11 @@ export async function fetchOperations() {
     }));
 }
 
-export async function createOperation(operation) {
+export async function createOperation(companyId, operation) {
     const { data, error } = await supabase
         .from('operations')
         .insert({
-            company_id: DEMO_COMPANY_ID,
+            company_id: companyId,
             operation_number: operation.id || `OP-${Date.now().toString().slice(-4)}`,
             client_name: operation.client,
             type: operation.type,
@@ -255,11 +259,11 @@ export async function addOperationLog(operationId, oldStatus, newStatus, changed
 }
 
 // ─── PROVIDERS ───────────────────────────────────────────────
-export async function fetchProviders() {
+export async function fetchProviders(companyId) {
     const { data, error } = await supabase
         .from('providers')
         .select('*')
-        .eq('company_id', DEMO_COMPANY_ID)
+        .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
     if (error) { console.error('fetchProviders:', error); return []; }
@@ -277,10 +281,10 @@ export async function fetchProviders() {
     }));
 }
 
-export async function createProvider(provider) {
+export async function createProvider(companyId, provider) {
     const { data, error } = await supabase
         .from('providers')
-        .insert({ ...provider, company_id: DEMO_COMPANY_ID })
+        .insert({ ...provider, company_id: companyId })
         .select()
         .single();
     if (error) throw error;
@@ -307,11 +311,11 @@ export async function deleteProvider(id) {
 }
 
 // ─── DASHBOARD KPIs ──────────────────────────────────────────
-export async function fetchDashboardStats() {
+export async function fetchDashboardStats(companyId) {
     const [pkgRes, invRes, custRes] = await Promise.all([
-        supabase.from('packages').select('id, status').eq('company_id', DEMO_COMPANY_ID),
-        supabase.from('invoices').select('id, amount, status').eq('company_id', DEMO_COMPANY_ID),
-        supabase.from('customers').select('id').eq('company_id', DEMO_COMPANY_ID),
+        supabase.from('packages').select('id, status').eq('company_id', companyId),
+        supabase.from('invoices').select('id, amount, status').eq('company_id', companyId),
+        supabase.from('customers').select('id').eq('company_id', companyId),
     ]);
 
     const packages = pkgRes.data || [];

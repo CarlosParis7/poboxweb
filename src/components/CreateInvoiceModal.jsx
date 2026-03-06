@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle, Loader2, FileText, User, Calendar, DollarSign, FilePlus } from 'lucide-react';
 import useScrollLock from '../hooks/useScrollLock';
+import { createInvoice } from '../data/supabaseData';
+import { useAuth } from '../context/AuthContext';
 
 const CreateInvoiceModal = ({ isOpen, onClose, onCreate }) => {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const [formState, setFormState] = useState('idle'); // idle, loading, success
     const [formData, setFormData] = useState({
         client: '',
@@ -42,24 +46,36 @@ const CreateInvoiceModal = ({ isOpen, onClose, onCreate }) => {
         return () => window.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setFormState('loading');
 
-        // Simulate API call
-        setTimeout(() => {
-            // Create new invoice object
-            const newInvoice = {
-                id: `INV-${Math.floor(1000 + Math.random() * 9000)}`, // Generate random ID
-                client: formData.client,
+        try {
+            const cleanAmount = formData.amount.replace(/[$,]/g, '');
+            const saved = await createInvoice(companyId, {
+                amount: parseFloat(cleanAmount) || 0,
                 date: formData.date,
-                amount: formData.amount.includes('$') ? formData.amount : `$${formData.amount}`,
-                status: formData.status
+                status: formData.status,
+            });
+
+            // Map to the UI format the parent expects
+            const newInvoice = {
+                id: saved.invoice_number,
+                _uuid: saved.id,
+                client: formData.client,
+                date: saved.date,
+                amount: `$${Number(saved.amount).toFixed(2)}`,
+                amount_raw: saved.amount,
+                status: saved.status,
             };
 
             onCreate(newInvoice);
             setFormState('success');
-        }, 1000);
+        } catch (err) {
+            console.error('[CreateInvoiceModal] Error:', err);
+            setFormState('idle');
+            alert('Error al crear la factura. Intenta de nuevo.');
+        }
     };
 
     if (!isOpen) return null;

@@ -1,12 +1,41 @@
-import React from 'react';
-import { Package, Truck, AlertCircle, Search, ArrowRight, Clock, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Package, Truck, AlertCircle, Search, ArrowRight, Clock, ChevronRight, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { clientPackages, clientInvoices } from '../../data/clientMockData';
+import { fetchPackages, fetchInvoices } from '../../data/supabaseData';
+import { useAuth } from '../../context/AuthContext';
 
 const ClientDashboard = () => {
+    const { profile } = useAuth();
+    const clientName = profile?.name || 'Cliente';
+    const companyId = profile?.company_id;
+    const [clientPackages, setClientPackages] = useState([]);
+    const [clientInvoices, setClientInvoices] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (companyId) loadData();
+    }, [companyId]);
+
+    const loadData = async () => {
+        setLoading(true);
+        // Fetch all data
+        const [allPackages, allInvoices] = await Promise.all([
+            fetchPackages(companyId),
+            fetchInvoices(companyId)
+        ]);
+
+        // Filter data specifically for this mocked logged-in client
+        const myPackages = allPackages.filter(p => p.client === clientName);
+        const myInvoices = allInvoices.filter(i => i.client === clientName);
+
+        setClientPackages(myPackages);
+        setClientInvoices(myInvoices);
+        setLoading(false);
+    };
+
     // KPI Calcs
     const inTransit = clientPackages.filter(p => p.status === 'En Tránsito').length;
-    const ready = clientPackages.filter(p => p.status === 'Listo').length;
+    const ready = clientPackages.filter(p => p.status === 'En Almacén' || p.status === 'Listo').length;
     const pendingInvoices = clientInvoices.filter(i => i.status === 'Pendiente').length;
 
     const stats = [
@@ -21,7 +50,7 @@ const ClientDashboard = () => {
             action: null
         },
         {
-            label: "Listos para Retirar",
+            label: "Listos en Almacén",
             value: ready,
             icon: Package,
             color: "text-emerald-400",
@@ -45,18 +74,29 @@ const ClientDashboard = () => {
     const getStatusColor = (status) => {
         switch (status) {
             case 'En Tránsito': return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+            case 'En Almacén':
             case 'Listo': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+            case 'Entregado': return 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+            case 'Pendiente Pago': return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
             default: return 'bg-gray-800 text-gray-400 border-gray-700';
         }
     };
+
+    if (loading) {
+        return (
+            <div className="flex h-64 items-center justify-center">
+                <Loader2 className="animate-spin text-primary" size={32} />
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-6xl mx-auto space-y-8">
             {/* Header & Quick Track */}
             <div className="flex flex-col md:flex-row gap-6 md:items-end justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Hola, Alejandra</h1>
-                    <p className="text-gray-400">Resumen operativo de tu cuenta.</p>
+                    <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Hola, {clientName}</h1>
+                    <p className="text-gray-400">Resumen operativo de tu cuenta corporativa.</p>
                 </div>
             </div>
 
@@ -69,7 +109,7 @@ const ClientDashboard = () => {
                     </div>
                     <input
                         type="text"
-                        placeholder="Ingresa tu Tracking ID (ej. USA-12345)"
+                        placeholder="Ingresa tu Tracking ID (ej. BOX-10293)"
                         className="w-full bg-transparent border-none px-6 py-5 text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-0 font-medium"
                     />
                     <button className="hidden md:flex items-center gap-2 m-2 px-8 py-3 bg-primary hover:bg-primary-glow text-white rounded-xl font-semibold transition-all shadow-lg shadow-primary/20">
@@ -143,14 +183,14 @@ const ClientDashboard = () => {
 
                             {/* Description */}
                             <div className="flex-1 min-w-[200px]">
-                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Contenido</p>
-                                <p className="text-sm text-gray-300 font-medium">{pkg.desc}</p>
+                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Contenido / Tipo</p>
+                                <p className="text-sm text-gray-300 font-medium">{pkg.type}</p>
                             </div>
 
                             {/* Origin */}
                             <div className="min-w-[120px] hidden md:block">
-                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Origen</p>
-                                <p className="text-sm text-gray-300">{pkg.origin}</p>
+                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Peso</p>
+                                <p className="text-sm text-gray-300">{pkg.weight}</p>
                             </div>
 
                             {/* Date */}
@@ -170,7 +210,7 @@ const ClientDashboard = () => {
                 </div>
                 {clientPackages.length === 0 && (
                     <div className="p-12 text-center text-gray-500">
-                        No hay actividad reciente.
+                        No tienes actividad reciente. Todos tus paquetes aparecerán aquí.
                     </div>
                 )}
             </div>

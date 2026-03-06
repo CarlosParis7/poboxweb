@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { ArrowRight, Box, ShieldCheck, Zap, Globe, Clock, MapPin, Smartphone } from 'lucide-react';
-import FloatingBoxes from './FloatingBoxes';
+
+// Lazy load Spline for performance
+const Spline = lazy(() => import('@splinetool/react-spline'));
 
 const Hero = ({ onOpenModal }) => {
     const benefits = [
@@ -35,7 +37,7 @@ const Hero = ({ onOpenModal }) => {
                             Abre tu <strong>casillero internacional gratis</strong> y trae tus compras de Amazon, Shein, AliExpress y todas tus tiendas favoritas sin complicaciones.
                         </p>
 
-                        <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-2">
+                        <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mt-2 relative z-20">
                             <button
                                 onClick={onOpenModal}
                                 className="bg-[#2F7BFF] hover:bg-blue-600 text-white px-8 py-3.5 md:py-4 rounded-full text-base font-bold transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 hover:-translate-y-1 flex items-center justify-center gap-2 w-full sm:w-auto"
@@ -54,13 +56,19 @@ const Hero = ({ onOpenModal }) => {
                     </div>
 
                     {/* Right Column: Visual */}
-                    <div className="relative order-1 lg:order-2 h-[300px] md:h-[400px] lg:h-[600px] flex items-center justify-center lg:justify-end opacity-90 lg:opacity-100">
-                        <div className="relative w-full h-full max-w-[500px] max-h-[500px] flex items-center justify-center">
-                            {/* Reduced opacity bg for visual */}
-                            <div className="absolute inset-0 bg-primary/2 blur-[80px] rounded-full transform scale-75 md:scale-100" />
-                            <div className="relative z-10 scale-75 md:scale-90 lg:scale-100">
-                                <FloatingBoxes />
-                            </div>
+                    <div className="relative order-1 lg:order-2 h-[450px] md:h-[550px] lg:h-[700px] flex items-center justify-center lg:justify-end w-full overflow-visible">
+                        {/* Crop out the bottom 70px where the Spline watermark sits */}
+                        <div
+                            className="absolute inset-0 w-[150%] h-[150%] left-[-25%] top-[-25%] pointer-events-none"
+                            style={{ clipPath: 'inset(0px 0px 70px 0px)' }}
+                        >
+                            <Suspense fallback={
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="w-12 h-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin"></div>
+                                </div>
+                            }>
+                                <Spline scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode" />
+                            </Suspense>
                         </div>
                     </div>
                 </div>

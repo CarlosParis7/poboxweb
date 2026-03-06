@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase, DEMO_COMPANY_ID } from '../config/supabase';
+import { supabase } from '../config/supabase';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Generic hook for fetching data from a Supabase table.
  * Automatically filters by company_id for multi-tenant isolation.
+ * The company_id is derived from the authenticated user's profile.
  *
  * @param {string} table - Supabase table name
  * @param {object} options
@@ -15,6 +17,9 @@ import { supabase, DEMO_COMPANY_ID } from '../config/supabase';
  * @param {boolean} options.enabled - whether to auto-fetch (default: true)
  */
 export function useSupabaseQuery(table, options = {}) {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
+
     const {
         select = '*',
         orderBy = 'created_at',
@@ -29,14 +34,20 @@ export function useSupabaseQuery(table, options = {}) {
     const [error, setError] = useState(null);
 
     const fetchData = useCallback(async () => {
+        // Don't fetch if we need company filter but don't have a company yet
+        if (filterByCompany && !companyId) {
+            setLoading(false);
+            return;
+        }
+
         setLoading(true);
         setError(null);
 
         try {
             let query = supabase.from(table).select(select);
 
-            if (filterByCompany) {
-                query = query.eq('company_id', DEMO_COMPANY_ID);
+            if (filterByCompany && companyId) {
+                query = query.eq('company_id', companyId);
             }
 
             filters.forEach(({ column, operator = 'eq', value }) => {
@@ -58,7 +69,7 @@ export function useSupabaseQuery(table, options = {}) {
         } finally {
             setLoading(false);
         }
-    }, [table, select, orderBy, ascending, filterByCompany, JSON.stringify(filters)]);
+    }, [table, select, orderBy, ascending, filterByCompany, companyId, JSON.stringify(filters)]);
 
     useEffect(() => {
         if (enabled) fetchData();
@@ -69,9 +80,12 @@ export function useSupabaseQuery(table, options = {}) {
 
 /**
  * CRUD helpers for Supabase tables.
- * All mutations automatically include company_id.
+ * All mutations automatically include the company_id
+ * of the authenticated user.
  */
 export function useSupabaseMutations(table) {
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
     const [saving, setSaving] = useState(false);
 
     const insert = async (record) => {
@@ -79,7 +93,7 @@ export function useSupabaseMutations(table) {
         try {
             const { data, error } = await supabase
                 .from(table)
-                .insert({ ...record, company_id: DEMO_COMPANY_ID })
+                .insert({ ...record, company_id: companyId })
                 .select()
                 .single();
             if (error) throw error;
