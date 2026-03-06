@@ -43,11 +43,31 @@ export const AuthProvider = ({ children }) => {
 
     // ── Listen to auth state changes ──
     useEffect(() => {
+        let didResolve = false;
+
+        // Safety timeout: if Supabase takes > 5s, stop loading anyway
+        const timeout = setTimeout(() => {
+            if (!didResolve) {
+                console.warn('AuthContext → session check timed out, proceeding as unauthenticated');
+                didResolve = true;
+                setLoading(false);
+            }
+        }, 5000);
+
         // 1. Check existing session on mount
         supabase.auth.getSession().then(({ data: { session } }) => {
+            if (didResolve) return; // timeout already fired
+            didResolve = true;
+            clearTimeout(timeout);
             const authUser = session?.user ?? null;
             setUser(authUser);
             fetchProfile(authUser).finally(() => setLoading(false));
+        }).catch(() => {
+            if (!didResolve) {
+                didResolve = true;
+                clearTimeout(timeout);
+                setLoading(false);
+            }
         });
 
         // 2. Subscribe to future auth events (login, logout, token refresh)
@@ -59,7 +79,10 @@ export const AuthProvider = ({ children }) => {
             }
         );
 
-        return () => subscription.unsubscribe();
+        return () => {
+            clearTimeout(timeout);
+            subscription.unsubscribe();
+        };
     }, []);
 
     // ── Sign in with email + password ──
