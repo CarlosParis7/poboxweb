@@ -17,8 +17,12 @@ const ClientLayout = () => {
     ];
 
     const handleLogout = async () => {
-        await signOut();
-        navigate('/login');
+        try {
+            await signOut();
+        } catch (e) {
+            console.warn('Logout error (ignored):', e);
+        }
+        navigate('/login', { replace: true });
     };
 
     return (
