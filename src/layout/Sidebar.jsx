@@ -1,11 +1,23 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Package, Users, FileText, BarChart3, Settings, Box, LogOut, X, TrendingUp, Building2, FolderOpen, Lock } from 'lucide-react';
 import { useFeatures } from '../context/FeatureContext';
+import { useAuth } from '../context/AuthContext';
 import { ROUTE_FEATURE_MAP, FEATURE_LABELS } from '../config/featureConfig';
 
 const Sidebar = ({ isOpen, onClose }) => {
     const { hasFeature, plan } = useFeatures();
+    const { signOut } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        try {
+            await signOut();
+        } catch (e) {
+            console.warn('Logout error (ignored):', e);
+        }
+        navigate('/login', { replace: true });
+    };
 
     const links = [
         { to: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -71,7 +83,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
                 {/* User Profile / Logout */}
                 <div className="p-4 border-t border-white/10">
-                    <button className="flex items-center gap-3 w-full px-4 py-3 text-text-muted hover:text-white hover:bg-white/5 rounded-xl transition-colors">
+                    <button onClick={handleLogout} className="flex items-center gap-3 w-full px-4 py-3 text-text-muted hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors">
                         <LogOut size={20} />
                         <span className="font-medium">Cerrar Sesión</span>
                     </button>
