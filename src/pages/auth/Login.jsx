@@ -7,7 +7,7 @@ import { supabase } from '../../config/supabase';
 const Login = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { signIn, user, role } = useAuth();
+    const { signIn, signInDemo, user, role } = useAuth();
 
     const [isLoading, setIsLoading] = useState(false);
     const [email, setEmail] = useState('');
@@ -52,15 +52,10 @@ const Login = () => {
         return 'Ocurrió un error. Intenta de nuevo.';
     };
 
-    const fillDemoCredentials = (role) => {
-        if (role === 'admin') {
-            setEmail('admin@boxexpress.com');
-            setPassword('demo123');
-        } else {
-            setEmail('cliente@boxexpress.com');
-            setPassword('demo123');
-        }
-        setError(null);
+    const handleDemoLogin = (demoRole) => {
+        signInDemo(demoRole);
+        const dest = demoRole === 'admin' ? '/app/dashboard' : '/client/dashboard';
+        navigate(dest, { replace: true });
     };
 
     return (
@@ -176,14 +171,14 @@ const Login = () => {
                     <div className="grid grid-cols-2 gap-3">
                         <button
                             type="button"
-                            onClick={() => fillDemoCredentials('admin')}
+                            onClick={() => handleDemoLogin('admin')}
                             className="bg-white/5 hover:bg-white/10 text-white font-bold py-3 rounded-xl border border-white/10 transition-all flex items-center justify-center gap-2 text-sm"
                         >
                             🛡️ Admin
                         </button>
                         <button
                             type="button"
-                            onClick={() => fillDemoCredentials('client')}
+                            onClick={() => handleDemoLogin('client')}
                             className="bg-white/5 hover:bg-white/10 text-white font-bold py-3 rounded-xl border border-white/10 transition-all flex items-center justify-center gap-2 text-sm"
                         >
                             📦 Cliente

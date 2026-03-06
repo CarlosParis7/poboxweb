@@ -92,6 +92,26 @@ export const AuthProvider = ({ children }) => {
         return data;
     };
 
+    // ── Demo sign in (no Supabase needed) ──
+    const signInDemo = (demoRole) => {
+        const demoUser = {
+            id: `demo-${demoRole}`,
+            email: demoRole === 'admin' ? 'admin@boxexpress.com' : 'cliente@boxexpress.com',
+        };
+        const demoProfile = {
+            id: demoUser.id,
+            name: demoRole === 'admin' ? 'Admin BoxExpress' : 'Cliente Demo',
+            email: demoUser.email,
+            role: demoRole,
+            casillero: 'BEX-1001',
+            phone: '+507 6987-1234',
+        };
+        setUser(demoUser);
+        setProfile(demoProfile);
+        setRole(demoRole);
+        setLoading(false);
+    };
+
     // ── Sign out ──
     const signOut = async () => {
         await supabase.auth.signOut();
@@ -101,7 +121,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, profile, role, loading, signIn, signOut }}>
+        <AuthContext.Provider value={{ user, profile, role, loading, signIn, signInDemo, signOut }}>
             {children}
         </AuthContext.Provider>
     );
