@@ -12,7 +12,7 @@ import DemoModal from '../components/DemoModal';
 import HowItWorks from '../components/HowItWorks';
 
 import BrandMarquee from '../components/BrandMarquee';
-
+import MiamiAddressCard from '../components/MiamiAddressCard';
 import Pricing from '../components/Pricing';
 import Footer from '../components/Footer';
 
@@ -40,6 +40,7 @@ const LandingPage = () => {
                 <Hero onOpenModal={handleOpenModal} />
                 <BrandMarquee />
                 <HowItWorks onOpenModal={handleOpenModal} />
+                <MiamiAddressCard />
                 <Services onOpenDemoModal={handleOpenDemoModal} onOpenModal={handleOpenModal} />
                 <Tracking />
                 <Pricing />

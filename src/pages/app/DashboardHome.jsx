@@ -170,8 +170,8 @@ const DashboardHome = () => {
                             <AreaChart data={revenueData}>
                                 <defs>
                                     <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#2F7BFF" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#2F7BFF" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
+                                        <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -197,7 +197,7 @@ const DashboardHome = () => {
                                     itemStyle={{ color: '#fff' }}
                                     cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
                                 />
-                                <Area type="monotone" dataKey="income" stroke="#2F7BFF" strokeWidth={3} fillOpacity={1} fill="url(#colorIncome)" />
+                                <Area type="monotone" dataKey="income" stroke="#10B981" strokeWidth={3} fillOpacity={1} fill="url(#colorIncome)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
