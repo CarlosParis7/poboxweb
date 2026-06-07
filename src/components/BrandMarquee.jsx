@@ -1,0 +1,87 @@
+import React from 'react';
+
+const brands = [
+    { name: "Amazon", logo: "/brands/Amazon-Logo-White-Transparent.png" },
+    { name: "eBay", logo: "/brands/ebay.svg" },
+    { name: "Target", logo: "/brands/Target_logo.svg.png" },
+    { name: "Nike", logo: "/brands/nikePNG.png" },
+    { name: "Adidas", logo: "/brands/Adidas_logo.png" },
+    { name: "Apple", logo: "/brands/Apple_logo_black.svg.png" },
+    { name: "AliExpress", logo: "/brands/Aliexpress_logo.svg.png" },
+    { name: "Copart", logo: "/brands/Copart_logo.svg.png" },
+    { name: "Sephora", logo: "/brands/sephora-logo.svg" },
+    { name: "Zara", logo: "/brands/Zara_(retailer)-Logo.wine.svg" },
+    { name: "ASOS", logo: "/brands/ASOS_(retailer)-Logo.wine.svg" },
+    { name: "H&M", logo: "/brands/hm.svg" },
+    { name: "Ikea", logo: "/brands/Ikea logo.png" },
+    { name: "StockX", logo: "/brands/StockX_logo.svg.png" },
+    { name: "Gymshark", logo: "/brands/Gymshark-Logo.svg" },
+    { name: "Michael Kors", logo: "/brands/Michael_Kors_(brand)_logo.svg.png" },
+    { name: "Shein", logo: "/brands/shein-1.svg" },
+    { name: "Alibaba", logo: "/brands/alibaba.png" },
+    { name: "Walmart", logo: "/brands/Walmart_logo_(2025;_Alt).svg.png" },
+    { name: "Best Buy", logo: "/brands/Best_Buy-Logo.wine.svg" }
+];
+
+// Logos that are dark-on-transparent need inverting to read on the dark surface.
+const DARK_LOGOS = new Set(['Apple', 'Adidas', 'Nike', 'Zara', 'ASOS', 'StockX', 'Gymshark', 'Sephora', 'Michael Kors', 'Best Buy', 'Shein', 'Alibaba']);
+const SMALL_LOGOS = new Set(['Best Buy', 'ASOS', 'Zara', 'Gymshark']);
+
+const BrandLogo = ({ brand }) => {
+    const dark = DARK_LOGOS.has(brand.name);
+    const small = SMALL_LOGOS.has(brand.name);
+
+    return (
+        <div className="flex-shrink-0 w-40 md:w-48 flex items-center justify-center px-6">
+            <img
+                src={brand.logo}
+                alt={brand.name}
+                loading="lazy"
+                className={`w-auto object-contain transition duration-300 ${small ? 'h-9 md:h-11' : 'h-7 md:h-8'} ${dark ? 'brightness-0 invert opacity-50 hover:opacity-90' : 'grayscale opacity-50 hover:grayscale-0 hover:opacity-100'}`}
+            />
+        </div>
+    );
+};
+
+const MarqueeRow = ({ items, duration, reverse = false }) => {
+    // Duplicate the set so the -50% loop is seamless.
+    const loop = [...items, ...items];
+    return (
+        <div className="marquee-row group flex overflow-hidden">
+            <div
+                className="marquee-track flex items-center"
+                style={{ '--marquee-duration': `${duration}s`, '--marquee-direction': reverse ? 'reverse' : 'normal' }}
+            >
+                {loop.map((brand, idx) => (
+                    <BrandLogo key={`${brand.name}-${idx}`} brand={brand} />
+                ))}
+            </div>
+        </div>
+    );
+};
+
+const BrandMarquee = () => {
+    const half = Math.ceil(brands.length / 2);
+    const top = brands.slice(0, half);
+    const bottom = brands.slice(half);
+
+    return (
+        <section className="py-16 md:py-24 relative overflow-hidden">
+            <div className="container mx-auto px-6 mb-10 md:mb-14 max-w-3xl text-center relative z-10">
+                <h2 className="font-display text-3xl md:text-4xl font-bold text-white text-balance mb-4" style={{ letterSpacing: '-0.02em' }}>
+                    Compra donde ya compras
+                </h2>
+                <p className="text-text-muted text-lg leading-relaxed">
+                    Amazon, Shein, AliExpress, Nike y cientos de tiendas más. Usas tu dirección de Miami en el checkout y nosotros traemos el paquete a Panamá.
+                </p>
+            </div>
+
+            <div className="marquee-mask flex flex-col gap-8 md:gap-10">
+                <MarqueeRow items={top} duration={55} />
+                <MarqueeRow items={bottom} duration={48} reverse />
+            </div>
+        </section>
+    );
+};
+
+export default BrandMarquee;

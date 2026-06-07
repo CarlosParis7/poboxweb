@@ -1,0 +1,261 @@
+# ByteLabs — Architecture Diagram
+
+## High-Level Architecture
+
+```mermaid
+graph TB
+    subgraph CLOUD["☁️ Cloud Infrastructure"]
+        VERCEL["Vercel<br/>Hosting & CDN"]
+        SUPABASE["Supabase<br/>Auth + Database + Storage"]
+        PG[("PostgreSQL<br/>Database")]
+        SUPABASE --> PG
+    end
+
+    subgraph CLIENT["🌐 Frontend — React SPA"]
+        VITE["Vite Dev Server<br/>Build Tool"]
+        REACT["React 18 + React Router 7"]
+    end
+
+    REACT -->|API Calls| SUPABASE
+    VERCEL -->|Serves| REACT
+
+    style CLOUD fill:#0f172a,stroke:#334155,color:#e2e8f0
+    style CLIENT fill:#1e1b4b,stroke:#4338ca,color:#e2e8f0
+    style VERCEL fill:#000,stroke:#fff,color:#fff
+    style SUPABASE fill:#1c5739,stroke:#3ecf8e,color:#3ecf8e
+    style PG fill:#336791,stroke:#fff,color:#fff
+    style VITE fill:#646cff,stroke:#fff,color:#fff
+    style REACT fill:#1e40af,stroke:#60a5fa,color:#60a5fa
+```
+
+---
+
+## Application Layer Architecture
+
+```mermaid
+graph TB
+    subgraph ENTRY["Entry Point"]
+        MAIN["main.jsx"]
+        APP["App.jsx<br/>Router + Providers"]
+    end
+
+    subgraph PROVIDERS["Context Providers"]
+        AUTH["AuthContext<br/>Login, roles, session"]
+        FEAT["FeatureContext<br/>Feature flags"]
+    end
+
+    subgraph ROUTING["Route Groups"]
+        PUBLIC["Public Routes<br/>/, /empresas, /login"]
+        ADMIN["Admin Routes /app/*<br/>ProtectedRoute — role: admin"]
+        CLIENTR["Client Routes /client/*<br/>ProtectedRoute — role: client, admin"]
+    end
+
+    MAIN --> APP
+    APP --> AUTH --> FEAT
+    FEAT --> PUBLIC
+    FEAT --> ADMIN
+    FEAT --> CLIENTR
+
+    style ENTRY fill:#0f172a,stroke:#334155,color:#e2e8f0
+    style PROVIDERS fill:#1e1b4b,stroke:#6366f1,color:#c7d2fe
+    style ROUTING fill:#172554,stroke:#2563eb,color:#93c5fd
+```
+
+---
+
+## Page & Module Map
+
+```mermaid
+graph LR
+    subgraph PUBLIC_PAGES["🌍 Public"]
+        LP["LandingPage"]
+        B2B["LandingPageB2B<br/>/empresas"]
+        LOGIN["Login<br/>/login"]
+        BCP["ByteLabsControlPanel<br/>/bytelabs-control"]
+    end
+
+    subgraph ADMIN_PAGES["⚙️ Admin Dashboard /app"]
+        DASH["DashboardHome"]
+        PKG["Packages"]
+        CUST["Customers"]
+        CUSTP["CustomerProfile"]
+        INV["Invoices"]
+        OPS["OperationsProfit"]
+        QUO["Quotes"]
+        PROV["Providers"]
+        DOCS["Documents"]
+        REP["Reports"]
+        SET["Settings"]
+    end
+
+    subgraph CLIENT_PAGES["👤 Client Portal /client"]
+        CDASH["ClientDashboard"]
+        CPKG["ClientPackages"]
+        CINV["ClientInvoices"]
+        CQUOT["PublicQuoter"]
+        CPROF["ClientProfile"]
+    end
+
+    style PUBLIC_PAGES fill:#0c4a6e,stroke:#0ea5e9,color:#e0f2fe
+    style ADMIN_PAGES fill:#1e1b4b,stroke:#6366f1,color:#c7d2fe
+    style CLIENT_PAGES fill:#134e4a,stroke:#14b8a6,color:#ccfbf1
+```
+
+---
+
+## Component Architecture
+
+```mermaid
+graph TB
+    subgraph LAYOUT["Layout Components"]
+        DL["DashboardLayout<br/>Sidebar + Topbar + Outlet"]
+        CL["ClientLayout<br/>Client nav + Outlet"]
+        SB["Sidebar"]
+        TB["Topbar"]
+    end
+
+    subgraph LANDING["Landing Components"]
+        HERO["Hero"]
+        ABOUT["About"]
+        SERVICES["Services"]
+        PRICING["Pricing / PricingSection"]
+        CTA["CallToAction"]
+        HITW["HowItWorks"]
+        CONTACT["Contact"]
+        FOOTER["Footer"]
+        BRAND["BrandMarquee / BrandHook"]
+        BENEFITS["BenefitsStrip"]
+        FLOAT["FloatingBoxes"]
+        ORB["Orb3D"]
+        LOGRT["LogisticsRoute"]
+        PLATF["PlatformFeatures"]
+    end
+
+    subgraph MODALS["Modal Components"]
+        BMOD["BookingModal"]
+        QMOD["QuoteModal"]
+        PMOD["PackageModal"]
+        CMOD["ClientModal"]
+        IMOD["InvoiceModal / CreateInvoiceModal"]
+        PRMOD["ProvidersModal"]
+        DMOD["DemoModal"]
+        SMOD["ScannerModal"]
+        STMOD["StripeCheckoutModal"]
+        WMOD["WhatsAppPreviewModal"]
+    end
+
+    subgraph GUARDS["Route Guards"]
+        PR["ProtectedRoute<br/>Role-based access"]
+        FG["FeatureGate<br/>Feature flag control"]
+    end
+
+    style LAYOUT fill:#1e1b4b,stroke:#6366f1,color:#c7d2fe
+    style LANDING fill:#0c4a6e,stroke:#0ea5e9,color:#e0f2fe
+    style MODALS fill:#4c1d95,stroke:#a78bfa,color:#ede9fe
+    style GUARDS fill:#7f1d1d,stroke:#ef4444,color:#fecaca
+```
+
+---
+
+## Data Flow & Services
+
+```mermaid
+graph LR
+    subgraph CONFIG["⚙️ Config"]
+        SPC["supabase.js<br/>Supabase client init"]
+        FC["featureConfig.js<br/>Feature flags"]
+    end
+
+    subgraph HOOKS["🪝 Custom Hooks"]
+        USP["useSupabase<br/>CRUD operations"]
+        USL["useScrollLock<br/>Modal scroll control"]
+    end
+
+    subgraph DATA["📦 Data Layer"]
+        MOCK["mockData.js<br/>Demo/seed data"]
+        CMOCK["clientMockData.js<br/>Client demo data"]
+        SDATA["supabaseData.js<br/>DB queries & mutations"]
+    end
+
+    subgraph UTILS["🔧 Utilities"]
+        DOCGEN["documentGenerator.js<br/>PDF document creation"]
+        INVGEN["invoiceGenerator.js<br/>Invoice PDF generation"]
+        EXCEL["excel_utils.js<br/>Excel export"]
+    end
+
+    SPC --> USP
+    SPC --> SDATA
+    USP --> SDATA
+    FC --> CONFIG
+
+    style CONFIG fill:#1e3a5f,stroke:#3b82f6,color:#bfdbfe
+    style HOOKS fill:#365314,stroke:#84cc16,color:#ecfccb
+    style DATA fill:#78350f,stroke:#f59e0b,color:#fef3c7
+    style UTILS fill:#581c87,stroke:#a855f7,color:#f3e8ff
+```
+
+---
+
+## Tech Stack Summary
+
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| **Framework** | React 18 | UI Components & State |
+| **Routing** | React Router 7 | SPA Navigation |
+| **Build** | Vite 5 | Dev Server & Bundling |
+| **Styling** | Tailwind CSS 3 | Utility-first CSS |
+| **Animation** | Framer Motion | Page transitions & micro-interactions |
+| **Auth** | Supabase Auth | Login, roles, sessions |
+| **Database** | PostgreSQL (Supabase) | Persistent data storage |
+| **PDF** | jsPDF + AutoTable | Document & invoice generation |
+| **Excel** | ExcelJS | Spreadsheet exports |
+| **Charts** | Recharts | Dashboard analytics |
+| **Icons** | Lucide React | UI iconography |
+| **Hosting** | Vercel | Production deployment |
+
+---
+
+## Directory Structure
+
+```
+bytelabs/
+├── src/
+│   ├── App.jsx                    # Root: Router + Providers
+│   ├── main.jsx                   # Entry point
+│   ├── index.css                  # Global styles
+│   │
+│   ├── config/
+│   │   ├── supabase.js            # Supabase client
+│   │   └── featureConfig.js       # Feature flags
+│   │
+│   ├── context/
+│   │   ├── AuthContext.jsx        # Authentication state
+│   │   └── FeatureContext.jsx     # Feature toggle state
+│   │
+│   ├── hooks/
+│   │   ├── useSupabase.js         # DB operations hook
+│   │   └── useScrollLock.js       # Modal utility hook
+│   │
+│   ├── layout/
+│   │   ├── DashboardLayout.jsx    # Admin shell
+│   │   ├── ClientLayout.jsx       # Client portal shell
+│   │   ├── Sidebar.jsx            # Admin sidebar nav
+│   │   └── Topbar.jsx             # Top navigation bar
+│   │
+│   ├── pages/
+│   │   ├── LandingPage.jsx        # Public landing
+│   │   ├── ByteLabsControlPanel.jsx
+│   │   ├── auth/Login.jsx         # Auth page
+│   │   ├── business/LandingPageB2B.jsx
+│   │   ├── app/                   # 11 admin pages
+│   │   └── client/                # 5 client pages
+│   │
+│   ├── components/                # 33 reusable components
+│   ├── data/                      # Mock & Supabase data
+│   └── utils/                     # PDF, Excel generators
+│
+├── public/                        # Static assets
+├── package.json
+├── vite.config.js
+└── tailwind.config.js
+```

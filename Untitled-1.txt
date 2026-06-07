@@ -1,0 +1,2 @@
+cd "/c/Users/Carlos P/Desktop/bytelabs"
+git add -A && git commit -m "feat: auto-invoicing, dynamic KPIs, tracking stepper, docs link" && git push origin main
