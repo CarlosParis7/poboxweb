@@ -20,6 +20,11 @@ const LandingPage = () => {
     // /#registro abre el registro directo (enlace desde el login).
     const [isModalOpen, setIsModalOpen] = useState(() => window.location.hash === '#registro');
 
+    // Enlaces de confirmación que caen en la portada (con o sin error) van al login.
+    if (/access_token=|error_code=/.test(window.location.hash)) {
+        window.location.replace('/login' + window.location.hash);
+    }
+
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
 

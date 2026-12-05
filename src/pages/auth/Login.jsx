@@ -22,7 +22,10 @@ const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [error, setError] = useState(null);
+    // Enlace de correo ya usado o vencido (Supabase devuelve #error_code=otp_expired).
+    const [error, setError] = useState(() => window.location.hash.includes('error_code=')
+        ? 'Ese enlace ya se usó o venció. Si ya confirmaste tu correo, solo inicia sesión.'
+        : null);
     const [resetSent, setResetSent] = useState(false);
     const [resetLoading, setResetLoading] = useState(false);
     // Llegó desde el enlace de "¿Olvidaste tu contraseña?": pedir la nueva.
