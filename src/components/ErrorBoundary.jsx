@@ -32,6 +32,8 @@ class ErrorBoundary extends React.Component {
     };
 
     render() {
+        // fallback: aísla una pieza (p. ej. la escena 3D) sin tumbar toda la página.
+        if (this.state.hasError && 'fallback' in this.props) return this.props.fallback;
         if (this.state.hasError) {
             return (
                 <div className="min-h-screen bg-[#020617] flex items-center justify-center p-6">
