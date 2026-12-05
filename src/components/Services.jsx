@@ -1,7 +1,7 @@
 import React from 'react';
 import { Plane, Ship, Package, Briefcase, RefreshCw, Shield, ArrowRight } from 'lucide-react';
 
-const Services = ({ onOpenDemoModal, onOpenModal }) => {
+const Services = ({ onOpenModal }) => {
     const services = [
         { icon: Package, title: "Casillero Gratis", desc: "Tu dirección física en Miami sin costo de apertura ni mensualidades." },
         { icon: Plane, title: "Envíos Aéreos Express", desc: "Vuelos diarios. Recibe tus compras en Panamá en 24-48 horas." },

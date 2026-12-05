@@ -1,53 +1,43 @@
 import React, { useState } from 'react';
-import { Search, MapPin, Package, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { Search, Package, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { supabase } from '../config/supabase';
+import { PACKAGE_STATUSES } from '../config/business';
+
+const STEP_PLACE = {
+    'En Miami': 'Bodega Miami, FL',
+    'En Tránsito': 'Vuelo Miami → Panamá',
+    'En Aduana': 'Aduana de Panamá',
+    'Listo para Retiro': 'Sucursal Panamá',
+    'Entregado': 'Entregado al cliente',
+};
+const fmt = (ts) => new Date(ts).toLocaleString('es-PA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const Tracking = () => {
     const [trackingId, setTrackingId] = useState('');
-    const [result, setResult] = useState(null); // null, 'loading', 'found', 'not-found'
+    const [result, setResult] = useState(null); // null | 'loading' | 'found' | 'not-found' | 'error'
     const [shipmentData, setShipmentData] = useState(null);
 
-    // Mock Database
-    const mockDB = [
-        {
-            id: 'BOX-123456',
-            status: 'En Tránsito',
-            origin: 'Miami, USA',
-            destination: 'Bogotá, COL',
-            history: [
-                { date: '12 Ene, 10:00 AM', event: 'Recibido en Miami', location: 'Warehouse USA', done: true },
-                { date: '12 Ene, 02:00 PM', event: 'Procesado para envío', location: 'Warehouse USA', done: true },
-                { date: '13 Ene, 08:30 AM', event: 'En vuelo hacia destino', location: 'Vuelo AA982', done: true },
-                { date: 'Pendiente', event: 'Arribo a país destino', location: 'Aeropuerto BOG', done: false },
-                { date: 'Pendiente', event: 'Entregado al cliente', location: 'Domicilio', done: false },
-            ]
-        },
-        {
-            id: 'BOX-999999',
-            status: 'Entregado',
-            origin: 'Madrid, ES',
-            destination: 'Lima, PE',
-            history: [
-                { date: '05 Ene, 09:00 AM', event: 'Recibido en Madrid', location: 'Warehouse ES', done: true },
-                { date: '08 Ene, 11:00 AM', event: 'Arribo a Lima', location: 'Aeropuerto LIM', done: true },
-                { date: '09 Ene, 03:00 PM', event: 'Entregado', location: 'Domicilio', done: true },
-            ]
-        }
-    ];
-
-    const handleSearch = (e) => {
+    const handleSearch = async (e) => {
         e.preventDefault();
-        if (!trackingId) return;
-
+        const id = trackingId.trim();
+        if (id.length < 6) return setResult('not-found');
         setResult('loading');
-        setTimeout(() => {
-            const found = mockDB.find(pkg => pkg.id === trackingId.toUpperCase());
-            if (found) {
-                setShipmentData(found);
-                setResult('found');
-            } else {
-                setResult('not-found');
-            }
-        }, 1000);
+        const { data, error } = await supabase.rpc('track_package', { p_tracking: id });
+        if (error) return setResult('error');
+        const pkg = data?.[0];
+        if (!pkg) return setResult('not-found');
+        const current = PACKAGE_STATUSES.indexOf(pkg.status);
+        setShipmentData({
+            id: pkg.tracking_number,
+            status: pkg.status,
+            history: PACKAGE_STATUSES.map((step, idx) => ({
+                event: step,
+                location: STEP_PLACE[step],
+                done: idx <= current,
+                date: idx === 0 ? fmt(pkg.received_at) : idx === current ? `Actualizado ${fmt(pkg.updated_at)}` : idx < current ? 'Completado' : 'Pendiente',
+            })),
+        });
+        setResult('found');
     };
 
     return (
@@ -65,16 +55,17 @@ const Tracking = () => {
                 </div>
 
                 {/* Search Bar */}
-                <div className="glass p-1.5 md:p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
+                <form onSubmit={handleSearch} role="search" className="glass p-1.5 md:p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
                     <input
                         type="text"
-                        placeholder="Número de guía (ej: BOX-123456)"
+                        aria-label="Número de tracking"
+                        placeholder="Número de tracking (ej: 1Z999AA10123456784)"
                         className="flex-1 bg-transparent border-none text-white px-4 py-2 md:px-6 md:py-3 focus:outline-none placeholder-white/30 text-sm md:text-lg uppercase w-full"
                         value={trackingId}
                         onChange={(e) => setTrackingId(e.target.value)}
                     />
                     <button
-                        onClick={handleSearch}
+                        type="submit"
                         className="bg-primary hover:bg-primary-glow text-white px-4 py-2 md:px-8 md:py-3 rounded-full font-bold transition-all flex items-center gap-2 text-sm md:text-base shrink-0"
                     >
                         {result === 'loading' ? '...' : (
@@ -85,7 +76,7 @@ const Tracking = () => {
                             </>
                         )}
                     </button>
-                </div>
+                </form>
 
                 <div className="text-center -mt-4 mb-12 space-y-6">
                     <p className="text-sm text-text-muted/80">
@@ -113,7 +104,14 @@ const Tracking = () => {
                     <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center animate-in fade-in zoom-in-95">
                         <AlertTriangle className="mx-auto text-red-400 mb-2" size={32} />
                         <h3 className="text-xl font-bold text-white mb-1">Guía no encontrada</h3>
-                        <p className="text-text-muted">Por favor verifica el número e inténtalo de nuevo.</p>
+                        <p className="text-text-muted">Verifica el número. Si tu paquete aún no llega a nuestra bodega de Miami, todavía no aparecerá.</p>
+                    </div>
+                )}
+
+                {result === 'error' && (
+                    <div role="alert" className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center">
+                        <h3 className="text-xl font-bold text-white mb-1">No pudimos consultar el rastreo</h3>
+                        <p className="text-text-muted">Revisa tu conexión e inténtalo de nuevo.</p>
                     </div>
                 )}
 
@@ -121,7 +119,7 @@ const Tracking = () => {
                     <div className="glass-card rounded-3xl overflow-hidden animate-in fade-in zoom-in-95">
                         <div className="p-6 border-b border-white/10 flex flex-wrap justify-between items-center gap-4 bg-white/5">
                             <div>
-                                <span className="text-text-muted text-sm block">Tracking ID</span>
+                                <span className="text-text-muted text-sm block">Tracking</span>
                                 <span className="text-2xl font-mono font-bold text-white">{shipmentData.id}</span>
                             </div>
                             <div className="flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full border border-primary/20">

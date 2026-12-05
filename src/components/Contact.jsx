@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, ArrowRight, Phone, Mail, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { BRAND, CONTACT, whatsappUrl } from '../config/business';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -9,22 +10,22 @@ const CONTACT_POINTS = [
         Icon: Phone,
         label: 'Soporte directo',
         value: 'Habla con un asesor en WhatsApp',
-        href: 'https://wa.me/5070000000',
+        href: whatsappUrl(),
         cta: 'Abrir WhatsApp',
         color: '#25D366',
     },
     {
         Icon: Mail,
         label: 'Email',
-        value: 'soporte@boxexpress.com',
-        href: 'mailto:soporte@boxexpress.com',
+        value: CONTACT.email,
+        href: `mailto:${CONTACT.email}`,
         cta: null,
         color: null,
     },
     {
         Icon: MapPin,
-        label: 'Sucursales',
-        value: '3 ubicaciones en Ciudad de Panamá',
+        label: 'Ubicación',
+        value: BRAND.city,
         href: null,
         cta: null,
         color: null,
@@ -45,14 +46,14 @@ const Contact = () => {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
+    // El mensaje llega al WhatsApp del negocio, ya redactado.
     const handleSubmit = (e) => {
         e.preventDefault();
-        setFormState('sending');
-        setTimeout(() => {
-            setFormState('success');
-            setFormData({ name: '', email: '', message: '' });
-            setTimeout(() => setFormState('idle'), 3500);
-        }, 1400);
+        const text = `Hola, soy ${formData.name} (${formData.email}).\n\n${formData.message}`;
+        window.open(whatsappUrl(text), '_blank', 'noopener');
+        setFormState('success');
+        setFormData({ name: '', email: '', message: '' });
+        setTimeout(() => setFormState('idle'), 6000);
     };
 
     return (
@@ -73,8 +74,7 @@ const Contact = () => {
                     >
                         <h2
                             className="font-display text-3xl md:text-[2.75rem] font-bold text-white leading-[1.1] mb-5"
-                            style={{ letterSpacing: '-0.02em' }}
-                            style={{ textWrap: 'balance' }}
+                            style={{ letterSpacing: '-0.02em', textWrap: 'balance' }}
                         >
                             ¿Tienes dudas sobre tu envío?
                         </h2>
@@ -143,9 +143,9 @@ const Contact = () => {
                                     <div className="w-12 h-12 rounded-full bg-green-500/15 border border-green-500/25 flex items-center justify-center mb-4">
                                         <CheckCircle2 size={22} className="text-green-400" />
                                     </div>
-                                    <h3 className="text-white font-bold text-lg mb-2">Mensaje recibido</h3>
-                                    <p className="text-text-muted text-sm max-w-[28ch]">
-                                        Un asesor te responderá en menos de 24 horas hábiles.
+                                    <h3 className="text-white font-bold text-lg mb-2">Te abrimos WhatsApp</h3>
+                                    <p className="text-text-muted text-sm max-w-[30ch]">
+                                        Tu mensaje ya va escrito: solo presiona enviar y un asesor te responde.
                                     </p>
                                 </motion.div>
                             ) : (
@@ -224,7 +224,7 @@ const Contact = () => {
                                             </span>
                                         ) : (
                                             <>
-                                                Enviar mensaje
+                                                Enviar por WhatsApp
                                                 <ArrowRight size={16} />
                                             </>
                                         )}

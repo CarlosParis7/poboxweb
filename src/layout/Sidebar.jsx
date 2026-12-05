@@ -1,12 +1,10 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, Users, FileText, BarChart3, Settings, Box, LogOut, X, TrendingUp, Building2, FolderOpen, Lock } from 'lucide-react';
-import { useFeatures } from '../context/FeatureContext';
+import { LayoutDashboard, Package, Users, FileText, LogOut, X, Building2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { ROUTE_FEATURE_MAP, FEATURE_LABELS } from '../config/featureConfig';
+import { BRAND } from '../config/business';
 
 const Sidebar = ({ isOpen, onClose }) => {
-    const { hasFeature, plan } = useFeatures();
     const { signOut } = useAuth();
     const navigate = useNavigate();
 
@@ -23,13 +21,8 @@ const Sidebar = ({ isOpen, onClose }) => {
         { to: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
         { to: "/app/packages", icon: Package, label: "Paquetes" },
         { to: "/app/customers", icon: Users, label: "Clientes" },
-        { to: "/app/providers", icon: Building2, label: "Proveedores" },
-        { to: "/app/quotes", icon: FileText, label: "Cotizaciones" },
-        { to: "/app/operations", icon: TrendingUp, label: "Operaciones" },
-        { to: "/app/documents", icon: FolderOpen, label: "Documentos" },
         { to: "/app/invoices", icon: FileText, label: "Facturas" },
-        { to: "/app/reports", icon: BarChart3, label: "Reportes" },
-        { to: "/app/settings", icon: Settings, label: "Configuración" },
+        { to: "/app/providers", icon: Building2, label: "Proveedores" },
     ];
 
     return (
@@ -50,12 +43,10 @@ const Sidebar = ({ isOpen, onClose }) => {
             `}>
                 {/* Logo */}
                 <div className="h-20 flex items-center px-8 border-b border-white/10">
-                    <Box className="w-8 h-8 text-primary mr-3" />
-                    <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
-                        BoxExpress
-                    </span>
+                    <span className="text-xl font-display font-bold tracking-tight text-white">{BRAND.name}</span>
+                    <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded">Admin</span>
                     {/* Close button for mobile */}
-                    <button onClick={onClose} className="ml-auto lg:hidden text-text-muted hover:text-white">
+                    <button onClick={onClose} aria-label="Cerrar menú" className="ml-auto lg:hidden text-text-muted hover:text-white">
                         <X size={20} />
                     </button>
                 </div>

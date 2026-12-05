@@ -1,22 +1,23 @@
 import React, { useState } from 'react';
 import { Copy, CheckCircle2, MapPin, Building2, Phone, Box } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { BRAND, WAREHOUSE } from '../config/business';
 
 const MiamiAddressCard = ({ onOpenModal }) => {
     const [copiedField, setCopiedField] = useState(null);
 
     const addressData = {
-        name: "Tu Nombre + BYT123",
-        line1: "8450 NW 68th St",
-        line2: "Mia 12345 (TU CASILLERO)",
-        city: "Miami",
-        state: "FL",
-        zip: "33166",
-        phone: "+1 (305) 555-0199"
+        name: "Tu nombre completo",
+        line1: WAREHOUSE.street,
+        line2: "MIA-1001 (tu casillero)",
+        city: WAREHOUSE.city,
+        state: WAREHOUSE.state,
+        zip: WAREHOUSE.zip,
+        phone: WAREHOUSE.phone
     };
 
     const handleCopy = (text, field) => {
-        navigator.clipboard.writeText(text);
+        navigator.clipboard?.writeText(text);
         setCopiedField(field);
         setTimeout(() => setCopiedField(null), 2000);
     };
@@ -77,9 +78,9 @@ const MiamiAddressCard = ({ onOpenModal }) => {
                             <div className="flex justify-between items-start mb-10">
                                 <div className="flex items-center gap-2">
                                     <div className="w-8 h-8 bg-gradient-to-br from-primary to-blue-600 rounded-lg flex items-center justify-center">
-                                        <span className="text-white font-bold text-xs">BL</span>
+                                        <span className="text-white font-bold text-xs">{BRAND.name.slice(0, 2).toUpperCase()}</span>
                                     </div>
-                                    <span className="text-white font-bold tracking-widest text-sm opacity-80">BYTELABS INC.</span>
+                                    <span className="text-white font-bold tracking-widest text-sm opacity-80">{BRAND.name.toUpperCase()}</span>
                                 </div>
                                 <div className="px-3 py-1 bg-white/5 rounded-full border border-white/10 text-xs text-text-muted flex items-center gap-1.5">
                                     <MapPin size={12} className="text-primary"/>
@@ -116,7 +117,7 @@ const MiamiAddressCard = ({ onOpenModal }) => {
                                                         ? 'bg-green-500/20 text-green-400' 
                                                         : 'hover:bg-white/10 text-text-muted hover:text-white'
                                                 }`}
-                                                title="Copiar"
+                                                aria-label={`Copiar ${item.label}`}
                                             >
                                                 {copiedField === item.field ? <CheckCircle2 size={16} /> : <Copy size={16} />}
                                             </button>
@@ -127,8 +128,7 @@ const MiamiAddressCard = ({ onOpenModal }) => {
 
                             {/* Card Footer */}
                             <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-text-muted">
-                                <span>Shipping Address Example</span>
-                                <span className="uppercase tracking-widest opacity-50 font-bold">VIP MEMBER</span>
+                                <span>Ejemplo · tu número de casillero llega al registrarte</span>
                             </div>
 
                             {/* Shine effect on hover */}

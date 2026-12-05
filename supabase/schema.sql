@@ -327,3 +327,64 @@ revoke execute on function public.link_customer() from public, anon, authenticat
 create trigger on_auth_user_link
   after insert or update of email_confirmed_at on auth.users
   for each row execute function public.link_customer();
+
+-- ─── Integridad de datos ────────────────────────────────────
+alter table public.packages alter column status set default 'En Miami';
+alter table public.packages alter column status set not null;
+alter table public.packages add constraint packages_status_check
+  check (status in ('En Miami','En Tránsito','En Aduana','Listo para Retiro','Entregado'));
+create unique index packages_company_tracking_key on public.packages (company_id, tracking_number);
+
+alter table public.customers alter column locker_id set default 'MIA-' || nextval('public.locker_seq');
+create unique index customers_locker_key on public.customers (locker_id);
+create unique index customers_company_email_key on public.customers (company_id, lower(email)) where email is not null;
+
+-- ─── Facturas: numeración y creación atómica ────────────────
+create sequence public.invoice_seq;
+alter table public.invoices alter column invoice_number set default 'INV-' || lpad(nextval('public.invoice_seq')::text, 5, '0');
+create unique index invoices_company_number_key on public.invoices (company_id, invoice_number);
+alter table public.invoices alter column status set not null;
+alter table public.invoices add constraint invoices_status_check check (status in ('Pendiente','Pagada','Vencida','Anulada'));
+grant usage on sequence public.invoice_seq, public.locker_seq to authenticated;
+
+create function public.create_invoice(p_customer uuid, p_date date, p_due date, p_items jsonb)
+returns public.invoices language plpgsql security invoker set search_path = '' as $$
+declare inv public.invoices;
+begin
+  if jsonb_array_length(p_items) = 0 then
+    raise exception 'La factura necesita al menos una línea';
+  end if;
+  insert into public.invoices (company_id, customer_id, date, due_date, amount, status)
+  values (public.my_company_id(), p_customer, p_date, p_due,
+          (select sum((i->>'amount')::numeric) from jsonb_array_elements(p_items) i), 'Pendiente')
+  returning * into inv;
+  insert into public.invoice_items (invoice_id, description, amount)
+  select inv.id, i->>'description', (i->>'amount')::numeric from jsonb_array_elements(p_items) i;
+  return inv;
+end;
+$$;
+revoke execute on function public.create_invoice(uuid, date, date, jsonb) from public, anon;
+grant execute on function public.create_invoice(uuid, date, date, jsonb) to authenticated;
+
+-- ─── Rastreo público (solo estado, por número exacto) ───────
+alter table public.packages add column if not exists updated_at timestamptz not null default now();
+
+create or replace function public.touch_updated_at() returns trigger
+language plpgsql set search_path = '' as $$
+begin new.updated_at := now(); return new; end $$;
+revoke execute on function public.touch_updated_at() from public, anon, authenticated;
+
+create trigger packages_touch before update on public.packages
+for each row execute function public.touch_updated_at();
+
+create or replace function public.track_package(p_tracking text)
+returns table (tracking_number text, status text, received_at timestamptz, updated_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select p.tracking_number, p.status, p.created_at, p.updated_at
+  from public.packages p
+  where upper(p.tracking_number) = upper(trim(p_tracking))
+    and length(trim(p_tracking)) >= 6
+  limit 1;
+$$;
+revoke execute on function public.track_package(text) from public;
+grant execute on function public.track_package(text) to anon, authenticated;

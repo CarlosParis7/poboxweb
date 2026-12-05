@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { User, Mail, Smartphone, Bell, Lock, HelpCircle, MapPin, Copy, Check, Clipboard, Send, X, Loader2, ShieldCheck, ChevronRight } from 'lucide-react';
+import { Mail, Smartphone, Lock, MapPin, Copy, Check, Clipboard, X, Loader2, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { WAREHOUSE } from '../../config/business';
+import { supabase } from '../../config/supabase';
 
 // --- Subcomponents ---
 
@@ -40,113 +42,25 @@ const AddressField = ({ value, isTarget }) => (
     </div>
 );
 
-const EmailModal = ({ isOpen, onClose, defaultEmail }) => {
-    const [isLoading, setIsLoading] = useState(false);
-    const [success, setSuccess] = useState(false);
-    const [email, setEmail] = useState(defaultEmail);
-    const [includeInstructions, setIncludeInstructions] = useState(true);
-
-    if (!isOpen) return null;
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setIsLoading(true);
-
-        // Simulate API call
-        setTimeout(() => {
-            setIsLoading(false);
-            setSuccess(true);
-            setTimeout(() => {
-                setSuccess(false);
-                onClose();
-            }, 2000);
-        }, 1500);
-    };
-
-    return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-            <div className="w-full max-w-md glass-card rounded-2xl overflow-hidden animate-in zoom-in-95 border border-white/10 shadow-2xl">
-                <div className="p-6 border-b border-white/10 flex justify-between items-center bg-white/[0.02]">
-                    <h3 className="text-xl font-bold text-white">Enviar dirección</h3>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors">
-                        <X size={20} />
-                    </button>
-                </div>
-
-                <div className="p-6">
-                    {success ? (
-                        <div className="text-center py-8">
-                            <div className="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
-                                <Check size={32} />
-                            </div>
-                            <h4 className="text-xl font-bold text-white mb-2">¡Enviado!</h4>
-                            <p className="text-gray-400">Revisa tu bandeja de entrada.</p>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                            <div className="space-y-1.5">
-                                <label className="text-sm font-medium text-gray-400">Enviar a email</label>
-                                <input
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
-                                />
-                            </div>
-
-                            <label className="flex items-center gap-3 p-3 rounded-xl bg-[#0f1623]/50 border border-white/5 cursor-pointer hover:bg-white/5 transition-colors">
-                                <input
-                                    type="checkbox"
-                                    checked={includeInstructions}
-                                    onChange={(e) => setIncludeInstructions(e.target.checked)}
-                                    className="rounded bg-white/10 border-white/20 text-primary focus:ring-0 w-5 h-5"
-                                />
-                                <span className="text-sm text-gray-300">Incluir instrucciones de uso</span>
-                            </label>
-
-                            <div className="pt-2 flex gap-3">
-                                <button
-                                    type="button"
-                                    onClick={onClose}
-                                    className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-medium transition-colors"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={isLoading}
-                                    className="flex-[2] py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                                >
-                                    {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-                                    {isLoading ? 'Enviando...' : 'Enviar'}
-                                </button>
-                            </div>
-                        </form>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-};
-
 const ChangePasswordModal = ({ isOpen, onClose }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [error, setError] = useState(null);
 
     if (!isOpen) return null;
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        const { password, confirm } = Object.fromEntries(new FormData(e.currentTarget));
+        if (password.length < 8) return setError('Mínimo 8 caracteres.');
+        if (password !== confirm) return setError('Las contraseñas no coinciden.');
+        setError(null);
         setIsLoading(true);
-        setTimeout(() => {
-            setIsLoading(false);
-            setSuccess(true);
-            setTimeout(() => {
-                setSuccess(false);
-                onClose();
-            }, 1500);
-        }, 1000);
+        const { error: updateError } = await supabase.auth.updateUser({ password });
+        setIsLoading(false);
+        if (updateError) return setError('No se pudo actualizar. Intenta de nuevo.');
+        setSuccess(true);
+        setTimeout(() => { setSuccess(false); onClose(); }, 1500);
     };
 
     return (
@@ -168,13 +82,14 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-4">
+                            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
                             <div className="space-y-1.5">
-                                <label className="text-sm font-medium text-gray-400">Contraseña Actual</label>
-                                <input type="password" required className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                                <label htmlFor="new-password" className="text-sm font-medium text-gray-400">Nueva contraseña</label>
+                                <input id="new-password" name="password" type="password" required minLength={8} autoComplete="new-password" className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50" />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-sm font-medium text-gray-400">Nueva Contraseña</label>
-                                <input type="password" required className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                                <label htmlFor="confirm-password" className="text-sm font-medium text-gray-400">Repite la contraseña</label>
+                                <input id="confirm-password" name="confirm" type="password" required minLength={8} autoComplete="new-password" className="w-full bg-[#0f1623] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-1 focus:ring-primary/50" />
                             </div>
                             <div className="pt-2 flex gap-3">
                                 <button type="button" onClick={onClose} className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-medium">Cancelar</button>
@@ -199,38 +114,32 @@ const ClientProfile = () => {
     // Build a clientProfile object from Auth data
     const clientProfile = {
         name: profile?.name || user?.email || 'Cliente',
-        email: user?.email || 'sin@email.com',
-        lockerId: profile?.locker_id || 'MIA-0000',
-        company: profile?.name || 'Mi Empresa',
-        phone: profile?.phone || '+507 0000-0000',
+        email: user?.email || '',
+        lockerId: profile?.locker_id || 'Asignando…',
+        company: profile?.name || '',
+        phone: profile?.phone || 'Sin teléfono',
         avatar: (profile?.name || 'CL').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
         address: {
-            street: '7890 NW 25th St',
-            city: 'Miami',
-            state: 'FL',
-            zip: '33122',
-            country: 'USA',
-            fullAddress: '7890 NW 25th St, Miami, FL 33122, USA'
+            ...WAREHOUSE,
+            fullAddress: `${WAREHOUSE.street}, ${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}, ${WAREHOUSE.country}`
         }
     };
 
     const [fullAddressCopied, setFullAddressCopied] = useState(false);
-    const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-    const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
     const address = clientProfile.address || {};
 
-    const handleCopyFull = () => {
-        const fullText = `
+    const fullAddressText = `
 Name: ${clientProfile.name}
 Address: ${address.street}
 City/State/Zip: ${address.city}, ${address.state} ${address.zip}
 Country: ${address.country}
 Locker: ${clientProfile.lockerId}
-        `.trim();
+    `.trim();
 
-        navigator.clipboard.writeText(fullText);
+    const handleCopyFull = () => {
+        navigator.clipboard?.writeText(fullAddressText);
         setFullAddressCopied(true);
         setTimeout(() => setFullAddressCopied(false), 2000);
     };
@@ -326,13 +235,13 @@ Locker: ${clientProfile.lockerId}
                                     {fullAddressCopied ? <Check size={18} /> : <Clipboard size={18} />}
                                     {fullAddressCopied ? '¡Datos Copiados!' : 'Copiar Dirección Completa'}
                                 </button>
-                                <button
-                                    onClick={() => setIsEmailModalOpen(true)}
+                                <a
+                                    href={`mailto:${clientProfile.email}?subject=${encodeURIComponent('Mi dirección en Miami')}&body=${encodeURIComponent(fullAddressText)}`}
                                     className="px-4 py-3.5 bg-white/5 hover:bg-white/10 text-white rounded-xl font-medium border border-white/10 transition-colors flex items-center justify-center gap-2"
-                                    title="Enviar por email"
+                                    aria-label="Enviarme la dirección por email"
                                 >
                                     <Mail size={18} />
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -367,19 +276,6 @@ Locker: ${clientProfile.lockerId}
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between p-4 rounded-xl bg-[#0f1623] border border-white/5 transition-colors">
-                                <div className="flex items-center gap-3">
-                                    <Bell size={18} className="text-gray-400" />
-                                    <span className="text-gray-200 font-medium text-sm">Notificaciones Email</span>
-                                </div>
-                                <button
-                                    onClick={() => setNotificationsEnabled(!notificationsEnabled)}
-                                    className={`w-11 h-6 rounded-full relative transition-colors duration-200 flex items-center ${notificationsEnabled ? 'bg-primary' : 'bg-gray-700'}`}
-                                >
-                                    <span className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform duration-200 ${notificationsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
-                                </button>
-                            </div>
-
                             <button
                                 onClick={() => setIsPasswordModalOpen(true)}
                                 className="w-full flex items-center justify-between p-4 rounded-xl bg-[#0f1623] border border-white/5 hover:bg-white/5 hover:border-white/10 transition-all text-left group"
@@ -394,12 +290,6 @@ Locker: ${clientProfile.lockerId}
                     </div>
                 </div>
             </div>
-
-            <EmailModal
-                isOpen={isEmailModalOpen}
-                onClose={() => setIsEmailModalOpen(false)}
-                defaultEmail={clientProfile.email}
-            />
 
             <ChangePasswordModal
                 isOpen={isPasswordModalOpen}

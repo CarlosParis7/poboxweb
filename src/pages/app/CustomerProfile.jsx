@@ -1,251 +1,104 @@
-import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import {
-    Users, Mail, Phone, MapPin,
-    Package, FileText, ArrowLeft,
-    Building, TrendingUp, DollarSign
-} from 'lucide-react';
-import { customers, packages, invoices } from '../../data/mockData';
-import { downloadExcel } from '../../utils/excel_utils';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, Link, useOutletContext } from 'react-router-dom';
+import { ArrowLeft, Mail, Phone, Loader2, Package, FileText } from 'lucide-react';
+import { fetchCustomer } from '../../data/supabaseData';
+import { useDataChanged } from '../../components/AdminModal';
+import { STATUS_STYLES } from '../../config/business';
+
+const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 
 const CustomerProfile = () => {
     const { id } = useParams();
-    const navigate = useNavigate();
+    const { openPackageModal } = useOutletContext();
+    const [customer, setCustomer] = useState(null);
+    const [state, setState] = useState('loading');
 
-    const customer = customers.find(c => c.id === parseInt(id));
+    const load = useCallback(() => {
+        fetchCustomer(id).then(c => { setCustomer(c); setState('ok'); }).catch(() => setState('missing'));
+    }, [id]);
+    useEffect(load, [load]);
+    useDataChanged(load);
 
-    if (!customer) {
-        return (
-            <div className="text-center py-12">
-                <p className="text-white">Cliente no encontrado</p>
-                <button
-                    onClick={() => navigate('/app/customers')}
-                    className="mt-4 text-primary hover:text-primary-glow"
-                >
-                    Volver a Clientes
-                </button>
-            </div>
-        );
-    }
+    if (state === 'loading') return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>;
+    if (state === 'missing') return (
+        <div className="text-center py-20">
+            <p className="text-white font-semibold">Cliente no encontrado</p>
+            <Link to="/app/customers" className="text-primary mt-3 inline-block">Volver a clientes</Link>
+        </div>
+    );
 
-    // Filter related data (simulated based on name for now, as mockData might not link by ID perfectly everywhere)
-    // In a real app we'd filter by customer.id
-    // MockData has 'client' string in packages/invoices matching customer.name
-    const customerPackages = packages.filter(p => p.client === customer.name);
-    const customerInvoices = invoices.filter(i => i.client === customer.name);
-
-    const handleExport = async () => {
-        // Preparar datos para excel
-        // Mapeamos los paquetes para que coincidan con las columnas esperadas por exportToExcel
-        // { header: "ID", key: "id", width: 15 },
-        // { header: "Cliente", key: "cliente", width: 25 },
-        // { header: "Tipo", key: "tipo", width: 20 },
-        // { header: "Estado", key: "estado", width: 20 },
-        // { header: "Profit", key: "profit", width: 15 },
-
-        // Asumiendo que queremos exportar los paquetes de este cliente
-        // Como no tenemos campo explicitamente llamado "profit" en los paquetes del mock,
-        // Usaremos el peso o un valor dummy, o el monto de facturas si estuviera mezclado.
-        // Para este ejemplo usaremos los paquetes.
-
-        const dataToExport = customerPackages.map(pkg => ({
-            id: pkg.id,
-            cliente: pkg.client,
-            tipo: pkg.type,
-            estado: pkg.status,
-            profit: 0 // Placeholder as mock data doesn't have profit per package
-        }));
-
-        await downloadExcel(dataToExport, `reporte_cliente_${customer.id}.xlsx`);
-    };
+    const packages = [...(customer.packages || [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const invoices = [...(customer.invoices || [])].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const pending = invoices.filter(i => i.status !== 'Pagada' && i.status !== 'Anulada').reduce((s, i) => s + Number(i.amount), 0);
+    const paid = invoices.filter(i => i.status === 'Pagada').reduce((s, i) => s + Number(i.amount), 0);
+    const active = packages.filter(p => p.status !== 'Entregado').length;
 
     return (
         <div className="space-y-6">
-            {/* Header */}
-            <div className="flex items-center gap-4">
-                <button
-                    onClick={() => navigate('/app/customers')}
-                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors"
-                >
-                    <ArrowLeft size={20} />
-                </button>
-                <div>
+            <Link to="/app/customers" className="inline-flex items-center gap-2 text-text-muted hover:text-white text-sm"><ArrowLeft size={16} /> Clientes</Link>
+
+            <div className="bg-[#0d1117] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center gap-6">
+                <div className="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary text-2xl font-bold shrink-0">
+                    {customer.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
                     <h1 className="text-2xl font-bold text-white">{customer.name}</h1>
-                    <p className="text-text-muted text-sm">Perfil del Cliente</p>
+                    <p className="font-mono text-primary font-semibold">{customer.locker_id} <span className="text-text-muted font-sans font-normal">· {customer.type}</span></p>
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-sm text-text-muted">
+                        {customer.email && <a href={`mailto:${customer.email}`} className="flex items-center gap-1.5 hover:text-white"><Mail size={14} />{customer.email}</a>}
+                        {customer.phone && <span className="flex items-center gap-1.5"><Phone size={14} />{customer.phone}</span>}
+                    </div>
                 </div>
-                <div className="ml-auto flex gap-2">
-                    <button
-                        onClick={handleExport}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20 transition-colors font-medium"
-                    >
-                        <FileText size={18} />
-                        Exportar Excel
-                    </button>
-                    <span className="px-3 py-1 rounded-full bg-primary/20 text-primary text-xs font-bold uppercase border border-primary/20">
-                        {customer.plan}
-                    </span>
-                    <span className="px-3 py-1 rounded-full bg-white/5 text-text-muted text-xs font-bold uppercase border border-white/10">
-                        {customer.type}
-                    </span>
+                <div className="grid grid-cols-3 gap-6 text-center">
+                    {[['Activos', active, 'text-white'], ['Por cobrar', money(pending), pending > 0 ? 'text-amber-300' : 'text-white'], ['Pagado', money(paid), 'text-emerald-300']].map(([label, value, color]) => (
+                        <div key={label}>
+                            <p className={`text-xl font-bold ${color}`}>{value}</p>
+                            <p className="text-xs text-text-muted uppercase tracking-wider">{label}</p>
+                        </div>
+                    ))}
                 </div>
             </div>
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="glass-card p-6 rounded-2xl relative overflow-hidden">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-text-muted text-sm mb-1">Paquetes Totales</p>
-                            <h3 className="text-2xl font-bold text-white">{customerPackages.length}</h3>
-                        </div>
-                        <div className="p-2 rounded-lg bg-blue-500/10 text-blue-500">
-                            <Package size={20} />
-                        </div>
-                    </div>
-                </div>
+            <div className="grid lg:grid-cols-2 gap-6">
+                <section className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+                    <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex items-center gap-2"><Package size={18} className="text-primary" /> Paquetes ({packages.length})</h2>
+                    {packages.length === 0 ? <p className="p-6 text-sm text-text-muted">Sin paquetes todavía.</p> : (
+                        <ul className="divide-y divide-white/5">
+                            {packages.map(p => (
+                                <li key={p.id}>
+                                    <button onClick={() => openPackageModal({ _uuid: p.id, id: p.tracking_number, customer_id: p.customer_id, description: p.description, weight: p.weight, status: p.status })}
+                                        className="w-full flex items-center justify-between gap-3 px-5 py-3 hover:bg-white/[0.02] text-left">
+                                        <span className="min-w-0">
+                                            <span className="block font-mono text-white text-sm">{p.tracking_number}</span>
+                                            <span className="block text-xs text-text-muted truncate">{p.description} · {p.weight} · {p.created_at.slice(0, 10)}</span>
+                                        </span>
+                                        <span className={`text-xs font-bold rounded-full border px-2.5 py-1 shrink-0 ${STATUS_STYLES[p.status] || ''}`}>{p.status}</span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
 
-                <div className="glass-card p-6 rounded-2xl relative overflow-hidden">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-text-muted text-sm mb-1">Facturas Pendientes</p>
-                            <h3 className="text-2xl font-bold text-white">
-                                {customerInvoices.filter(i => i.status === 'Pendiente' || i.status === 'Vencida').length}
-                            </h3>
-                        </div>
-                        <div className="p-2 rounded-lg bg-yellow-500/10 text-yellow-500">
-                            <FileText size={20} />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="glass-card p-6 rounded-2xl relative overflow-hidden">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-text-muted text-sm mb-1">Saldo Actual</p>
-                            <h3 className={`text-2xl font-bold ${customer.balances !== '$0.00' ? 'text-red-500' : 'text-green-500'}`}>
-                                {customer.balances}
-                            </h3>
-                        </div>
-                        <div className="p-2 rounded-lg bg-green-500/10 text-green-500">
-                            <DollarSign size={20} />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Content Grid */}
-            <div className="grid lg:grid-cols-3 gap-6">
-                {/* Contact Info */}
-                <div className="glass-card p-6 rounded-2xl h-fit">
-                    <h3 className="text-lg font-bold text-white mb-4">Información de Contacto</h3>
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-3 text-text-muted">
-                            <Mail size={18} />
-                            <span>cliente@email.com</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-text-muted">
-                            <Phone size={18} />
-                            <span>+1 234 567 890</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-text-muted">
-                            <MapPin size={18} />
-                            <span>Miami, FL 33166</span>
-                        </div>
-                        <div className="flex items-center gap-3 text-text-muted">
-                            <Building size={18} />
-                            <span>Casillero: BOX-{10000 + customer.id}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Recent Activity / Packages */}
-                <div className="lg:col-span-2 space-y-6">
-                    {/* Packages Section */}
-                    <div className="glass-card p-6 rounded-2xl">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-white">Últimos Paquetes</h3>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-white/10">
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">ID</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Fecha</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Tipo</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Peso</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {customerPackages.length > 0 ? customerPackages.map((pkg) => (
-                                        <tr key={pkg.id} className="border-b border-white/5 last:border-0">
-                                            <td className="py-3 text-sm text-white font-medium">{pkg.id}</td>
-                                            <td className="py-3 text-sm text-text-muted">{pkg.date}</td>
-                                            <td className="py-3 text-sm text-text-muted">{pkg.type}</td>
-                                            <td className="py-3 text-sm text-text-muted">{pkg.weight}</td>
-                                            <td className="py-3">
-                                                <span className={`px-2 py-1 rounded text-xs font-medium ${pkg.status === 'Entregado' ? 'bg-green-500/10 text-green-500' :
-                                                    pkg.status === 'En Tránsito' ? 'bg-blue-500/10 text-blue-500' :
-                                                        'bg-yellow-500/10 text-yellow-500'
-                                                    }`}>
-                                                    {pkg.status}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    )) : (
-                                        <tr>
-                                            <td colSpan="5" className="py-4 text-center text-text-muted text-sm">
-                                                No hay paquetes registrados
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    {/* Invoices Section */}
-                    <div className="glass-card p-6 rounded-2xl">
-                        <div className="flex items-center justify-between mb-6">
-                            <h3 className="text-lg font-bold text-white">Facturas Recientes</h3>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-white/10">
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">ID</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Fecha</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Monto</th>
-                                        <th className="text-left py-3 text-sm font-medium text-text-muted">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {customerInvoices.length > 0 ? customerInvoices.map((inv) => (
-                                        <tr key={inv.id} className="border-b border-white/5 last:border-0">
-                                            <td className="py-3 text-sm text-white font-medium">{inv.id}</td>
-                                            <td className="py-3 text-sm text-text-muted">{inv.date}</td>
-                                            <td className="py-3 text-sm text-white font-bold">{inv.amount}</td>
-                                            <td className="py-3">
-                                                <span className={`px-2 py-1 rounded text-xs font-medium ${inv.status === 'Pagada' ? 'bg-green-500/10 text-green-500' :
-                                                    inv.status === 'Pendiente' ? 'bg-yellow-500/10 text-yellow-500' :
-                                                        'bg-red-500/10 text-red-500'
-                                                    }`}>
-                                                    {inv.status}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    )) : (
-                                        <tr>
-                                            <td colSpan="4" className="py-4 text-center text-text-muted text-sm">
-                                                No hay facturas registradas
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                <section className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+                    <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex items-center gap-2"><FileText size={18} className="text-primary" /> Facturas ({invoices.length})</h2>
+                    {invoices.length === 0 ? <p className="p-6 text-sm text-text-muted">Sin facturas todavía.</p> : (
+                        <ul className="divide-y divide-white/5">
+                            {invoices.map(i => (
+                                <li key={i.id} className="flex items-center justify-between px-5 py-3">
+                                    <span>
+                                        <span className="block font-mono text-white text-sm">{i.invoice_number}</span>
+                                        <span className="block text-xs text-text-muted">{i.date}</span>
+                                    </span>
+                                    <span className="text-right">
+                                        <span className="block text-white font-semibold">{money(i.amount)}</span>
+                                        <span className={`text-xs ${i.status === 'Pagada' ? 'text-emerald-300' : 'text-amber-300'}`}>{i.status}</span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
             </div>
         </div>
     );

@@ -1,168 +1,129 @@
-import React, { useState, useEffect } from 'react';
-import { Package, Search, Filter, Plus, Loader2, ScanLine } from 'lucide-react';
-import ScannerModal from '../../components/ScannerModal'; // ADDED ScannerModal
+import React, { useState, useEffect, useCallback } from 'react';
+import { Package, Search, Plus, Loader2 } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
+import { fetchPackages, updatePackage } from '../../data/supabaseData';
+import { useAuth } from '../../context/AuthContext';
+import { useDataChanged } from '../../components/AdminModal';
+import { PACKAGE_STATUSES, STATUS_STYLES } from '../../config/business';
 
 const Packages = () => {
     const { openPackageModal } = useOutletContext();
-    const [packagesList, setPackagesList] = useState([]);
+    const { profile } = useAuth();
+    const companyId = profile?.company_id;
+    const [packages, setPackages] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [isScannerOpen, setIsScannerOpen] = useState(false); // ADDED scanner state
+    const [query, setQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState(() => new URLSearchParams(window.location.search).get('status') || '');
+    const [savingId, setSavingId] = useState(null);
 
-    useEffect(() => {
-        loadPackages();
-    }, []);
-
-    const loadPackages = async () => {
-        setLoading(true);
-        const data = await fetchPackages();
-        setPackagesList(data);
+    const load = useCallback(async () => {
+        if (!companyId) return setLoading(false);
+        setPackages(await fetchPackages(companyId));
         setLoading(false);
+    }, [companyId]);
+
+    useEffect(() => { load(); }, [load]);
+    useDataChanged(load);
+
+    // Cambio de estado en la fila: lo ve el cliente en su portal al instante.
+    const changeStatus = async (pkg, status) => {
+        setSavingId(pkg._uuid);
+        setPackages(list => list.map(p => p._uuid === pkg._uuid ? { ...p, status } : p));
+        try {
+            await updatePackage(pkg._uuid, { status });
+        } catch {
+            setPackages(list => list.map(p => p._uuid === pkg._uuid ? { ...p, status: pkg.status } : p));
+            alert('No se pudo actualizar el estado.');
+        } finally {
+            setSavingId(null);
+        }
     };
 
-    const handleSavePackage = (data) => {
-        setPackagesList(prev => {
-            const existingIndex = prev.findIndex(p => p.id === data.trackingId);
-            if (existingIndex >= 0) {
-                const updated = [...prev];
-                updated[existingIndex] = {
-                    ...updated[existingIndex],
-                    client: data.client,
-                    type: data.description,
-                    weight: data.weight.includes('kg') || data.weight.includes('lb') ? data.weight : `${data.weight} lb`,
-                    status: data.status
-                };
-                return updated;
-            } else {
-                return [{
-                    id: data.trackingId,
-                    client: data.client,
-                    type: data.description,
-                    date: new Date().toISOString().split('T')[0],
-                    weight: data.weight.includes('kg') || data.weight.includes('lb') ? data.weight : `${data.weight} lb`,
-                    status: data.status
-                }, ...prev];
-            }
-        });
-    };
-
-    const handleEditPackage = (pkg) => {
-        const data = {
-            trackingId: pkg.id,
-            client: pkg.client,
-            description: pkg.type,
-            weight: pkg.weight.replace(' kg', '').replace(' lb', ''),
-            dimensions: '10x10x10',
-            value: '0.00',
-            status: pkg.status
-        };
-        openPackageModal(data, handleSavePackage);
-    };
+    const q = query.trim().toLowerCase();
+    const visible = packages.filter(p =>
+        (!statusFilter || p.status === statusFilter) &&
+        (!q || [p.id, p.client, p.locker, p.description].some(v => v?.toLowerCase().includes(q)))
+    );
 
     return (
-        <div className="space-y-8">
-            <ScannerModal
-                isOpen={isScannerOpen}
-                onClose={() => setIsScannerOpen(false)}
-                onConfirm={(scannedData) => {
-                    handleSavePackage(scannedData);
-                }}
-            />
-
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Inventario & Recepción</h1>
-                    <p className="text-text-muted">Escanea, captura fotos y asigna ubicaciones físicas en almacén.</p>
+                    <h1 className="text-3xl font-bold text-white mb-1">Paquetes</h1>
+                    <p className="text-text-muted">{packages.length} en total · cambia el estado y el cliente lo ve en su portal.</p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button
-                        onClick={() => openPackageModal(null, handleSavePackage)}
-                        className="bg-white/5 hover:bg-white/10 text-white px-5 py-2.5 rounded-xl font-medium border border-white/10 transition-all flex items-center gap-2"
-                    >
-                        Ingreso Manual
-                    </button>
-                    <button
-                        onClick={() => setIsScannerOpen(true)}
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2"
-                    >
-                        <ScanLine size={18} />
-                        Recibir (Escáner)
-                    </button>
-                </div>
+                <button onClick={() => openPackageModal(null)}
+                    className="bg-primary hover:bg-primary-glow text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(47,123,255,0.25)]">
+                    <Plus size={18} /> Registrar paquete
+                </button>
             </div>
 
-            {/* Filters Bar */}
-            <div className="glass-card p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center">
-                <div className="relative flex-1 w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} />
-                    <input
-                        type="text"
-                        placeholder="Buscar por tracking, cliente..."
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-primary/50"
-                    />
+            <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} aria-hidden="true" />
+                    <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Buscar paquetes"
+                        placeholder="Buscar por tracking, cliente, casillero o contenido…"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/40" />
                 </div>
-                <div className="flex gap-2 w-full md:w-auto">
-                    <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors">
-                        <Filter size={18} />
-                        Filtros
-                    </button>
-                    <select className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer">
-                        <option>Todos los estados</option>
-                        <option>En Almacén</option>
-                        <option>En Tránsito</option>
-                        <option>Entregado</option>
-                    </select>
-                </div>
+                <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filtrar por estado"
+                    className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">Todos los estados</option>
+                    {PACKAGE_STATUSES.map(s => <option key={s}>{s}</option>)}
+                </select>
             </div>
 
-            {/* Packages Table */}
-            <div className="glass-card rounded-2xl overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-white/5 border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
-                                <th className="py-4 px-6 font-semibold">Tracking ID</th>
-                                <th className="py-4 px-6 font-semibold">Cliente</th>
-                                <th className="py-4 px-6 font-semibold">Tipo</th>
-                                <th className="py-4 px-6 font-semibold">Fecha</th>
-                                <th className="py-4 px-6 font-semibold">Peso</th>
-                                <th className="py-4 px-6 font-semibold">Estado</th>
-                                <th className="py-4 px-6 font-semibold text-right">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody className="text-sm divide-y divide-white/5">
-                            {packagesList.map((pkg) => (
-                                <tr key={pkg.id} className="hover:bg-white/5 transition-colors group">
-                                    <td className="py-4 px-6 text-white font-mono font-medium">{pkg.id}</td>
-                                    <td className="py-4 px-6 text-white">{pkg.client}</td>
-                                    <td className="py-4 px-6 text-text-muted">{pkg.type}</td>
-                                    <td className="py-4 px-6 text-text-muted">{pkg.date}</td>
-                                    <td className="py-4 px-6 text-text-muted">{pkg.weight}</td>
-                                    <td className="py-4 px-6">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-bold 
-                                            ${pkg.status === 'Entregado' ? 'bg-green-500/10 text-green-500' :
-                                                pkg.status === 'En Tránsito' ? 'bg-blue-500/10 text-blue-500' :
-                                                    pkg.status === 'En Almacén' ? 'bg-purple-500/10 text-purple-500' :
-                                                        'bg-yellow-500/10 text-yellow-500'
-                                            }`}>
-                                            {pkg.status}
-                                        </span>
-                                    </td>
-                                    <td className="py-4 px-6 text-right">
-                                        <button
-                                            onClick={() => handleEditPackage(pkg)}
-                                            className="text-primary hover:text-white font-medium text-sm"
-                                        >
-                                            Editar
-                                        </button>
-                                    </td>
+            <div className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+                {loading ? (
+                    <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>
+                ) : visible.length === 0 ? (
+                    <div className="text-center py-20 px-6">
+                        <Package size={36} className="mx-auto text-white/20 mb-3" />
+                        <p className="text-white font-semibold">{packages.length ? 'Ningún paquete coincide con la búsqueda' : 'Aún no hay paquetes'}</p>
+                        <p className="text-text-muted text-sm mt-1">{packages.length ? 'Prueba con otro término o estado.' : 'Registra el primero cuando llegue a la bodega.'}</p>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead>
+                                <tr className="bg-white/[0.03] border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
+                                    <th className="py-3.5 px-5 font-semibold">Tracking</th>
+                                    <th className="py-3.5 px-5 font-semibold">Cliente</th>
+                                    <th className="py-3.5 px-5 font-semibold">Contenido</th>
+                                    <th className="py-3.5 px-5 font-semibold">Peso</th>
+                                    <th className="py-3.5 px-5 font-semibold">Ingreso</th>
+                                    <th className="py-3.5 px-5 font-semibold">Estado</th>
+                                    <th className="py-3.5 px-5"><span className="sr-only">Acciones</span></th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody className="divide-y divide-white/5">
+                                {visible.map(pkg => (
+                                    <tr key={pkg._uuid} className="hover:bg-white/[0.02]">
+                                        <td className="py-3.5 px-5 text-white font-mono">{pkg.id}</td>
+                                        <td className="py-3.5 px-5">
+                                            <span className="text-white block">{pkg.client}</span>
+                                            {pkg.locker && <span className="text-xs text-text-muted font-mono">{pkg.locker}</span>}
+                                        </td>
+                                        <td className="py-3.5 px-5 text-text-muted max-w-[220px] truncate">{pkg.description}</td>
+                                        <td className="py-3.5 px-5 text-text-muted whitespace-nowrap">{pkg.weight}</td>
+                                        <td className="py-3.5 px-5 text-text-muted whitespace-nowrap">{pkg.date}</td>
+                                        <td className="py-3.5 px-5">
+                                            <select value={pkg.status} disabled={savingId === pkg._uuid}
+                                                onChange={e => changeStatus(pkg, e.target.value)}
+                                                aria-label={`Estado de ${pkg.id}`}
+                                                className={`text-xs font-bold rounded-full border px-3 py-1.5 bg-transparent cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 ${STATUS_STYLES[pkg.status] || ''}`}>
+                                                {PACKAGE_STATUSES.map(s => <option key={s} className="bg-[#0d1117] text-white">{s}</option>)}
+                                            </select>
+                                        </td>
+                                        <td className="py-3.5 px-5 text-right">
+                                            <button onClick={() => openPackageModal(pkg)} className="text-primary hover:text-white font-medium">Editar</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
-
         </div>
     );
 };

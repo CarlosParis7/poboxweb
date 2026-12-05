@@ -1,13 +1,14 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Check, ArrowRight } from 'lucide-react';
+import { RATES, whatsappUrl } from '../config/business';
 
 const ease = [0.22, 1, 0.36, 1];
 
 const TIERS = [
     {
         name: 'Silver',
-        price: '$2.50',
+        price: '$' + RATES.silver.toFixed(2),
         unit: 'por libra',
         note: 'Real o volumétrica',
         features: [
@@ -21,15 +22,15 @@ const TIERS = [
     },
     {
         name: 'Silver One',
-        price: '$3.00',
+        price: '$' + RATES.silverOne.toFixed(2),
         unit: 'por libra real',
         note: 'Sin cobro volumétrico',
         features: [
             'Solo pagas peso real',
-            'Envío Express garantizado',
+            'Envío prioritario',
             'Salidas diarias prioritarias',
             'Gestión de Aduanas incluida',
-            'Soporte Premium 24/7',
+            'Soporte prioritario por WhatsApp',
         ],
         recommended: true,
         badge: 'Más popular',
@@ -184,7 +185,7 @@ const Pricing = ({ onOpenModal }) => {
                             tier={tier}
                             index={i}
                             inView={inView}
-                            onSelect={onOpenModal}
+                            onSelect={tier.price === 'Custom' ? () => window.open(whatsappUrl('Hola, quiero una tarifa a medida.'), '_blank', 'noopener') : onOpenModal}
                         />
                     ))}
                 </div>

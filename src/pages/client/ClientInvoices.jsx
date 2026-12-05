@@ -1,37 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Download, CreditCard, ChevronDown, CheckCircle, Loader2 } from 'lucide-react';
+import { FileText, Download, CreditCard, ChevronDown, Loader2 } from 'lucide-react';
 import { fetchInvoices } from '../../data/supabaseData';
-import StripeCheckoutModal from '../../components/StripeCheckoutModal';
+import { generateInvoicePDF } from '../../utils/invoiceGenerator';
+import { whatsappUrl } from '../../config/business';
 import { useAuth } from '../../context/AuthContext';
 
 const ClientInvoices = () => {
     const { profile } = useAuth();
-    const clientName = profile?.name || 'Cliente';
     const companyId = profile?.company_id;
     const [clientInvoices, setClientInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [expandedId, setExpandedId] = useState(null);
 
-    // Payment Modal State
-    const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-    const [selectedInvoice, setSelectedInvoice] = useState(null);
-
     useEffect(() => {
         if (companyId) {
             loadData();
         } else {
-            // Demo mode — use mock data
-            setClientInvoices([
-                {
-                    id: 'INV-2026-001', client: clientName, date: '2026-03-01', amount: '$125.00', amount_raw: 125, status: 'Pendiente',
-                    items: [{ desc: 'Servicio de Flete Internacional', val: 100 }, { desc: 'Gestión Aduanal', val: 18.75 }, { desc: 'Seguro de Carga', val: 6.25 }]
-                },
-                {
-                    id: 'INV-2026-002', client: clientName, date: '2026-02-15', amount: '$89.50', amount_raw: 89.5, status: 'Pagada',
-                    items: [{ desc: 'Servicio de Flete Internacional', val: 71.60 }, { desc: 'Gestión Aduanal', val: 13.43 }, { desc: 'Seguro de Carga', val: 4.47 }]
-                },
-            ]);
-            setLoading(false);
+            setLoading(false); // cuenta aún sin vincular: estado vacío
         }
     }, [companyId]);
 
@@ -43,21 +28,10 @@ const ClientInvoices = () => {
         setLoading(false);
     };
 
-    const handlePayClick = (invoice) => {
-        setSelectedInvoice(invoice);
-        setIsCheckoutOpen(true);
-    };
-
-    const handlePaymentSuccess = (invoiceId) => {
-        // Optimistic UI Update (In a real app, this updates Supabase)
-        setClientInvoices(prev =>
-            prev.map(inv =>
-                inv.id === invoiceId ? { ...inv, status: 'Pagada' } : inv
-            )
-        );
-        setIsCheckoutOpen(false);
-        setSelectedInvoice(null);
-    };
+    // ponytail: pago coordinado por WhatsApp (Yappy/transferencia); pasarela en línea cuando haya backend.
+    const payUrl = (inv) => whatsappUrl(
+        `Hola, quiero pagar la factura ${inv.id} por ${inv.amount}. Mi casillero es ${profile?.locker_id || ''}.`
+    );
 
     if (loading) {
         return (
@@ -69,15 +43,8 @@ const ClientInvoices = () => {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8">
-            <StripeCheckoutModal
-                isOpen={isCheckoutOpen}
-                onClose={() => setIsCheckoutOpen(false)}
-                invoice={selectedInvoice}
-                onSuccess={handlePaymentSuccess}
-            />
-
             <h1 className="text-3xl font-bold text-white tracking-tight">Mis Facturas</h1>
-            <p className="text-gray-400 mt-2">Visualiza y paga tus facturas pendientes de forma segura.</p>
+            <p className="text-gray-400 mt-2">Revisa el detalle de tus cargos, descarga el PDF y coordina tu pago.</p>
 
             <div className="space-y-4 pt-4">
                 {clientInvoices.length === 0 ? (
@@ -130,19 +97,24 @@ const ClientInvoices = () => {
                                 </div>
 
                                 <div className="flex gap-3">
-                                    <button className="flex-1 py-3 my-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-white/10 text-white font-medium transition-colors flex items-center justify-center gap-2">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); generateInvoicePDF({ ...inv, client: profile?.name || inv.client }); }}
+                                        className="flex-1 py-3 my-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-white/10 text-white font-medium transition-colors flex items-center justify-center gap-2">
                                         <Download size={18} />
                                         <span className="hidden sm:inline">Descargar PDF</span>
                                     </button>
 
                                     {inv.status !== 'Pagada' && (
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); handlePayClick(inv); }}
+                                        <a
+                                            href={payUrl(inv)}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            onClick={(e) => e.stopPropagation()}
                                             className="flex-[2] py-3 my-2 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-[0_0_20px_rgba(47,123,255,0.3)] transition-all flex items-center justify-center gap-2"
                                         >
                                             <CreditCard size={18} />
-                                            Pagar en línea
-                                        </button>
+                                            Pagar por WhatsApp
+                                        </a>
                                     )}
                                 </div>
                             </div>

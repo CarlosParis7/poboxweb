@@ -1,11 +1,12 @@
 import React, { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { whatsappUrl, RATES } from '../config/business';
 import { motion, useInView } from 'framer-motion';
 
 const STATS = [
-    { value: '+5,000', unit: 'clientes', sub: 'activos en Panamá' },
-    { value: '3', unit: 'sucursales', sub: 'en Ciudad de Panamá' },
-    { value: '48 h', unit: 'promedio', sub: 'de Miami a tu puerta' },
+    { value: '$0', unit: 'casillero', sub: 'gratis, sin mensualidad' },
+    { value: '2–3', unit: 'días', sub: 'de Miami a Panamá' },
+    { value: '$' + RATES.silver.toFixed(2), unit: 'por libra', sub: 'tarifa Silver' },
 ];
 
 const ease = [0.22, 1, 0.36, 1];
@@ -25,8 +26,7 @@ const CallToAction = ({ onOpenModal }) => {
                         animate={inView ? { opacity: 1, y: 0 } : {}}
                         transition={{ duration: 0.6, ease }}
                         className="font-display text-4xl md:text-[3.5rem] font-bold text-white leading-[1.1] mb-6"
-                        style={{ letterSpacing: '-0.022em' }}
-                        style={{ textWrap: 'balance' }}
+                        style={{ letterSpacing: '-0.022em', textWrap: 'balance' }}
                     >
                         Tu casillero en Miami,{' '}
                         <span className="text-accent">sin complicaciones.</span>
@@ -72,7 +72,7 @@ const CallToAction = ({ onOpenModal }) => {
                     </motion.button>
 
                     <motion.a
-                        href="https://wa.me/5070000000"
+                        href={whatsappUrl()}
                         target="_blank"
                         rel="noreferrer"
                         whileHover={{ y: -1, borderColor: 'rgba(37,211,102,0.5)', color: '#25D366' }}

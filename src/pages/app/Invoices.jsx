@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { FileText, Download, Plus, Search, Filter, Loader2 } from 'lucide-react';
-import { fetchInvoices, createInvoice } from '../../data/supabaseData';
+import React, { useState, useEffect, useCallback } from 'react';
+import { FileText, Download, Plus, Search, Loader2 } from 'lucide-react';
+import { fetchInvoices, updateInvoice } from '../../data/supabaseData';
 import CreateInvoiceModal from '../../components/CreateInvoiceModal';
+import { useDataChanged } from '../../components/AdminModal';
 import { useAuth } from '../../context/AuthContext';
 import { generateInvoicePDF } from '../../utils/invoiceGenerator';
-
+import { INVOICE_STATUSES, INVOICE_STATUS_STYLES } from '../../config/business';
 
 const Invoices = () => {
     const { profile } = useAuth();
@@ -12,140 +13,111 @@ const Invoices = () => {
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [filterStatus, setFilterStatus] = useState('Todos los estados');
+    const [query, setQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
 
-    // Load invoices from Supabase
-    useEffect(() => {
-        const load = async () => {
-            if (!companyId) {
-                setInvoices([
-                    { id: 'INV-2026-001', client: 'Juan Pérez', date: '2026-03-01', amount: '$125.00', status: 'Pendiente' },
-                    { id: 'INV-2026-002', client: 'María López', date: '2026-02-28', amount: '$89.50', status: 'Pagada' },
-                    { id: 'INV-2026-003', client: 'Carlos Ruiz', date: '2026-02-20', amount: '$340.00', status: 'Pendiente' },
-                    { id: 'INV-2026-004', client: 'Ana García', date: '2026-02-15', amount: '$55.00', status: 'Pagada' },
-                ]);
-                setLoading(false);
-                return;
-            }
-            const data = await fetchInvoices(companyId);
-            setInvoices(data);
-            setLoading(false);
-        };
-        load();
+    const load = useCallback(async () => {
+        if (!companyId) return setLoading(false);
+        setInvoices(await fetchInvoices(companyId));
+        setLoading(false);
     }, [companyId]);
 
-    const handleCreateInvoice = (newInvoice) => {
-        setInvoices([newInvoice, ...invoices]);
+    useEffect(() => { load(); }, [load]);
+    useDataChanged(load);
+
+    const changeStatus = async (inv, status) => {
+        setInvoices(list => list.map(i => i._uuid === inv._uuid ? { ...i, status } : i));
+        try {
+            await updateInvoice(inv._uuid, { status });
+        } catch {
+            setInvoices(list => list.map(i => i._uuid === inv._uuid ? { ...i, status: inv.status } : i));
+            alert('No se pudo actualizar la factura.');
+        }
     };
 
-    const filteredInvoices = invoices.filter(inv => {
-        const matchesSearch = inv.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            inv.id.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesFilter = filterStatus === 'Todos los estados' || inv.status === filterStatus;
-        return matchesSearch && matchesFilter;
-    });
-
-    const handleDownloadInvoice = (invoice) => {
-        generateInvoicePDF(invoice);
-    };
+    const q = query.trim().toLowerCase();
+    const visible = invoices.filter(i =>
+        (!statusFilter || i.status === statusFilter) && (!q || [i.id, i.client].some(v => v?.toLowerCase().includes(q)))
+    );
+    const pending = invoices.filter(i => i.status === 'Pendiente' || i.status === 'Vencida').reduce((s, i) => s + Number(i.amount_raw), 0);
 
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-6">
+            <CreateInvoiceModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Facturación</h1>
-                    <p className="text-text-muted">Gestiona cobros y facturas pendientes.</p>
+                    <h1 className="text-3xl font-bold text-white mb-1">Facturas</h1>
+                    <p className="text-text-muted">Por cobrar: <span className="text-amber-300 font-semibold">${pending.toFixed(2)}</span></p>
                 </div>
-                <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-primary hover:bg-primary-glow text-white px-6 py-3 rounded-full font-bold shadow-lg transition-all flex items-center gap-2"
-                >
-                    <Plus size={20} />
-                    Crear Factura
+                <button onClick={() => setIsModalOpen(true)}
+                    className="bg-primary hover:bg-primary-glow text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(47,123,255,0.25)]">
+                    <Plus size={18} /> Nueva factura
                 </button>
             </div>
 
-            {/* Filters Bar */}
-            <div className="glass-card p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center">
-                <div className="relative flex-1 w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} />
-                    <input
-                        type="text"
-                        placeholder="Buscar por cliente, ID de factura..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-primary/50"
-                    />
+            <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} aria-hidden="true" />
+                    <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Buscar facturas"
+                        placeholder="Buscar por número o cliente…"
+                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/40" />
                 </div>
-                <div className="flex gap-2 w-full md:w-auto">
-                    <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors">
-                        <Filter size={18} />
-                        Filtros
-                    </button>
-                    <select
-                        value={filterStatus}
-                        onChange={(e) => setFilterStatus(e.target.value)}
-                        className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
-                    >
-                        <option>Todos los estados</option>
-                        <option>Pendiente</option>
-                        <option>Pagada</option>
-                        <option>Vencida</option>
-                    </select>
-                </div>
+                <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filtrar por estado"
+                    className="bg-[#0B1220] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">Todos los estados</option>
+                    {INVOICE_STATUSES.map(s => <option key={s}>{s}</option>)}
+                </select>
             </div>
 
-            <div className="glass-card rounded-2xl overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-white/5 border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
-                                <th className="py-4 px-6 font-semibold">Factura #</th>
-                                <th className="py-4 px-6 font-semibold">Cliente</th>
-                                <th className="py-4 px-6 font-semibold">Fecha</th>
-                                <th className="py-4 px-6 font-semibold">Monto</th>
-                                <th className="py-4 px-6 font-semibold">Estado</th>
-                                <th className="py-4 px-6 font-semibold text-right">Descargar</th>
-                            </tr>
-                        </thead>
-                        <tbody className="text-sm divide-y divide-white/5">
-                            {filteredInvoices.map((inv) => (
-                                <tr key={inv.id} className="hover:bg-white/5 transition-colors group">
-                                    <td className="py-4 px-6 text-white font-mono font-medium">{inv.id}</td>
-                                    <td className="py-4 px-6 text-white">{inv.client}</td>
-                                    <td className="py-4 px-6 text-text-muted">{inv.date}</td>
-                                    <td className="py-4 px-6 text-white font-bold">{inv.amount}</td>
-                                    <td className="py-4 px-6">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-bold
-                                            ${inv.status === 'Pagada' ? 'bg-green-500/10 text-green-500' :
-                                                inv.status === 'Vencida' ? 'bg-red-500/10 text-red-500' :
-                                                    'bg-yellow-500/10 text-yellow-500'
-                                            }`}>
-                                            {inv.status}
-                                        </span>
-                                    </td>
-                                    <td className="py-4 px-6 text-right">
-                                        <button
-                                            onClick={() => handleDownloadInvoice(inv)}
-                                            className="text-text-muted hover:text-white p-2 rounded-full hover:bg-white/5 transition-colors group-hover:bg-white/10"
-                                            title="Descargar Factura"
-                                        >
-                                            <Download size={18} />
-                                        </button>
-                                    </td>
+            <div className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+                {loading ? (
+                    <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>
+                ) : visible.length === 0 ? (
+                    <div className="text-center py-20 px-6">
+                        <FileText size={36} className="mx-auto text-white/20 mb-3" />
+                        <p className="text-white font-semibold">{invoices.length ? 'Ninguna factura coincide' : 'Aún no hay facturas'}</p>
+                        <p className="text-text-muted text-sm mt-1">{invoices.length ? 'Prueba con otro término o estado.' : 'Crea la primera cuando cobres un envío.'}</p>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead>
+                                <tr className="bg-white/[0.03] border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
+                                    <th className="py-3.5 px-5 font-semibold">Número</th>
+                                    <th className="py-3.5 px-5 font-semibold">Cliente</th>
+                                    <th className="py-3.5 px-5 font-semibold">Fecha</th>
+                                    <th className="py-3.5 px-5 font-semibold text-right">Monto</th>
+                                    <th className="py-3.5 px-5 font-semibold">Estado</th>
+                                    <th className="py-3.5 px-5"><span className="sr-only">PDF</span></th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody className="divide-y divide-white/5">
+                                {visible.map(inv => (
+                                    <tr key={inv._uuid} className="hover:bg-white/[0.02]">
+                                        <td className="py-3.5 px-5 font-mono text-white">{inv.id}</td>
+                                        <td className="py-3.5 px-5 text-white">{inv.client}</td>
+                                        <td className="py-3.5 px-5 text-text-muted whitespace-nowrap">
+                                            {inv.date}{inv.due_date && <span className="block text-xs">vence {inv.due_date}</span>}
+                                        </td>
+                                        <td className="py-3.5 px-5 text-right text-white font-semibold">{inv.amount}</td>
+                                        <td className="py-3.5 px-5">
+                                            <select value={inv.status} onChange={e => changeStatus(inv, e.target.value)} aria-label={`Estado de ${inv.id}`}
+                                                className={`text-xs font-bold rounded-full border px-3 py-1.5 bg-transparent cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 ${INVOICE_STATUS_STYLES[inv.status] || ''}`}>
+                                                {INVOICE_STATUSES.map(s => <option key={s} className="bg-[#0d1117] text-white">{s}</option>)}
+                                            </select>
+                                        </td>
+                                        <td className="py-3.5 px-5 text-right">
+                                            <button onClick={() => generateInvoicePDF(inv)} aria-label={`Descargar PDF de ${inv.id}`}
+                                                className="p-2 rounded-lg text-text-muted hover:text-white hover:bg-white/5"><Download size={16} /></button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
-
-            <CreateInvoiceModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                onCreate={handleCreateInvoice}
-            />
         </div>
     );
 };

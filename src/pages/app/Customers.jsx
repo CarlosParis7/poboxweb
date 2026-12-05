@@ -1,87 +1,95 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Users, Mail, Phone, Package, Search, Loader2 } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { Users, Search, Loader2, Plus } from 'lucide-react';
 import { fetchCustomers } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
+import { useDataChanged } from '../../components/AdminModal';
 
 const Customers = () => {
+    const { openClientModal } = useOutletContext();
     const { profile } = useAuth();
     const companyId = profile?.company_id;
-    const navigate = useNavigate();
     const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [query, setQuery] = useState('');
 
-    useEffect(() => {
-        const load = async () => {
-            if (!companyId) {
-                setCustomers([
-                    { id: 'c1', name: 'Juan Pérez', type: 'Personal', plan: 'Premium', email: 'juan@mail.com', phone: '+507 6987-1234', balances: '$125.00' },
-                    { id: 'c2', name: 'María López', type: 'Empresa', plan: 'Business', email: 'maria@corp.com', phone: '+507 6543-5678', balances: '$0.00' },
-                    { id: 'c3', name: 'Carlos Ruiz', type: 'Personal', plan: 'Básico', email: 'carlos@mail.com', phone: '+507 6111-2222', balances: '$340.00' },
-                    { id: 'c4', name: 'Ana García', type: 'Empresa', plan: 'Premium', email: 'ana@empresa.com', phone: '+507 6333-4444', balances: '$0.00' },
-                ]);
-                setLoading(false);
-                return;
-            }
-            const data = await fetchCustomers(companyId);
-            setCustomers(data);
-            setLoading(false);
-        };
-        load();
+    const load = useCallback(async () => {
+        if (!companyId) return setLoading(false);
+        setCustomers(await fetchCustomers(companyId));
+        setLoading(false);
     }, [companyId]);
+
+    useEffect(() => { load(); }, [load]);
+    useDataChanged(load);
+
+    const q = query.trim().toLowerCase();
+    const visible = customers.filter(c => !q || [c.name, c.email, c.phone, c.locker_id].some(v => v?.toLowerCase().includes(q)));
+
     return (
-        <div className="space-y-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Clientes</h1>
-                    <p className="text-text-muted">Directorio de clientes y estados de cuenta.</p>
+                    <h1 className="text-3xl font-bold text-white mb-1">Clientes</h1>
+                    <p className="text-text-muted">{customers.length} con casillero · los que se registran en el sitio aparecen aquí solos.</p>
                 </div>
+                <button onClick={openClientModal}
+                    className="bg-primary hover:bg-primary-glow text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(47,123,255,0.25)]">
+                    <Plus size={18} /> Nuevo cliente
+                </button>
             </div>
 
-            {/* Customers Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {customers.map((customer) => (
-                    <div key={customer.id} className="glass-card p-6 rounded-2xl hover:bg-white/5 transition-all group relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 opacity-50 group-hover:opacity-100 transition-opacity">
-                            <span className="text-xs font-bold uppercase tracking-wider text-primary border border-primary/30 px-2 py-1 rounded">
-                                {customer.plan}
-                            </span>
-                        </div>
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} aria-hidden="true" />
+                <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Buscar clientes"
+                    placeholder="Buscar por nombre, casillero, correo o teléfono…"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+            </div>
 
-                        <div className="flex items-center gap-4 mb-6">
-                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white text-xl font-bold">
-                                {customer.name.charAt(0)}
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-bold text-white">{customer.name}</h3>
-                                <div className="flex items-center gap-1 text-text-muted text-sm mt-1">
-                                    <Mail size={14} />
-                                    <span>cliente@email.com</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4 py-4 border-t border-b border-white/10 mb-4">
-                            <div className="text-center">
-                                <span className="block text-2xl font-bold text-white">12</span>
-                                <span className="text-xs text-text-muted uppercase tracking-wider">Paquetes</span>
-                            </div>
-                            <div className="text-center border-l border-white/10">
-                                <span className={`block text-2xl font-bold ${customer.balances !== '$0.00' ? 'text-red-500' : 'text-green-500'}`}>
-                                    {customer.balances}
-                                </span>
-                                <span className="text-xs text-text-muted uppercase tracking-wider">Saldo</span>
-                            </div>
-                        </div>
-
-                        <button
-                            onClick={() => navigate(`/app/customers/${customer.id}`)}
-                            className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors"
-                        >
-                            Ver Perfil
-                        </button>
+            <div className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+                {loading ? (
+                    <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>
+                ) : visible.length === 0 ? (
+                    <div className="text-center py-20 px-6">
+                        <Users size={36} className="mx-auto text-white/20 mb-3" />
+                        <p className="text-white font-semibold">{customers.length ? 'Ningún cliente coincide' : 'Aún no hay clientes'}</p>
+                        <p className="text-text-muted text-sm mt-1">{customers.length ? 'Prueba con otro término.' : 'Comparte el sitio: al registrarse, cada cliente recibe su casillero.'}</p>
                     </div>
-                ))}
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead>
+                                <tr className="bg-white/[0.03] border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
+                                    <th className="py-3.5 px-5 font-semibold">Casillero</th>
+                                    <th className="py-3.5 px-5 font-semibold">Cliente</th>
+                                    <th className="py-3.5 px-5 font-semibold">Contacto</th>
+                                    <th className="py-3.5 px-5 font-semibold text-right">Paquetes</th>
+                                    <th className="py-3.5 px-5 font-semibold text-right">Por cobrar</th>
+                                    <th className="py-3.5 px-5 font-semibold">Desde</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/5">
+                                {visible.map(c => (
+                                    <tr key={c.id} className="hover:bg-white/[0.02]">
+                                        <td className="py-3.5 px-5 font-mono text-primary font-semibold">{c.locker_id}</td>
+                                        <td className="py-3.5 px-5">
+                                            <Link to={`/app/customers/${c.id}`} className="text-white font-medium hover:text-primary">{c.name}</Link>
+                                            <span className="block text-xs text-text-muted">{c.type}</span>
+                                        </td>
+                                        <td className="py-3.5 px-5 text-text-muted">
+                                            {c.email && <a href={`mailto:${c.email}`} className="block hover:text-white">{c.email}</a>}
+                                            {c.phone && <span className="block text-xs">{c.phone}</span>}
+                                        </td>
+                                        <td className="py-3.5 px-5 text-right text-white">{c.package_count}</td>
+                                        <td className={`py-3.5 px-5 text-right font-semibold ${c.pending > 0 ? 'text-amber-300' : 'text-text-muted'}`}>
+                                            ${c.pending.toFixed(2)}
+                                        </td>
+                                        <td className="py-3.5 px-5 text-text-muted whitespace-nowrap">{c.created_at}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
         </div>
     );

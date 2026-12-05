@@ -49,21 +49,18 @@ const ProvidersModal = ({ isOpen, onClose, onSave, editData = null }) => {
 
     const handleChange = (e) => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!form.name.trim()) return;
         setIsSaving(true);
-        setTimeout(() => {
-            const record = {
-                ...form,
-                id: editData?.id || `PRV-${String(Date.now()).slice(-4)}`,
-                company_id: 'company-001',
-                created_at: editData?.created_at || new Date().toISOString().split('T')[0],
-            };
-            onSave(record, !!editData);
-            setIsSaving(false);
+        try {
+            await onSave(editData ? { ...form, id: editData.id } : form, !!editData);
             onClose();
-        }, 600);
+        } catch {
+            alert('No se pudo guardar el proveedor.');
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const inputClass = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-all";

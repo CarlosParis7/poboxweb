@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Lock, Mail, ArrowRight, Loader2, AlertTriangle, CheckCircle, Eye, EyeOff, LayoutDashboard, User } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Lock, Mail, ArrowRight, Loader2, AlertTriangle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,7 +16,7 @@ const inputClass =
 const Login = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { signIn, signInDemo, user, role } = useAuth();
+    const { signIn, user, role } = useAuth();
 
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -28,10 +28,11 @@ const Login = () => {
     // Llegó desde el enlace de "¿Olvidaste tu contraseña?": pedir la nueva.
     const [recovering, setRecovering] = useState(isRecoveryLink);
 
-    if (user && role && !recovering) {
-        const dest = role === 'admin' ? '/app/dashboard' : '/client/dashboard';
-        navigate(dest, { replace: true });
-    }
+    useEffect(() => {
+        if (!user || !role || recovering) return;
+        const from = location.state?.from?.pathname;
+        navigate(from || (role === 'admin' ? '/app/dashboard' : '/client/dashboard'), { replace: true });
+    }, [user, role, recovering, navigate, location.state]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -48,9 +49,7 @@ const Login = () => {
                 setRecovering(false);
                 return;
             }
-            await signIn(email, password);
-            const from = location.state?.from?.pathname;
-            if (from) navigate(from, { replace: true });
+            await signIn(email, password); // el efecto de arriba redirige
         } catch (err) {
             setError(getErrorMessage(err.message));
         } finally {
@@ -63,11 +62,6 @@ const Login = () => {
         if (msg?.includes('Email not confirmed')) return 'Tu correo no ha sido confirmado. Revisa tu bandeja.';
         if (msg?.includes('Too many requests')) return 'Demasiados intentos. Espera un momento.';
         return 'Ocurrió un error. Intenta de nuevo.';
-    };
-
-    const handleDemoLogin = (demoRole) => {
-        signInDemo(demoRole);
-        navigate(demoRole === 'admin' ? '/app/dashboard' : '/client/dashboard', { replace: true });
     };
 
     const handleResetPassword = async () => {
@@ -237,34 +231,10 @@ const Login = () => {
                         </motion.button>
                     </form>
 
-                    {/* Demo access */}
-                    {!recovering && <div className="mt-7 pt-6 border-t border-white/[0.06]">
-                        <p className="text-[11px] text-white/30 text-center mb-3">Acceso de demostración</p>
-                        <div className="grid grid-cols-2 gap-2.5">
-                            <motion.button
-                                type="button"
-                                onClick={() => handleDemoLogin('admin')}
-                                whileHover={{ borderColor: 'rgba(47,123,255,0.4)', backgroundColor: 'rgba(47,123,255,0.06)' }}
-                                whileTap={{ scale: 0.97 }}
-                                transition={{ duration: 0.15 }}
-                                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-text-muted text-[13px] font-medium cursor-pointer transition-colors duration-150"
-                            >
-                                <LayoutDashboard size={14} className="text-primary/70" />
-                                Admin
-                            </motion.button>
-                            <motion.button
-                                type="button"
-                                onClick={() => handleDemoLogin('client')}
-                                whileHover={{ borderColor: 'rgba(255,138,61,0.4)', backgroundColor: 'rgba(255,138,61,0.06)' }}
-                                whileTap={{ scale: 0.97 }}
-                                transition={{ duration: 0.15 }}
-                                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-text-muted text-[13px] font-medium cursor-pointer transition-colors duration-150"
-                            >
-                                <User size={14} className="text-accent/70" />
-                                Cliente
-                            </motion.button>
-                        </div>
-                    </div>}
+                    <p className="mt-7 pt-6 border-t border-white/[0.06] text-center text-[13px] text-white/40">
+                        {recovering ? null : <>¿Aún no tienes casillero?{' '}
+                            <Link to="/#registro" className="text-accent hover:text-accent-soft font-semibold transition-colors">Ábrelo gratis</Link></>}
+                    </p>
                 </div>
 
                 {/* Below card note */}

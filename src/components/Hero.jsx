@@ -1,8 +1,44 @@
-import React, { Suspense, lazy } from 'react';
-import { ArrowRight, PlaneTakeoff, MoveRight } from 'lucide-react';
+import React from 'react';
+import { ArrowRight, PlaneTakeoff, MoveRight, MapPin, Package, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { RATES, WAREHOUSE, PACKAGE_STATUSES } from '../config/business';
 
-const Spline = lazy(() => import('@splinetool/react-spline'));
+// Vista previa ilustrativa del portal del cliente (no son datos reales).
+const PREVIEW_STEP = 2; // 'En Aduana'
+
+const PortalPreview = () => (
+    <div className="relative w-full max-w-[440px]" aria-hidden="true">
+        <div className="absolute -inset-10 bg-primary/20 blur-[90px] rounded-full" />
+        <div className="relative rounded-3xl border border-white/10 bg-[#0d1117]/90 backdrop-blur p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-5">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-faint">Tu casillero</span>
+                <span className="font-mono text-primary font-bold">MIA-1042</span>
+            </div>
+            <div className="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4 mb-4">
+                <p className="flex items-center gap-2 text-[12px] text-text-faint mb-1.5"><MapPin size={13} className="text-primary" /> Dirección en Miami</p>
+                <p className="text-white font-semibold text-sm leading-snug">{WAREHOUSE.street}, MIA-1042</p>
+                <p className="text-text-muted text-sm">{WAREHOUSE.city}, {WAREHOUSE.state} {WAREHOUSE.zip}</p>
+            </div>
+            <div className="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+                <div className="flex items-center justify-between mb-4">
+                    <p className="flex items-center gap-2 text-white text-sm font-semibold"><Package size={15} className="text-accent" /> Zapatillas · 2.4 lb</p>
+                    <span className="text-[11px] font-bold rounded-full border px-2.5 py-1 bg-amber-500/10 text-amber-300 border-amber-500/20">{PACKAGE_STATUSES[PREVIEW_STEP]}</span>
+                </div>
+                <ol className="flex items-center gap-1.5">
+                    {PACKAGE_STATUSES.map((s, i) => (
+                        <li key={s} className={`h-1.5 flex-1 rounded-full ${i <= PREVIEW_STEP ? 'bg-primary' : 'bg-white/10'}`} />
+                    ))}
+                </ol>
+                <div className="flex justify-between text-[10px] text-text-faint mt-2">
+                    <span>Miami</span><span>Panamá</span>
+                </div>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-[12px] text-success">
+                <CheckCircle2 size={14} /> Factura disponible en tu portal
+            </div>
+        </div>
+    </div>
+);
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -66,11 +102,8 @@ const Hero = ({ onOpenModal }) => (
 
                         {/* Live status */}
                         <div className="flex items-center gap-2 px-3.5 py-2.5">
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-60" />
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
-                            </span>
-                            <span className="text-success font-semibold text-[12px] tracking-wide">Salida hoy</span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
+                            <span className="text-success font-semibold text-[12px] tracking-wide">Salidas diarias</span>
                         </div>
                     </motion.div>
 
@@ -132,24 +165,15 @@ const Hero = ({ onOpenModal }) => (
                     </motion.div>
                 </div>
 
-                {/* Right: 3D Visual */}
-                <div className="relative order-1 lg:order-2 h-[420px] md:h-[520px] lg:h-[680px] flex items-center justify-center lg:justify-end w-full overflow-visible">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8, ease, delay: 0.1 }}
-                        className="absolute inset-0 w-[150%] h-[150%] left-[-25%] top-[-25%] pointer-events-none"
-                        style={{ clipPath: 'inset(0px 0px 70px 0px)' }}
-                    >
-                        <Suspense fallback={
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-                            </div>
-                        }>
-                            <Spline scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode" />
-                        </Suspense>
-                    </motion.div>
-                </div>
+                {/* Right: vista previa del portal */}
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, ease, delay: 0.15 }}
+                    className="relative order-1 lg:order-2 flex items-center justify-center lg:justify-end py-6"
+                >
+                    <PortalPreview />
+                </motion.div>
             </div>
 
             {/* Benefits strip — stat-forward, asymmetric */}
@@ -170,18 +194,18 @@ const Hero = ({ onOpenModal }) => (
                     </div>
                 </div>
 
-                {/* 2 — 48h delivery (number emphasis) */}
+                {/* 2 — Entrega */}
                 <div className="flex-1 min-w-[160px] bg-background flex flex-col justify-between gap-3 px-5 py-4 group hover:bg-white/[0.02] transition-colors duration-200">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-faint">Entrega</span>
                     <div>
                         <p className="font-display font-bold text-white leading-none" style={{ fontSize: '1.6rem', letterSpacing: '-0.03em' }}>
-                            48<span className="text-[1rem] text-text-muted font-medium ml-1">h</span>
+                            2–3<span className="text-[1rem] text-text-muted font-medium ml-1">días</span>
                         </p>
-                        <p className="text-[12px] text-text-faint mt-1 leading-snug">Vuelos diarios USA — Panamá</p>
+                        <p className="text-[12px] text-text-faint mt-1 leading-snug">Miami → Panamá, salidas diarias</p>
                     </div>
                 </div>
 
-                {/* 3 — Live tracking (accent pulse dot) */}
+                {/* 3 — Rastreo */}
                 <div className="flex-1 min-w-[160px] bg-background flex flex-col justify-between gap-3 px-5 py-4 group hover:bg-white/[0.02] transition-colors duration-200">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-faint">Rastreo</span>
                     <div>
@@ -191,21 +215,21 @@ const Hero = ({ onOpenModal }) => (
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
                             </span>
                             <p className="font-display font-bold text-white leading-none" style={{ fontSize: '1.6rem', letterSpacing: '-0.03em' }}>
-                                En vivo
+                                En línea
                             </p>
                         </div>
-                        <p className="text-[12px] text-text-faint mt-1 leading-snug">Notificaciones en cada paso</p>
+                        <p className="text-[12px] text-text-faint mt-1 leading-snug">Estado de cada paquete en tu portal</p>
                     </div>
                 </div>
 
-                {/* 4 — Secure (accent color on value) */}
+                {/* 4 — Tarifa */}
                 <div className="flex-1 min-w-[160px] bg-background flex flex-col justify-between gap-3 px-5 py-4 group hover:bg-white/[0.02] transition-colors duration-200">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-faint">Seguridad</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-text-faint">Tarifa</span>
                     <div>
                         <p className="font-display font-bold text-accent leading-none" style={{ fontSize: '1.6rem', letterSpacing: '-0.03em' }}>
-                            100<span className="text-[1rem] font-medium ml-0.5">%</span>
+                            ${RATES.silver.toFixed(2)}<span className="text-[1rem] font-medium ml-0.5">/lb</span>
                         </p>
-                        <p className="text-[12px] text-text-faint mt-1 leading-snug">Paquetes protegidos</p>
+                        <p className="text-[12px] text-text-faint mt-1 leading-snug">Libra real o volumétrica</p>
                     </div>
                 </div>
             </motion.div>

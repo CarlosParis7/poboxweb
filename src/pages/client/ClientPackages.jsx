@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, Filter, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock, ChevronRight, Info, Loader2 } from 'lucide-react';
 import { fetchPackages } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
+import { PACKAGE_STATUSES, STATUS_STYLES } from '../../config/business';
 
 const ClientPackages = () => {
     const { profile } = useAuth();
@@ -10,35 +11,13 @@ const ClientPackages = () => {
     const [packages, setPackages] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedPackage, setSelectedPackage] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
 
     useEffect(() => {
         if (companyId) {
             loadData();
         } else {
-            // Demo mode — use mock data
-            const demoPackages = [
-                { id: 'BOX-10293', client: clientName, type: 'Electrónica', weight: '3.2 lb', date: '2026-03-01', status: 'En Tránsito' },
-                { id: 'BOX-10294', client: clientName, type: 'Ropa', weight: '1.5 lb', date: '2026-02-28', status: 'En Almacén' },
-                { id: 'BOX-10295', client: clientName, type: 'Accesorios', weight: '0.8 lb', date: '2026-02-25', status: 'Entregado' },
-                { id: 'BOX-10296', client: clientName, type: 'Libros', weight: '4.1 lb', date: '2026-02-20', status: 'En Tránsito' },
-            ];
-            const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
-            const enriched = demoPackages.map(pkg => {
-                const currentIdx = statusSteps.indexOf(pkg.status);
-                return {
-                    ...pkg,
-                    desc: pkg.type || 'Paquete',
-                    origin: 'Miami, FL',
-                    history: statusSteps.map((step, idx) => ({
-                        event: step,
-                        date: idx <= currentIdx ? pkg.date : 'Pendiente',
-                        done: idx <= currentIdx,
-                    })),
-                };
-            });
-            setPackages(enriched);
-            setLoading(false);
+            setLoading(false); // cuenta aún sin vincular: estado vacío
         }
     }, [clientName, companyId]);
 
@@ -47,16 +26,15 @@ const ClientPackages = () => {
         const allPackages = await fetchPackages(companyId);
         const myPackages = allPackages; // RLS: el cliente solo recibe sus paquetes
 
-        const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
         const enriched = myPackages.map(pkg => {
-            const currentIdx = statusSteps.indexOf(pkg.status);
+            const currentIdx = PACKAGE_STATUSES.indexOf(pkg.status);
             return {
                 ...pkg,
-                desc: pkg.type || 'Paquete',
+                desc: pkg.description || 'Paquete',
                 origin: 'Miami, FL',
-                history: statusSteps.map((step, idx) => ({
+                history: PACKAGE_STATUSES.map((step, idx) => ({
                     event: step,
-                    date: idx <= currentIdx ? pkg.date : 'Pendiente',
+                    date: idx === 0 ? `Recibido ${pkg.date}` : idx === currentIdx ? 'Estado actual' : idx < currentIdx ? 'Completado' : 'Pendiente',
                     done: idx <= currentIdx,
                 })),
             };
@@ -133,10 +111,7 @@ const ClientPackages = () => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between md:justify-end gap-5 border-t md:border-t-0 border-white/5 pt-4 md:pt-0 min-w-[280px]">
-                            <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${pkg.status === 'Entregado' ? 'bg-gray-800/50 text-gray-400 border-gray-700' :
-                                pkg.status === 'Listo' || pkg.status === 'En Almacén' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                                    'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                }`}>
+                            <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${STATUS_STYLES[pkg.status] || ''}`}>
                                 {pkg.status}
                             </span>
 
@@ -183,7 +158,7 @@ const ClientPackages = () => {
                                 <div>
                                     <label className="text-xs text-gray-500 uppercase tracking-wider font-bold">Estado Actual</label>
                                     <p className="text-xl font-bold text-white flex items-center gap-2 mt-1">
-                                        <span className={`w-2.5 h-2.5 rounded-full ${['Listo', 'En Almacén'].includes(selectedPackage.status) ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]'
+                                        <span className={`w-2.5 h-2.5 rounded-full ${selectedPackage.status === 'Listo para Retiro' ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]'
                                             }`}></span>
                                         {selectedPackage.status}
                                     </p>

@@ -29,11 +29,10 @@ export const AuthProvider = ({ children }) => {
             .single();
 
         if (error) {
+            // Nunca inferir el rol: sin perfil = cliente sin acceso a datos (la RLS manda).
             console.warn('AuthContext → fetchProfile error:', error.message);
-            // Fallback: derive role from email for demo resilience
-            const fallbackRole = authUser.email?.includes('admin') ? 'admin' : 'client';
-            setProfile({ name: authUser.email, role: fallbackRole });
-            setRole(fallbackRole);
+            setProfile({ name: authUser.email });
+            setRole('client');
             return;
         }
 
@@ -42,45 +41,23 @@ export const AuthProvider = ({ children }) => {
     };
 
     // ── Listen to auth state changes ──
+    // INITIAL_SESSION llega al suscribirse (sesión guardada o null). No se puede
+    // await una consulta de Supabase dentro del callback: bloquea el lock de auth
+    // (getSession/consultas se quedan colgadas al recargar). Por eso se difiere.
     useEffect(() => {
-        let didResolve = false;
-
-        // Safety timeout: if Supabase takes > 5s, stop loading anyway
-        const timeout = setTimeout(() => {
-            if (!didResolve) {
-                console.warn('AuthContext → session check timed out, proceeding as unauthenticated');
-                didResolve = true;
-                setLoading(false);
-            }
-        }, 5000);
-
-        // 1. Check existing session on mount
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (didResolve) return; // timeout already fired
-            didResolve = true;
-            clearTimeout(timeout);
+        let active = true;
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             const authUser = session?.user ?? null;
-            setUser(authUser);
-            fetchProfile(authUser).finally(() => setLoading(false));
-        }).catch(() => {
-            if (!didResolve) {
-                didResolve = true;
-                clearTimeout(timeout);
-                setLoading(false);
-            }
-        });
-
-        // 2. Subscribe to future auth events (login, logout, token refresh)
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            async (_event, session) => {
-                const authUser = session?.user ?? null;
+            if (event === 'TOKEN_REFRESHED') return setUser(authUser);
+            setTimeout(async () => {
+                if (!active) return;
                 setUser(authUser);
                 await fetchProfile(authUser);
-            }
-        );
-
+                if (active) setLoading(false);
+            }, 0);
+        });
         return () => {
-            clearTimeout(timeout);
+            active = false;
             subscription.unsubscribe();
         };
     }, []);
@@ -92,26 +69,6 @@ export const AuthProvider = ({ children }) => {
         return data;
     };
 
-    // ── Demo sign in (no Supabase needed) ──
-    const signInDemo = (demoRole) => {
-        const demoUser = {
-            id: `demo-${demoRole}`,
-            email: demoRole === 'admin' ? 'admin@boxexpress.com' : 'cliente@boxexpress.com',
-        };
-        const demoProfile = {
-            id: demoUser.id,
-            name: demoRole === 'admin' ? 'Admin BoxExpress' : 'Cliente Demo',
-            email: demoUser.email,
-            role: demoRole,
-            casillero: 'BEX-1001',
-            phone: '+507 6987-1234',
-        };
-        setUser(demoUser);
-        setProfile(demoProfile);
-        setRole(demoRole);
-        setLoading(false);
-    };
-
     // ── Sign out ──
     const signOut = async () => {
         await supabase.auth.signOut();
@@ -121,7 +78,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, profile, role, loading, signIn, signInDemo, signOut }}>
+        <AuthContext.Provider value={{ user, profile, role, loading, signIn, signOut }}>
             {children}
         </AuthContext.Provider>
     );

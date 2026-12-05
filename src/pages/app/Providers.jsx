@@ -29,12 +29,6 @@ const Providers = () => {
         if (companyId) {
             loadProviders();
         } else {
-            // Demo mode
-            setProviders([
-                { id: 'p1', name: 'SeaFreight Global', type: 'naviera', contact_name: 'Roberto Méndez', phone: '+1 305-555-1234', email: 'info@seafreight.com', status: 'activo' },
-                { id: 'p2', name: 'TransCarga PTY', type: 'transportista', contact_name: 'Luis Herrera', phone: '+507 6555-7890', email: 'ops@transcarga.com', status: 'activo' },
-                { id: 'p3', name: 'Copa Cargo', type: 'aerolinea', contact_name: 'Diana Torres', phone: '+507 6222-3333', email: 'cargo@copa.com', status: 'activo' },
-            ]);
             setLoading(false);
         }
     }, [companyId]);
@@ -48,7 +42,7 @@ const Providers = () => {
 
     const filtered = providers.filter(p => {
         const matchSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            p.contact_name.toLowerCase().includes(searchTerm.toLowerCase());
+            (p.contact_name || '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchType = filterType === 'Todos' || p.type === filterType;
         return matchSearch && matchType;
     });

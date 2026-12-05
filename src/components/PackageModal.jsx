@@ -1,268 +1,120 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, CheckCircle, Loader2, Package, User, Scale, Box, DollarSign, FileText } from 'lucide-react';
-import useScrollLock from '../hooks/useScrollLock';
-import { createPackage, updatePackage } from '../data/supabaseData';
+import React, { useState, useEffect } from 'react';
+import { Package, Loader2 } from 'lucide-react';
+import AdminModal, { Field, inputClass, notifyDataChanged } from './AdminModal';
+import { createPackage, updatePackage, fetchCustomers } from '../data/supabaseData';
 import { useAuth } from '../context/AuthContext';
+import { PACKAGE_STATUSES } from '../config/business';
 
+const empty = { trackingId: '', customerId: '', description: '', weight: '', status: PACKAGE_STATUSES[0] };
+
+// initialData (editar): un paquete de fetchPackages ({ _uuid, id, customer_id, description, weight, status })
 const PackageModal = ({ isOpen, onClose, initialData = null, onSave }) => {
     const { profile } = useAuth();
     const companyId = profile?.company_id;
-    const [formState, setFormState] = useState('idle');
-    const [formData, setFormData] = useState({
-        trackingId: '',
-        client: '',
-        description: '',
-        weight: '',
-        dimensions: '',
-        value: '',
-        status: 'En Almacén'
-    });
-    const modalRef = useRef(null);
-
-    // Custom hook to lock body scroll
-    useScrollLock(isOpen);
+    const [form, setForm] = useState(empty);
+    const [customers, setCustomers] = useState([]);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState(null);
+    const [savedCount, setSavedCount] = useState(0);
+    const isEdit = Boolean(initialData?._uuid);
 
     useEffect(() => {
-        if (isOpen) {
-            if (initialData) {
-                setFormData(initialData);
-            } else {
-                setFormData({
-                    trackingId: '',
-                    client: '',
-                    description: '',
-                    weight: '',
-                    dimensions: '',
-                    value: '',
-                    status: 'En Almacén'
-                });
-            }
-            setTimeout(() => modalRef.current?.querySelector('input')?.focus(), 100);
-        } else {
-            setFormState('idle');
-        }
-    }, [isOpen, initialData]);
+        if (!isOpen) return;
+        setError(null);
+        setSavedCount(0);
+        setForm(isEdit ? {
+            trackingId: initialData.id,
+            customerId: initialData.customer_id || '',
+            description: initialData.description || '',
+            weight: parseFloat(initialData.weight) || '',
+            status: initialData.status,
+        } : empty);
+        if (companyId) fetchCustomers(companyId).then(setCustomers);
+    }, [isOpen, initialData, isEdit, companyId]);
 
-    useEffect(() => {
-        const handleEscape = (e) => {
-            if (e.key === 'Escape') onClose();
-        };
-
-        if (isOpen) {
-            window.addEventListener('keydown', handleEscape);
-        }
-        return () => window.removeEventListener('keydown', handleEscape);
-    }, [isOpen, onClose]);
+    const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setFormState('loading');
-
+        setSaving(true);
+        setError(null);
         try {
-            if (initialData?._uuid) {
-                // Update existing package
+            if (isEdit) {
                 await updatePackage(initialData._uuid, {
-                    status: formData.status,
-                    weight: formData.weight.includes('lb') ? formData.weight : `${formData.weight} lb`,
-                    description: formData.description,
+                    customer_id: form.customerId || null,
+                    description: form.description,
+                    weight: `${form.weight} lb`,
+                    status: form.status,
                 });
             } else {
-                // Create new package
-                await createPackage(companyId, {
-                    trackingId: formData.trackingId,
-                    description: formData.description,
-                    weight: formData.weight,
-                    status: formData.status,
-                });
+                await createPackage(companyId, form);
             }
-
-            setFormState('success');
-            if (onSave) onSave(formData);
+            notifyDataChanged();
+            onSave?.(form);
+            if (isEdit) return onClose();
+            // Registro en serie: deja el formulario listo para el siguiente paquete.
+            setSavedCount(n => n + 1);
+            setForm(f => ({ ...empty, customerId: f.customerId }));
         } catch (err) {
-            console.error('[PackageModal] Error:', err);
-            setFormState('idle');
-            alert('Error al guardar el paquete. Intenta de nuevo.');
+            setError(err.code === '23505'
+                ? 'Ese número de tracking ya está registrado.'
+                : 'No se pudo guardar el paquete. Intenta de nuevo.');
+        } finally {
+            setSaving(false);
         }
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div
-            className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
+        <AdminModal
+            isOpen={isOpen}
+            onClose={onClose}
+            icon={Package}
+            title={isEdit ? `Paquete ${initialData.id}` : 'Registrar paquete'}
+            subtitle={isEdit ? 'Actualiza el estado o los datos del paquete.' : 'Ingreso en bodega de Miami.'}
         >
-            {/* Blocking Overlay */}
-            <div
-                className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
-                onClick={onClose}
-                aria-hidden="true"
-            />
-
-            <div
-                ref={modalRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="package-modal-title"
-                className="relative z-[1001] w-full max-w-lg glass-card rounded-3xl p-8 overflow-hidden animate-in zoom-in-95 duration-200 shadow-xl"
-            >
-                {/* Glow Effects */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-primary/20 rounded-full blur-[60px] pointer-events-none" />
-
-                {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 text-text-muted hover:text-white transition-colors p-2 rounded-full hover:bg-white/5 z-10"
-                >
-                    <X size={20} />
-                </button>
-
-                {/* Content */}
-                {formState === 'success' ? (
-                    <div className="flex flex-col items-center text-center py-8 relative z-10">
-                        <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center text-green-500 mb-4 animate-in zoom-in">
-                            <CheckCircle size={32} />
-                        </div>
-                        <h3 className="text-2xl font-bold text-white mb-2">¡Paquete Registrado!</h3>
-                        <p className="text-text-muted">
-                            El paquete ha sido ingresado al sistema correctamente.
-                        </p>
-                        <div className="mt-8 flex gap-4">
-                            <button
-                                onClick={() => { setFormState('idle'); setFormData({ trackingId: '', client: '', description: '', weight: '', dimensions: '', value: '', status: 'En Almacén' }); }}
-                                className="px-6 py-2 bg-primary hover:bg-primary-glow rounded-full text-white font-medium transition-colors"
-                            >
-                                Registrar Otro
-                            </button>
-                            <button
-                                onClick={onClose}
-                                className="px-6 py-2 bg-white/5 hover:bg-white/10 rounded-full text-white font-medium transition-colors"
-                            >
-                                Cerrar
-                            </button>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="relative z-10">
-                        <h2 id="package-modal-title" className="text-2xl font-bold text-white mb-2 relative flex items-center gap-2">
-                            <Package className="text-primary" /> {initialData ? 'Editar Paquete' : 'Registrar Paquete'}
-                        </h2>
-                        <p className="text-text-muted mb-6">
-                            {initialData ? 'Modifica los detalles del paquete existente.' : 'Ingresa los detalles del nuevo paquete recibido.'}
-                        </p>
-
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-sm font-medium text-text-muted ml-1">Tracking ID</label>
-                                    <div className="relative">
-                                        <Package size={16} className="absolute left-3 top-3.5 text-white/30" />
-                                        <input
-                                            required
-                                            value={formData.trackingId}
-                                            onChange={(e) => setFormData({ ...formData, trackingId: e.target.value })}
-                                            className="w-full bg-surface/50 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-mono uppercase"
-                                            placeholder="BOX-XXXXX"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-sm font-medium text-text-muted ml-1">Casillero</label>
-                                    <div className="relative">
-                                        <User size={16} className="absolute left-3 top-3.5 text-white/30" />
-                                        <input
-                                            required
-                                            value={formData.client}
-                                            onChange={(e) => setFormData({ ...formData, client: e.target.value })}
-                                            className="w-full bg-surface/50 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-mono uppercase"
-                                            placeholder="PTY-XXXXX"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="space-y-1">
-                                <label className="text-sm font-medium text-text-muted ml-1">Descripción</label>
-                                <div className="relative">
-                                    <FileText size={16} className="absolute left-3 top-3.5 text-white/30" />
-                                    <input
-                                        required
-                                        value={formData.description}
-                                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                        className="w-full bg-surface/50 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                                        placeholder="Ej. Zapatos Nike, Laptop Dell..."
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-sm font-medium text-text-muted ml-1">Peso (Lb)</label>
-                                    <div className="relative">
-                                        <Scale size={16} className="absolute left-3 top-3.5 text-white/30" />
-                                        <input
-                                            type="number"
-                                            step="1"
-                                            min="0"
-                                            required
-                                            value={formData.weight}
-                                            onChange={(e) => {
-                                                const w = e.target.value.replace(/[^0-9]/g, '');
-                                                const val = w ? (parseInt(w) * 2.50).toFixed(2) : '';
-                                                setFormData({ ...formData, weight: w, value: val });
-                                            }}
-                                            className="w-full bg-surface/50 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                                            placeholder="0"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-sm font-medium text-text-muted ml-1">Dimensiones</label>
-                                    <div className="relative">
-                                        <Box size={16} className="absolute left-3 top-3.5 text-white/30" />
-                                        <input
-                                            value={formData.dimensions}
-                                            onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
-                                            className="w-full bg-surface/50 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                                            placeholder="LxWxH"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-sm font-medium text-text-muted ml-1">Valor ($)</label>
-                                    <div className="relative">
-                                        <DollarSign size={16} className="absolute left-3 top-3.5 text-white/30" />
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            value={formData.value}
-                                            onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                                            className="w-full bg-surface/50 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                                            placeholder="0.00"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-
-
-                            <div className="pt-2">
-                                <button
-                                    type="submit"
-                                    disabled={formState === 'loading'}
-                                    className="w-full px-4 py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-[0_0_20px_rgba(47,123,255,0.3)] hover:shadow-[0_0_30px_rgba(47,123,255,0.5)] transition-all flex items-center justify-center gap-2"
-                                >
-                                    {formState === 'loading' ? (
-                                        <Loader2 className="animate-spin w-5 h-5" />
-                                    ) : (
-                                        initialData ? 'Guardar Cambios' : 'Guardar Paquete'
-                                    )}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+                {savedCount > 0 && (
+                    <p role="status" className="text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-2.5">
+                        {savedCount === 1 ? 'Paquete guardado.' : `${savedCount} paquetes guardados.`} Puedes registrar el siguiente.
+                    </p>
                 )}
-            </div>
-        </div>
+                {error && <p role="alert" className="text-sm text-danger bg-danger/10 border border-danger/20 rounded-xl px-4 py-2.5">{error}</p>}
+
+                <Field label="Número de tracking" htmlFor="pkg-tracking">
+                    <input id="pkg-tracking" required disabled={isEdit} autoFocus={!isEdit} value={form.trackingId} onChange={set('trackingId')}
+                        className={`${inputClass} font-mono uppercase disabled:opacity-60`} placeholder="1Z999AA10123456784" />
+                </Field>
+
+                <Field label="Cliente / casillero" htmlFor="pkg-customer" hint={customers.length === 0 ? 'Aún no hay clientes. Se crean solos cuando se registran en el sitio.' : null}>
+                    <select id="pkg-customer" required value={form.customerId} onChange={set('customerId')} className={inputClass}>
+                        <option value="" disabled>Selecciona un cliente…</option>
+                        {customers.map(c => (
+                            <option key={c.id} value={c.id}>{c.locker_id ? `${c.locker_id} · ` : ''}{c.name}</option>
+                        ))}
+                    </select>
+                </Field>
+
+                <Field label="Contenido" htmlFor="pkg-description">
+                    <input id="pkg-description" required value={form.description} onChange={set('description')} className={inputClass} placeholder="Ej. Zapatos Nike, laptop…" />
+                </Field>
+
+                <div className="grid grid-cols-2 gap-4">
+                    <Field label="Peso (lb)" htmlFor="pkg-weight">
+                        <input id="pkg-weight" type="number" step="0.1" min="0.1" required value={form.weight} onChange={set('weight')} className={inputClass} placeholder="0.0" />
+                    </Field>
+                    <Field label="Estado" htmlFor="pkg-status">
+                        <select id="pkg-status" value={form.status} onChange={set('status')} className={inputClass}>
+                            {PACKAGE_STATUSES.map(s => <option key={s}>{s}</option>)}
+                        </select>
+                    </Field>
+                </div>
+
+                <button type="submit" disabled={saving}
+                    className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60">
+                    {saving ? <Loader2 className="animate-spin" size={18} /> : isEdit ? 'Guardar cambios' : 'Guardar paquete'}
+                </button>
+            </form>
+        </AdminModal>
     );
 };
 

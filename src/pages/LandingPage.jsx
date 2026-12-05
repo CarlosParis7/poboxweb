@@ -7,7 +7,6 @@ import Tracking from '../components/Tracking';
 import Contact from '../components/Contact';
 import CallToAction from '../components/CallToAction';
 import AuthModal from '../components/Modal';
-import DemoModal from '../components/DemoModal';
 
 
 import HowItWorks from '../components/HowItWorks';
@@ -18,14 +17,12 @@ import Pricing from '../components/Pricing';
 import Footer from '../components/Footer';
 
 const LandingPage = () => {
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+    // /#registro abre el registro directo (enlace desde el login).
+    const [isModalOpen, setIsModalOpen] = useState(() => window.location.hash === '#registro');
 
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
 
-    const handleOpenDemoModal = () => setIsDemoModalOpen(true);
-    const handleCloseDemoModal = () => setIsDemoModalOpen(false);
 
     return (
         <div className="min-h-screen bg-background text-text-main font-sans selection:bg-primary/30 relative overflow-x-hidden">
@@ -48,14 +45,14 @@ const LandingPage = () => {
                 }}
             />
 
-            <Header onOpenModal={handleOpenModal} onOpenDemoModal={handleOpenDemoModal} />
+            <Header onOpenModal={handleOpenModal} />
 
             <main className="relative z-10">
                 <Hero onOpenModal={handleOpenModal} />
                 <BrandMarquee />
                 <HowItWorks onOpenModal={handleOpenModal} />
                 <MiamiAddressCard onOpenModal={handleOpenModal} />
-                <Services onOpenDemoModal={handleOpenDemoModal} onOpenModal={handleOpenModal} />
+                <Services onOpenModal={handleOpenModal} />
                 <Tracking />
                 <Pricing onOpenModal={handleOpenModal} />
                 <Contact />
@@ -65,7 +62,6 @@ const LandingPage = () => {
             <Footer />
 
             <AuthModal isOpen={isModalOpen} onClose={handleCloseModal} />
-            <DemoModal isOpen={isDemoModalOpen} onClose={handleCloseDemoModal} />
         </div>
     );
 };

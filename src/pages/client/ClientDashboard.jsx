@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Package, Truck, AlertCircle, Search, ArrowRight, Clock, ChevronRight, Loader2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { fetchPackages, fetchInvoices } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
+import { STATUS_STYLES } from '../../config/business';
 
 const ClientDashboard = () => {
     const { profile } = useAuth();
@@ -11,6 +12,12 @@ const ClientDashboard = () => {
     const [clientPackages, setClientPackages] = useState([]);
     const [clientInvoices, setClientInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+    const handleTrack = (e) => {
+        e.preventDefault();
+        const q = new FormData(e.currentTarget).get('q')?.trim();
+        navigate(q ? `/client/packages?q=${encodeURIComponent(q)}` : '/client/packages');
+    };
 
     useEffect(() => {
         if (companyId) {
@@ -18,24 +25,13 @@ const ClientDashboard = () => {
                 .then(([pkgs, invs]) => { setClientPackages(pkgs); setClientInvoices(invs); })
                 .finally(() => setLoading(false));
         } else {
-            // Demo mode — use mock data
-            setClientPackages([
-                { id: 'BOX-10293', client: clientName, type: 'Electrónica', weight: '3.2 lb', date: '2026-03-01', status: 'En Tránsito' },
-                { id: 'BOX-10294', client: clientName, type: 'Ropa', weight: '1.5 lb', date: '2026-02-28', status: 'En Almacén' },
-                { id: 'BOX-10295', client: clientName, type: 'Accesorios', weight: '0.8 lb', date: '2026-02-25', status: 'Entregado' },
-                { id: 'BOX-10296', client: clientName, type: 'Libros', weight: '4.1 lb', date: '2026-02-20', status: 'En Tránsito' },
-            ]);
-            setClientInvoices([
-                { id: 'INV-001', client: clientName, amount: '$25.00', status: 'Pendiente' },
-                { id: 'INV-002', client: clientName, amount: '$18.50', status: 'Pagada' },
-            ]);
-            setLoading(false);
+            setLoading(false); // cuenta aún sin vincular: estado vacío
         }
     }, [companyId]);
 
     // KPI Calcs
     const inTransit = clientPackages.filter(p => p.status === 'En Tránsito').length;
-    const ready = clientPackages.filter(p => p.status === 'En Almacén' || p.status === 'Listo').length;
+    const ready = clientPackages.filter(p => p.status === 'Listo para Retiro').length;
     const pendingInvoices = clientInvoices.filter(i => i.status === 'Pendiente').length;
 
     const stats = [
@@ -71,16 +67,7 @@ const ClientDashboard = () => {
         }
     ];
 
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'En Tránsito': return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
-            case 'En Almacén':
-            case 'Listo': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-            case 'Entregado': return 'bg-purple-500/10 text-purple-400 border-purple-500/20';
-            case 'Pendiente Pago': return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-            default: return 'bg-gray-800 text-gray-400 border-gray-700';
-        }
-    };
+    const getStatusColor = (status) => STATUS_STYLES[status] || '';
 
     if (loading) {
         return (
@@ -96,29 +83,31 @@ const ClientDashboard = () => {
             <div className="flex flex-col md:flex-row gap-6 md:items-end justify-between">
                 <div>
                     <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Hola, {clientName}</h1>
-                    <p className="text-gray-400">Resumen operativo de tu cuenta corporativa.</p>
+                    <p className="text-gray-400">Así van tus paquetes{profile?.locker_id ? <> · Casillero <span className="font-mono text-white/80">{profile.locker_id}</span></> : null}.</p>
                 </div>
             </div>
 
             {/* Tracking Search - High Visibility */}
             <div className="bg-[#0f1623] border border-white/5 p-1 rounded-2xl shadow-2xl relative overflow-hidden group">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <div className="relative flex items-center">
+                <form onSubmit={handleTrack} role="search" className="relative flex items-center">
                     <div className="pl-6 text-gray-500">
                         <Search size={22} />
                     </div>
                     <input
-                        type="text"
-                        placeholder="Ingresa tu Tracking ID (ej. BOX-10293)"
+                        type="search"
+                        name="q"
+                        aria-label="Número de tracking"
+                        placeholder="Busca por número de tracking"
                         className="w-full bg-transparent border-none px-6 py-5 text-lg text-white placeholder-gray-500 focus:outline-none focus:ring-0 font-medium"
                     />
-                    <button className="hidden md:flex items-center gap-2 m-2 px-8 py-3 bg-primary hover:bg-primary-glow text-white rounded-xl font-semibold transition-all shadow-lg shadow-primary/20">
+                    <button type="submit" className="hidden md:flex items-center gap-2 m-2 px-8 py-3 bg-primary hover:bg-primary-glow text-white rounded-xl font-semibold transition-all shadow-lg shadow-primary/20">
                         Rastrear
                     </button>
-                    <button className="md:hidden m-2 p-3 bg-primary text-white rounded-xl">
+                    <button type="submit" aria-label="Rastrear" className="md:hidden m-2 p-3 bg-primary text-white rounded-xl">
                         <ArrowRight size={20} />
                     </button>
-                </div>
+                </form>
             </div>
 
             {/* KPIs */}
