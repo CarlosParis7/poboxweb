@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Valores por defecto: proyecto "boxexpress". La anon key es pública por diseño
+// (viaja al navegador igual); los datos los protege la RLS de supabase/schema.sql.
+// Las variables VITE_* de Vercel o .env, si existen, tienen prioridad.
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://ymexpgveqblfbmouojhl.supabase.co';
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ||
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZXhwZ3ZlcWJsZmJtb3VvamhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTM5NTEsImV4cCI6MjExMjA2OTk1MX0.vtSxCS6AshFjFA41I8ExDjWjZNyyaYu_7PITLnZT5D4';
 
 // Flag the rest of the app can read to know whether real auth/data is available.
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
