@@ -24,6 +24,7 @@ const Login = React.lazy(() => import('./pages/auth/Login'));
 // App (Admin) Pages
 const DashboardHome = React.lazy(() => import('./pages/app/DashboardHome'));
 const Packages = React.lazy(() => import('./pages/app/Packages'));
+const Reception = React.lazy(() => import('./pages/app/Reception'));
 const Customers = React.lazy(() => import('./pages/app/Customers'));
 const CustomerProfile = React.lazy(() => import('./pages/app/CustomerProfile'));
 const Invoices = React.lazy(() => import('./pages/app/Invoices'));
@@ -55,6 +56,7 @@ function App() {
                                 <Route index element={<Navigate to="/app/dashboard" replace />} />
                                 <Route path="dashboard" element={<DashboardHome />} />
                                 <Route path="packages" element={<Packages />} />
+                                <Route path="reception" element={<Reception />} />
                                 <Route path="customers" element={<Customers />} />
                                 <Route path="customers/:id" element={<CustomerProfile />} />
                                 <Route path="invoices" element={<Invoices />} />

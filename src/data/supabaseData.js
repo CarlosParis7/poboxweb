@@ -50,6 +50,16 @@ export async function createPackage(companyId, pkg) {
     return data;
 }
 
+export async function findPackageByTracking(tracking) {
+    const { data, error } = await supabase
+        .from('packages')
+        .select('id, status, created_at, customers(name, locker_id)')
+        .eq('tracking_number', tracking)
+        .maybeSingle();
+    if (error) throw error;
+    return data;
+}
+
 export async function updatePackage(uuid, updates) {
     const { data, error } = await supabase
         .from('packages')

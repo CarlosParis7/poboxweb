@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, Users, FileText, LogOut, X, Building2 } from 'lucide-react';
+import { LayoutDashboard, Package, Users, FileText, LogOut, X, Building2, ScanBarcode } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BRAND } from '../config/business';
 
@@ -19,6 +19,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
     const links = [
         { to: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+        { to: "/app/reception", icon: ScanBarcode, label: "Recepción" },
         { to: "/app/packages", icon: Package, label: "Paquetes" },
         { to: "/app/customers", icon: Users, label: "Clientes" },
         { to: "/app/invoices", icon: FileText, label: "Facturas" },
