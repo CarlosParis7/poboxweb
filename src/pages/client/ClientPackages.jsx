@@ -45,7 +45,7 @@ const ClientPackages = () => {
     const loadData = async () => {
         setLoading(true);
         const allPackages = await fetchPackages(companyId);
-        const myPackages = allPackages.filter(p => p.client === clientName);
+        const myPackages = allPackages; // RLS: el cliente solo recibe sus paquetes
 
         const statusSteps = ['En Almacén', 'Procesado', 'En Tránsito', 'Aduanas', 'Entregado'];
         const enriched = myPackages.map(pkg => {

@@ -15,6 +15,9 @@ if (!isSupabaseConfigured) {
     );
 }
 
+// Leído antes de createClient(), que limpia el hash de la URL al procesar el enlace.
+export const isRecoveryLink = window.location.hash.includes('type=recovery');
+
 // Fall back to harmless placeholder values so createClient() doesn't throw at import time.
 // Any real network call will simply fail gracefully (handled by the data layer / AuthContext).
 export const supabase = createClient(

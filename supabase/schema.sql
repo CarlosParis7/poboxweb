@@ -270,3 +270,60 @@ create policy operation_logs_insert on public.operation_logs for insert to authe
 
 -- ─── Empresa inicial ─────────────────────────────────────────
 insert into public.companies (name) values ('BoxExpress');
+
+-- ─── Vincular cliente al confirmar su correo ─────────────────
+-- Registro desde la landing: crea su ficha de cliente con casillero MIA-XXXX.
+-- Si el admin ya lo había creado con ese correo, lo vincula a esa ficha.
+create sequence public.locker_seq start 1001;
+
+create function public.link_customer()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare
+  c public.customers;
+begin
+  -- Solo al confirmar el correo por primera vez (prueba que el email es suyo).
+  if new.email_confirmed_at is null
+     or (tg_op = 'UPDATE' and old.email_confirmed_at is not null) then
+    return new;
+  end if;
+  -- Admins y perfiles ya vinculados no se tocan.
+  if exists (select 1 from public.users u
+             where u.id = new.id and (u.customer_id is not null or u.role = 'admin')) then
+    return new;
+  end if;
+
+  -- ¿El admin ya lo había registrado con ese correo?
+  select * into c from public.customers
+   where lower(email) = lower(new.email) order by created_at limit 1;
+
+  if not found then
+    -- ponytail: una sola empresa (single-tenant); con varias, elegir por dominio/slug.
+    insert into public.customers (company_id, name, email, phone)
+    select co.id,
+           coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)),
+           new.email,
+           new.raw_user_meta_data->>'phone'
+      from public.companies co order by co.created_at limit 1
+    returning * into c;
+  end if;
+
+  if c.locker_id is null then
+    update public.customers set locker_id = 'MIA-' || nextval('public.locker_seq')
+     where id = c.id returning * into c;
+  end if;
+
+  update public.users
+     set company_id = c.company_id, customer_id = c.id,
+         name = c.name, phone = c.phone, locker_id = c.locker_id
+   where id = new.id;
+  return new;
+end;
+$$;
+
+revoke execute on function public.link_customer() from public, anon, authenticated;
+
+-- Nombre > 'on_auth_user_created' para correr después de crear el perfil.
+create trigger on_auth_user_link
+  after insert or update of email_confirmed_at on auth.users
+  for each row execute function public.link_customer();

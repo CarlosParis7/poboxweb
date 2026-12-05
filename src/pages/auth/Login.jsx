@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Lock, Mail, ArrowRight, Loader2, AlertTriangle, CheckCircle, Eye, EyeOff, LayoutDashboard, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../config/supabase';
+import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BeamsBackground } from '../../components/BeamsBackground';
 
@@ -25,8 +25,10 @@ const Login = () => {
     const [error, setError] = useState(null);
     const [resetSent, setResetSent] = useState(false);
     const [resetLoading, setResetLoading] = useState(false);
+    // Llegó desde el enlace de "¿Olvidaste tu contraseña?": pedir la nueva.
+    const [recovering, setRecovering] = useState(isRecoveryLink);
 
-    if (user && role) {
+    if (user && role && !recovering) {
         const dest = role === 'admin' ? '/app/dashboard' : '/client/dashboard';
         navigate(dest, { replace: true });
     }
@@ -34,8 +36,18 @@ const Login = () => {
     const handleLogin = async (e) => {
         e.preventDefault();
         setError(null);
+        if (recovering && password.length < 8) {
+            setError('La contraseña debe tener al menos 8 caracteres.');
+            return;
+        }
         setIsLoading(true);
         try {
+            if (recovering) {
+                const { error: updateError } = await supabase.auth.updateUser({ password });
+                if (updateError) throw updateError;
+                setRecovering(false);
+                return;
+            }
             await signIn(email, password);
             const from = location.state?.from?.pathname;
             if (from) navigate(from, { replace: true });
@@ -108,7 +120,7 @@ const Login = () => {
                             BoxExpress
                         </h1>
                         <p className="text-text-faint text-sm">
-                            Ingresa para gestionar tus envíos.
+                            {recovering ? 'Elige tu nueva contraseña.' : 'Ingresa para gestionar tus envíos.'}
                         </p>
                     </div>
 
@@ -145,7 +157,7 @@ const Login = () => {
                     {/* Form */}
                     <form onSubmit={handleLogin} className="space-y-4">
                         {/* Email */}
-                        <div className="space-y-1.5">
+                        {!recovering && <div className="space-y-1.5">
                             <label htmlFor="login-email" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50">
                                 Correo electrónico
                             </label>
@@ -162,22 +174,22 @@ const Login = () => {
                                     className={inputClass}
                                 />
                             </div>
-                        </div>
+                        </div>}
 
                         {/* Password */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
                                 <label htmlFor="login-password" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50">
-                                    Contraseña
+                                    {recovering ? 'Nueva contraseña' : 'Contraseña'}
                                 </label>
-                                <button
+                                {!recovering && <button
                                     type="button"
                                     onClick={handleResetPassword}
                                     disabled={resetLoading}
                                     className="text-[12px] text-white/30 hover:text-accent transition-colors duration-200 cursor-pointer"
                                 >
                                     {resetLoading ? 'Enviando...' : '¿Olvidaste tu contraseña?'}
-                                </button>
+                                </button>}
                             </div>
                             <div className="relative">
                                 <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
@@ -188,7 +200,7 @@ const Login = () => {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="••••••••"
-                                    autoComplete="current-password"
+                                    autoComplete={recovering ? 'new-password' : 'current-password'}
                                     className={`${inputClass} pr-11`}
                                 />
                                 <button
@@ -218,7 +230,7 @@ const Login = () => {
                                 </span>
                             ) : (
                                 <>
-                                    Ingresar
+                                    {recovering ? 'Guardar contraseña' : 'Ingresar'}
                                     <ArrowRight size={15} />
                                 </>
                             )}
@@ -226,7 +238,7 @@ const Login = () => {
                     </form>
 
                     {/* Demo access */}
-                    <div className="mt-7 pt-6 border-t border-white/[0.06]">
+                    {!recovering && <div className="mt-7 pt-6 border-t border-white/[0.06]">
                         <p className="text-[11px] text-white/30 text-center mb-3">Acceso de demostración</p>
                         <div className="grid grid-cols-2 gap-2.5">
                             <motion.button
@@ -252,7 +264,7 @@ const Login = () => {
                                 Cliente
                             </motion.button>
                         </div>
-                    </div>
+                    </div>}
                 </div>
 
                 {/* Below card note */}

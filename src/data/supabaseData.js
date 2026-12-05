@@ -94,7 +94,7 @@ export async function createCustomer(companyId, customer) {
 export async function fetchInvoices(companyId) {
     const { data, error } = await supabase
         .from('invoices')
-        .select('*, customers(name)')
+        .select('*, customers(name), invoice_items(description, amount)')
         .eq('company_id', companyId)
         .order('created_at', { ascending: false });
 
@@ -108,6 +108,7 @@ export async function fetchInvoices(companyId) {
         amount: `$${Number(inv.amount).toFixed(2)}`,
         amount_raw: inv.amount,
         status: inv.status,
+        items: (inv.invoice_items || []).map(i => ({ desc: i.description, val: Number(i.amount) })),
     }));
 }
 

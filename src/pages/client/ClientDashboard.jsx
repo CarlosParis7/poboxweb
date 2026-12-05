@@ -14,7 +14,9 @@ const ClientDashboard = () => {
 
     useEffect(() => {
         if (companyId) {
-            loadData();
+            Promise.all([fetchPackages(companyId), fetchInvoices(companyId)])
+                .then(([pkgs, invs]) => { setClientPackages(pkgs); setClientInvoices(invs); })
+                .finally(() => setLoading(false));
         } else {
             // Demo mode — use mock data
             setClientPackages([

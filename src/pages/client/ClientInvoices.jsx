@@ -38,18 +38,8 @@ const ClientInvoices = () => {
     const loadData = async () => {
         setLoading(true);
         const allInvoices = await fetchInvoices(companyId);
-        const myInvoices = allInvoices.filter(i => i.client === clientName);
-
-        const invoicesWithItems = myInvoices.map(inv => ({
-            ...inv,
-            items: [
-                { desc: 'Servicio de Flete Internacional', val: Number(inv.amount_raw) * 0.8 },
-                { desc: 'Gestión Aduanal', val: Number(inv.amount_raw) * 0.15 },
-                { desc: 'Seguro de Carga', val: Number(inv.amount_raw) * 0.05 },
-            ]
-        }));
-
-        setClientInvoices(invoicesWithItems);
+        // RLS: el cliente solo recibe sus facturas, con sus líneas reales.
+        setClientInvoices(allInvoices);
         setLoading(false);
     };
 
