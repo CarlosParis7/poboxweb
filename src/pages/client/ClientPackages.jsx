@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock, ChevronRight, Info, Loader2 } from 'lucide-react';
+import { Search, Box, MapPin, Calendar, Scale, X, CheckCircle, Clock, ChevronRight, Info, Loader2 } from 'lucide-react';
 import { fetchPackages } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
-import { PACKAGE_STATUSES, STATUS_STYLES } from '../../config/business';
+import { PACKAGE_STATUSES, STATUS_STYLES, whatsappUrl } from '../../config/business';
 
 const ClientPackages = () => {
     const { profile } = useAuth();
@@ -12,6 +12,7 @@ const ClientPackages = () => {
     const [loading, setLoading] = useState(true);
     const [selectedPackage, setSelectedPackage] = useState(null);
     const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
+    const [statusFilter, setStatusFilter] = useState(() => ({ transit: 'En Tránsito', ready: 'Listo para Retiro' })[new URLSearchParams(window.location.search).get('filter')] || '');
 
     useEffect(() => {
         if (companyId) {
@@ -44,9 +45,10 @@ const ClientPackages = () => {
         setLoading(false);
     };
 
+    const q = searchTerm.trim().toLowerCase();
     const filtered = packages.filter(pkg =>
-        pkg.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        pkg.desc?.toLowerCase().includes(searchTerm.toLowerCase())
+        (!statusFilter || pkg.status === statusFilter) &&
+        (!q || pkg.id?.toLowerCase().includes(q) || pkg.desc?.toLowerCase().includes(q))
     );
 
     if (loading) {
@@ -72,14 +74,16 @@ const ClientPackages = () => {
                             type="text"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="Buscar por Tracking, tienda o contenido"
+                            placeholder="Buscar por tracking o contenido"
+                            aria-label="Buscar paquetes"
                             className="w-full bg-[#0f1623] border border-white/10 rounded-xl pl-12 pr-4 py-2.5 text-white text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 focus:bg-white/[0.02] transition-all placeholder-gray-600"
                         />
                     </div>
-                    <button className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0f1623] hover:bg-white/5 text-white border border-white/10 transition-colors text-sm font-medium">
-                        <Filter size={16} />
-                        <span>Filtrar</span>
-                    </button>
+                    <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filtrar por estado"
+                        className="px-4 py-2.5 rounded-xl bg-[#0f1623] text-white border border-white/10 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50">
+                        <option value="">Todos los estados</option>
+                        {PACKAGE_STATUSES.map(st => <option key={st}>{st}</option>)}
+                    </select>
                 </div>
             </div>
 
@@ -87,7 +91,7 @@ const ClientPackages = () => {
             <div className="grid gap-4">
                 {filtered.length === 0 ? (
                     <div className="p-12 text-center text-gray-500 border border-dashed border-white/10 rounded-2xl">
-                        {searchTerm ? 'No se encontraron paquetes con ese criterio.' : 'No tienes paquetes registrados.'}
+                        {packages.length ? 'Ningún paquete coincide con la búsqueda.' : 'Aún no tienes paquetes. Cuando compres usando tu dirección de Miami, aparecerán aquí al llegar a la bodega.'}
                     </div>
                 ) : filtered.map((pkg) => (
                     <div
@@ -132,8 +136,8 @@ const ClientPackages = () => {
                         <Info size={20} />
                     </div>
                     <div>
-                        <h4 className="text-white font-bold text-sm">💡 Tip de Ahorro</h4>
-                        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">Consolida varios paquetes en un solo envío para reducir costos de logística. <span className="text-primary hover:underline cursor-pointer">Aprender más</span></p>
+                        <h4 className="text-white font-bold text-sm">Tip de ahorro</h4>
+                        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">Consolida varios paquetes en un solo envío para reducir costos de logística. <a href={whatsappUrl('Hola, quiero consolidar varios paquetes.')} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Pídelo por WhatsApp</a></p>
                     </div>
                 </div>
             </div>

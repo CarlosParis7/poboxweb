@@ -43,7 +43,7 @@ const PortalPreview = () => (
 const ease = [0.22, 1, 0.36, 1];
 
 const Hero = ({ onOpenModal }) => (
-    <section id="inicio" className="relative min-h-[88vh] flex flex-col justify-center pt-24 pb-12 md:pt-28 md:pb-20 overflow-hidden">
+    <section id="inicio" className="relative lg:min-h-[88vh] flex flex-col justify-center pt-24 pb-12 md:pt-28 md:pb-20 overflow-hidden">
 
         {/* Hero background extras */}
         <div className="absolute inset-0 z-0" aria-hidden="true">
@@ -63,7 +63,7 @@ const Hero = ({ onOpenModal }) => (
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
 
                 {/* Left: Content */}
-                <div className="flex flex-col items-start gap-6 md:gap-8 order-2 lg:order-1">
+                <div className="flex flex-col items-start gap-6 md:gap-8">
 
                     {/* Live flight badge */}
                     <motion.div
@@ -170,7 +170,7 @@ const Hero = ({ onOpenModal }) => (
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.7, ease, delay: 0.15 }}
-                    className="relative order-1 lg:order-2 flex items-center justify-center lg:justify-end py-6"
+                    className="relative flex items-center justify-center lg:justify-end py-6"
                 >
                     <PortalPreview />
                 </motion.div>

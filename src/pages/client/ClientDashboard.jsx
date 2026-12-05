@@ -46,14 +46,14 @@ const ClientDashboard = () => {
             action: null
         },
         {
-            label: "Listos en Almacén",
+            label: "Listos para retirar",
             value: ready,
             icon: Package,
             color: "text-emerald-400",
             bg: "bg-emerald-400/10",
             border: "border-emerald-400/20",
             link: "/client/packages?filter=ready",
-            action: "Ver instrucciones"
+            action: "Ver cuáles"
         },
         {
             label: "Facturas Pendientes",
@@ -158,43 +158,43 @@ const ClientDashboard = () => {
 
                 <div className="divide-y divide-white/5">
                     {clientPackages.slice(0, 5).map((pkg, idx) => (
-                        <div key={idx} className="group flex flex-col md:flex-row md:items-center justify-between p-5 hover:bg-white/[0.02] transition-colors gap-4 cursor-pointer">
+                        <Link key={idx} to={`/client/packages?q=${encodeURIComponent(pkg.id)}`} className="group flex flex-col md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_80px_110px_150px] md:items-center p-5 hover:bg-white/[0.02] transition-colors gap-4">
                             {/* Icon & ID */}
-                            <div className="flex items-center gap-4 min-w-[200px]">
+                            <div className="flex items-center gap-4 min-w-0">
                                 <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 group-hover:bg-primary/20 group-hover:text-primary transition-colors">
                                     <Package size={18} />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Tracking ID</p>
-                                    <p className="text-sm font-mono text-white group-hover:text-primary transition-colors">{pkg.id}</p>
+                                    <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Tracking</p>
+                                    <p className="text-sm font-mono text-white group-hover:text-primary transition-colors truncate">{pkg.id}</p>
                                 </div>
                             </div>
 
                             {/* Description */}
-                            <div className="flex-1 min-w-[200px]">
-                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Contenido / Tipo</p>
-                                <p className="text-sm text-gray-300 font-medium">{pkg.type}</p>
+                            <div className="min-w-0">
+                                <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Contenido</p>
+                                <p className="text-sm text-gray-300 font-medium truncate">{pkg.description || 'Paquete'}</p>
                             </div>
 
                             {/* Origin */}
-                            <div className="min-w-[120px] hidden md:block">
+                            <div className="hidden md:block">
                                 <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Peso</p>
                                 <p className="text-sm text-gray-300">{pkg.weight}</p>
                             </div>
 
                             {/* Date */}
-                            <div className="min-w-[120px] hidden md:block">
+                            <div className="hidden md:block">
                                 <p className="text-xs text-gray-500 uppercase font-bold tracking-wider mb-0.5">Fecha</p>
                                 <p className="text-sm text-gray-300">{pkg.date}</p>
                             </div>
 
                             {/* Status Endpoint */}
-                            <div className="min-w-[140px] flex justify-end">
+                            <div className="flex md:justify-end">
                                 <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${getStatusColor(pkg.status)}`}>
                                     {pkg.status}
                                 </span>
                             </div>
-                        </div>
+                        </Link>
                     ))}
                 </div>
                 {clientPackages.length === 0 && (

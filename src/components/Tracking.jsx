@@ -48,9 +48,9 @@ const Tracking = () => {
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted text-xs font-bold tracking-wider uppercase mb-4">
                         Portal de Rastreo
                     </div>
-                    <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4" style={{ letterSpacing: '-0.02em' }}>Rastrea tu envío en tiempo real</h2>
+                    <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4" style={{ letterSpacing: '-0.02em' }}>Rastrea tu paquete</h2>
                     <p className="text-text-muted text-lg max-w-2xl mx-auto">
-                        Consulta el estado de tu paquete de forma rápida y segura usando tu número de guía.
+                        Escribe el número de tracking que te dio la tienda y mira en qué etapa va.
                     </p>
                 </div>
 
@@ -59,8 +59,8 @@ const Tracking = () => {
                     <input
                         type="text"
                         aria-label="Número de tracking"
-                        placeholder="Número de tracking (ej: 1Z999AA10123456784)"
-                        className="flex-1 bg-transparent border-none text-white px-4 py-2 md:px-6 md:py-3 focus:outline-none placeholder-white/30 text-sm md:text-lg uppercase w-full"
+                        placeholder="Número de tracking"
+                        className="flex-1 bg-transparent border-none text-white px-4 py-2 md:px-6 md:py-3 focus:outline-none placeholder-white/30 placeholder:normal-case text-sm md:text-lg uppercase w-full"
                         value={trackingId}
                         onChange={(e) => setTrackingId(e.target.value)}
                     />

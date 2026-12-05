@@ -41,7 +41,7 @@ const Customers = () => {
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" size={18} aria-hidden="true" />
                 <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Buscar clientes"
-                    placeholder="Buscar por nombre, casillero, correo o teléfono…"
+                    placeholder="Buscar cliente o casillero…"
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/40" />
             </div>
 
@@ -56,7 +56,7 @@ const Customers = () => {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
+                        <table className="w-full text-left text-sm whitespace-nowrap">
                             <thead>
                                 <tr className="bg-white/[0.03] border-b border-white/10 text-text-muted text-xs uppercase tracking-wider">
                                     <th className="py-3.5 px-5 font-semibold">Casillero</th>

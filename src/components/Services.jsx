@@ -1,10 +1,10 @@
 import React from 'react';
-import { Plane, Ship, Package, Briefcase, RefreshCw, Shield, ArrowRight } from 'lucide-react';
+import { Plane, Ship, Package, Briefcase, RefreshCw, Shield } from 'lucide-react';
 
 const Services = ({ onOpenModal }) => {
     const services = [
         { icon: Package, title: "Casillero Gratis", desc: "Tu dirección física en Miami sin costo de apertura ni mensualidades." },
-        { icon: Plane, title: "Envíos Aéreos Express", desc: "Vuelos diarios. Recibe tus compras en Panamá en 24-48 horas." },
+        { icon: Plane, title: "Envíos Aéreos Express", desc: "Vuelos diarios. Recibe tus compras en Panamá en 2 a 3 días." },
         { icon: Ship, title: "Carga Marítima", desc: "La mejor opción para traer artículos grandes, pesados o muebles." },
         { icon: Briefcase, title: "Consolidación de Paquetes", desc: "Juntamos varias compras en un solo envío para que ahorres dinero." },
         { icon: RefreshCw, title: "Reempaque Gratis", desc: "Protegemos mejor tus productos si la caja original es muy frágil." },
@@ -25,18 +25,12 @@ const Services = ({ onOpenModal }) => {
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-10 md:mb-16 max-w-7xl mx-auto">
                     {services.map((service, idx) => (
-                        <div key={idx} className="glass-card p-6 md:p-8 rounded-3xl group hover:-translate-y-2 transition-transform duration-300 border border-white/5 bg-surface/40 hover:bg-surface/70 hover:border-accent/20 hover:shadow-xl hover:shadow-accent/5">
+                        <div key={idx} className="glass-card p-6 md:p-8 rounded-3xl group transition-colors duration-300 border border-white/5 bg-surface/40 hover:bg-surface/70 hover:border-accent/20 hover:shadow-xl hover:shadow-accent/5">
                             <div className="w-14 h-14 md:w-16 md:h-16 bg-gradient-to-br from-primary/10 to-transparent border border-white/5 rounded-2xl flex items-center justify-center text-primary mb-5 md:mb-6 group-hover:text-white group-hover:bg-primary group-hover:border-primary transition-all duration-300">
                                 <service.icon size={28} className="md:w-8 md:h-8" />
                             </div>
                             <h3 className="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4">{service.title}</h3>
-                            <p className="text-text-muted mb-6 md:mb-8 leading-relaxed text-sm md:text-base">{service.desc}</p>
-                            <button
-                                onClick={onOpenModal}
-                                className="text-primary font-bold flex items-center gap-2 group-hover:gap-3 transition-all text-sm uppercase tracking-wider"
-                            >
-                                Empezar ahora <span className="text-lg">→</span>
-                            </button>
+                            <p className="text-text-muted leading-relaxed text-sm md:text-base">{service.desc}</p>
                         </div>
                     ))}
                 </div>
