@@ -91,7 +91,7 @@ const Modal = ({ isOpen, onClose }) => {
             return;
         }
         setFormState('loading');
-        const { error: signUpError } = await supabase.auth.signUp({
+        const { data, error: signUpError } = await supabase.auth.signUp({
             email: formData.email.trim(),
             password: formData.password,
             options: {
@@ -103,6 +103,12 @@ const Modal = ({ isOpen, onClose }) => {
             setError(signUpError.message?.includes('already registered')
                 ? 'Ese correo ya tiene cuenta. Inicia sesión.'
                 : 'No pudimos crear tu cuenta. Intenta de nuevo.');
+            setFormState('idle');
+            return;
+        }
+        // Correo ya registrado: Supabase responde "éxito" sin enviar nada (identities vacío).
+        if (data?.user && data.user.identities?.length === 0) {
+            setError('Ese correo ya tiene cuenta. Inicia sesión o usa "¿Olvidaste tu contraseña?".');
             setFormState('idle');
             return;
         }
