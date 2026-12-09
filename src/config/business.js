@@ -56,7 +56,7 @@ export const INVOICE_STATUS_STYLES = {
 
 // Tarifas por libra (Miami → Panamá). Mismas cifras en la landing (Pricing) y el cotizador.
 export const RATES = {
-    silver: 2.5,            // libra real o volumétrica, la mayor
+    silver: 2.4,           // libra real o volumétrica, la mayor
     silverOne: 3.0,         // solo libra real
     volumetricDivisor: 166, // pulgadas³ / 166 = libras volumétricas
 };

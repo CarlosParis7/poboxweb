@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, CheckCircle2, MapPin, Building2, Phone, Box } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { BRAND, WAREHOUSE } from '../config/business';
+import { BRAND, RATES, WAREHOUSE } from '../config/business';
 import { LogoMark } from './Logo';
 
 const MiamiAddressCard = ({ onOpenModal }) => {
@@ -46,7 +46,7 @@ const MiamiAddressCard = ({ onOpenModal }) => {
 
                         <div className="space-y-3.5">
                             {[
-                                { icon: Box, text: "Tarifas desde $2.50 la libra" },
+                                { icon: Box, text: `Tarifas desde $${RATES.silver.toFixed(2)} la libra` },
                                 { icon: Building2, text: "Recibimos en Miami y despachamos a diario" },
                                 { icon: MapPin, text: "Entregas en todo Panamá y retiro en sucursal" }
                             ].map((feature, idx) => (
