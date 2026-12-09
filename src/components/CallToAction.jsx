@@ -52,10 +52,10 @@ const CallToAction = ({ onOpenModal }) => {
                 >
                     <motion.button
                         onClick={onOpenModal}
-                        whileHover={{ y: -2, boxShadow: '0 16px 48px rgba(47,123,255,0.35)' }}
+                        whileHover={{ y: -2, boxShadow: '0 16px 48px rgba(23,126,249,0.35)' }}
                         whileTap={{ scale: 0.97 }}
                         transition={{ duration: 0.18 }}
-                        className="group relative bg-primary text-white px-8 py-4 rounded-2xl font-bold text-base flex flex-col items-center shadow-[0_4px_24px_rgba(47,123,255,0.25)]"
+                        className="group relative bg-primary text-white px-8 py-4 rounded-2xl font-bold text-base flex flex-col items-center shadow-[0_4px_24px_rgba(23,126,249,0.25)]"
                     >
                         <span className="flex items-center gap-2">
                             Abrir mi casillero gratis

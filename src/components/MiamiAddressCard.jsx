@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, CheckCircle2, MapPin, Building2, Phone, Box } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BRAND, WAREHOUSE } from '../config/business';
+import { LogoMark } from './Logo';
 
 const MiamiAddressCard = ({ onOpenModal }) => {
     const [copiedField, setCopiedField] = useState(null);
@@ -72,15 +73,13 @@ const MiamiAddressCard = ({ onOpenModal }) => {
                             whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.7, ease: "easeOut" }}
-                            className="relative bg-gradient-to-br from-[#1a1c29] to-[#0A0D14] border border-white/10 p-8 rounded-[2rem] shadow-2xl overflow-hidden group"
+                            className="relative bg-gradient-to-br from-[#12213A] to-[#060F1D] border border-white/10 p-8 rounded-[2rem] shadow-2xl overflow-hidden group"
                         >
                             {/* Card Header */}
                             <div className="flex justify-between items-start mb-10">
                                 <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 bg-gradient-to-br from-primary to-blue-600 rounded-lg flex items-center justify-center">
-                                        <span className="text-white font-bold text-xs">{BRAND.name.slice(0, 2).toUpperCase()}</span>
-                                    </div>
-                                    <span className="text-white font-bold tracking-widest text-sm opacity-80">{BRAND.name.toUpperCase()}</span>
+                                    <LogoMark className="h-7 w-auto text-white" />
+                                    <span className="text-white font-brand font-extrabold tracking-wide text-sm">{BRAND.name.toUpperCase()}</span>
                                 </div>
                                 <div className="px-3 py-1 bg-white/5 rounded-full border border-white/10 text-xs text-text-muted flex items-center gap-1.5">
                                     <MapPin size={12} className="text-primary"/>

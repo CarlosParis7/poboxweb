@@ -106,9 +106,9 @@ const Providers = () => {
                         onChange={(e) => setFilterType(e.target.value)}
                         className="appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-xl px-4 pr-9 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary/50 cursor-pointer"
                     >
-                        <option value="Todos" className="bg-[#0B1220]">Todos los tipos</option>
+                        <option value="Todos" className="bg-[#081325]">Todos los tipos</option>
                         {Object.entries(TYPE_LABELS).map(([val, { label }]) => (
-                            <option key={val} value={val} className="bg-[#0B1220]">{label}</option>
+                            <option key={val} value={val} className="bg-[#081325]">{label}</option>
                         ))}
                     </select>
                     <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />

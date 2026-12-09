@@ -1,5 +1,5 @@
 -- ============================================================
--- BoxExpress — esquema completo para una base de datos NUEVA.
+-- Urban Box — esquema completo para una base de datos NUEVA.
 -- Reemplaza los scripts sueltos supabase_*.sql de la raíz.
 --
 -- Roles:
@@ -269,7 +269,7 @@ create policy operation_logs_insert on public.operation_logs for insert to authe
   with check (exists (select 1 from public.operations o where o.id = operation_id));
 
 -- ─── Empresa inicial ─────────────────────────────────────────
-insert into public.companies (name) values ('BoxExpress');
+insert into public.companies (name) values ('Urban Box');
 
 -- ─── Vincular cliente al confirmar su correo ─────────────────
 -- Registro desde la landing: crea su ficha de cliente con casillero MIA-XXXX.

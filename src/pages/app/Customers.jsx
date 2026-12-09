@@ -33,7 +33,7 @@ const Customers = () => {
                     <p className="text-text-muted">{customers.length} con casillero · los que se registran en el sitio aparecen aquí solos.</p>
                 </div>
                 <button onClick={openClientModal}
-                    className="bg-primary hover:bg-primary-glow text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(47,123,255,0.25)]">
+                    className="bg-primary hover:bg-primary-glow text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(23,126,249,0.25)]">
                     <Plus size={18} /> Nuevo cliente
                 </button>
             </div>
@@ -45,7 +45,7 @@ const Customers = () => {
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/40" />
             </div>
 
-            <div className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+            <div className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
                 {loading ? (
                     <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>
                 ) : visible.length === 0 ? (

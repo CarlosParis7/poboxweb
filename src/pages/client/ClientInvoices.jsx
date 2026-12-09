@@ -110,7 +110,7 @@ const ClientInvoices = () => {
                                             target="_blank"
                                             rel="noreferrer"
                                             onClick={(e) => e.stopPropagation()}
-                                            className="flex-[2] py-3 my-2 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-[0_0_20px_rgba(47,123,255,0.3)] transition-all flex items-center justify-center gap-2"
+                                            className="flex-[2] py-3 my-2 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold shadow-[0_0_20px_rgba(23,126,249,0.3)] transition-all flex items-center justify-center gap-2"
                                         >
                                             <CreditCard size={18} />
                                             Pagar por WhatsApp

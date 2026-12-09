@@ -27,7 +27,7 @@ const FloatingInput = ({ id, label, type = 'text', value, onChange, placeholder,
                 className={[
                     'peer w-full bg-white/[0.03] border border-white/[0.08] rounded-2xl px-4 pt-[1.35rem] pb-2 text-[14px] text-white',
                     'focus:outline-none focus:border-primary/50 focus:bg-white/[0.05]',
-                    'focus:shadow-[0_0_0_3px_rgba(47,123,255,0.09),inset_0_1px_0_rgba(255,255,255,0.04)]',
+                    'focus:shadow-[0_0_0_3px_rgba(23,126,249,0.09),inset_0_1px_0_rgba(255,255,255,0.04)]',
                     'transition-all duration-200 placeholder-transparent',
                     isPassword ? 'pr-11' : '',
                 ].join(' ')}
@@ -147,14 +147,14 @@ const Modal = ({ isOpen, onClose }) => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 12, scale: 0.97 }}
                         transition={{ duration: 0.3, ease }}
-                        className="relative w-full max-w-[420px] bg-[#0d1117] border border-white/[0.08] rounded-2xl overflow-hidden"
-                        style={{ boxShadow: '0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(47,123,255,0.06)' }}
+                        className="relative w-full max-w-[420px] bg-[#0A1424] border border-white/[0.08] rounded-2xl overflow-hidden"
+                        style={{ boxShadow: '0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(23,126,249,0.06)' }}
                     >
                         {/* Top ambient glow */}
                         <div
                             className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-24 pointer-events-none"
                             aria-hidden="true"
-                            style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(47,123,255,0.18) 0%, transparent 70%)' }}
+                            style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(23,126,249,0.18) 0%, transparent 70%)' }}
                         />
 
                         {/* Close */}
@@ -210,10 +210,10 @@ const Modal = ({ isOpen, onClose }) => {
                                     >
                                         {/* Header */}
                                         <div className="flex items-center gap-3.5 mb-6">
-                                            <div className="relative w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-[0_0_16px_rgba(47,123,255,0.35)] shrink-0">
+                                            <div className="relative w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-[0_0_16px_rgba(23,126,249,0.35)] shrink-0">
                                                 <Package size={18} strokeWidth={1.75} className="text-white" />
                                                 {/* Orange accent dot */}
-                                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_6px_rgba(255,138,61,0.6)] border border-[#0d1117]" />
+                                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_6px_rgba(255,138,61,0.6)] border border-[#0A1424]" />
                                             </div>
                                             <div>
                                                 <h2
@@ -264,10 +264,10 @@ const Modal = ({ isOpen, onClose }) => {
                                                 <motion.button
                                                     type="submit"
                                                     disabled={formState === 'loading'}
-                                                    whileHover={formState !== 'loading' ? { y: -2, boxShadow: '0 14px 36px rgba(47,123,255,0.38)' } : {}}
+                                                    whileHover={formState !== 'loading' ? { y: -2, boxShadow: '0 14px 36px rgba(23,126,249,0.38)' } : {}}
                                                     whileTap={{ scale: 0.98 }}
                                                     transition={{ duration: 0.15 }}
-                                                    className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(47,123,255,0.25),inset_0_1px_0_rgba(255,255,255,0.15)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                                    className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.25),inset_0_1px_0_rgba(255,255,255,0.15)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                                 >
                                                     {formState === 'loading'
                                                         ? <Loader2 className="animate-spin" size={18} />

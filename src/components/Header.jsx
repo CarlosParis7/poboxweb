@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight, User } from 'lucide-react';
+import Logo from './Logo';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { BRAND } from '../config/business';
@@ -12,15 +13,8 @@ const navLinks = [
 ];
 
 export const BrandLogo = () => (
-    <Link to="/" className="flex items-center gap-2.5 group" aria-label={`${BRAND.name} — inicio`}>
-        <div className="w-8 h-8 bg-primary rounded-[10px] flex items-center justify-center shadow-[0_0_12px_rgba(47,123,255,0.35)] group-hover:shadow-[0_0_18px_rgba(47,123,255,0.5)] transition-shadow duration-200">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <rect x="1" y="5" width="14" height="9" rx="1.5" fill="white" fillOpacity="0.95" />
-                <path d="M4 5V4a4 4 0 018 0v1" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                <rect x="6" y="8" width="4" height="2.5" rx="0.75" fill="#2F7BFF" />
-            </svg>
-        </div>
-        <span className="text-[1.15rem] font-display font-bold tracking-tight text-white">{BRAND.name}</span>
+    <Link to="/" className="text-white hover:opacity-90 transition-opacity" aria-label={`${BRAND.name} — inicio`}>
+        <Logo />
     </Link>
 );
 
@@ -86,7 +80,7 @@ const Header = ({ onOpenModal }) => {
                         {accountLink('px-4 py-2 rounded-xl text-sm font-medium text-white border border-white/10 hover:bg-white/5 transition-colors flex items-center gap-2', 16)}
                         <button
                             onClick={onOpenModal}
-                            className="flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all shadow-[0_2px_12px_rgba(47,123,255,0.25)] hover:shadow-[0_4px_20px_rgba(47,123,255,0.38)] hover:-translate-y-px"
+                            className="flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all shadow-[0_2px_12px_rgba(23,126,249,0.25)] hover:shadow-[0_4px_20px_rgba(23,126,249,0.38)] hover:-translate-y-px"
                         >
                             Abrir casillero gratis
                         </button>

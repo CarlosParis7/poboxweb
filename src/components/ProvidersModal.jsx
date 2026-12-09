@@ -69,7 +69,7 @@ const ProvidersModal = ({ isOpen, onClose, onSave, editData = null }) => {
     return (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative z-[1001] w-full max-w-lg bg-[#0B1220] border border-white/10 rounded-3xl p-8 shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="relative z-[1001] w-full max-w-lg bg-[#081325] border border-white/10 rounded-3xl p-8 shadow-2xl animate-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="flex items-center gap-3 mb-6">
                     <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
@@ -93,14 +93,14 @@ const ProvidersModal = ({ isOpen, onClose, onSave, editData = null }) => {
                         <div>
                             <label className={labelClass}>Tipo</label>
                             <select name="type" value={form.type} onChange={handleChange} className={inputClass + " cursor-pointer"}>
-                                {PROVIDER_TYPES.map(t => <option key={t.value} value={t.value} className="bg-[#0B1220]">{t.label}</option>)}
+                                {PROVIDER_TYPES.map(t => <option key={t.value} value={t.value} className="bg-[#081325]">{t.label}</option>)}
                             </select>
                         </div>
                         <div>
                             <label className={labelClass}>Estado</label>
                             <select name="status" value={form.status} onChange={handleChange} className={inputClass + " cursor-pointer"}>
-                                <option value="activo" className="bg-[#0B1220]">Activo</option>
-                                <option value="inactivo" className="bg-[#0B1220]">Inactivo</option>
+                                <option value="activo" className="bg-[#081325]">Activo</option>
+                                <option value="inactivo" className="bg-[#081325]">Inactivo</option>
                             </select>
                         </div>
                         <div className="col-span-2">

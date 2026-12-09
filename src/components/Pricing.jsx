@@ -72,13 +72,13 @@ const PricingCard = ({ tier, onSelect, index, inView }) => {
             animate={inView ? 'visible' : 'hidden'}
             whileHover={recommended
                 ? { y: -6, boxShadow: '0 28px 64px -12px rgba(255,138,61,0.25)' }
-                : { y: -4, boxShadow: '0 20px 48px -12px rgba(47,123,255,0.14)' }
+                : { y: -4, boxShadow: '0 20px 48px -12px rgba(23,126,249,0.14)' }
             }
             transition={{ duration: 0.22, ease }}
             className={`relative flex flex-col rounded-2xl p-7 cursor-default
                 ${recommended
                     ? 'bg-[#111827] border border-accent/40'
-                    : 'bg-[#0d1117] border border-white/[0.08]'
+                    : 'bg-[#0A1424] border border-white/[0.08]'
                 }`}
             style={recommended ? { boxShadow: '0 8px 32px -8px rgba(255,138,61,0.18)' } : undefined}
         >

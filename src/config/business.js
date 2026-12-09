@@ -2,13 +2,14 @@
 // (landing, portal del cliente, footer, WhatsApp).
 
 export const BRAND = {
-    name: 'BoxExpress',
+    name: 'Urban Box',
+    tagline: 'Del mundo a Panamá',
     city: 'Ciudad de Panamá, Panamá',
 };
 
 // Datos para facturas PDF. Lo que quede vacío no se imprime.
 export const BILLING = {
-    legalName: '',                    // razón social, p. ej. 'BoxExpress S.A.'
+    legalName: '',                    // razón social, p. ej. 'Urban Box S.A.'
     ruc: '',                          // p. ej. '155xxxxxx-2-20xx DV xx'
     address: '',                      // dirección fiscal en Panamá
     paymentInstructions: '',          // p. ej. 'Yappy al 6xxx-xxxx · Banco General Cta. Corriente ...'

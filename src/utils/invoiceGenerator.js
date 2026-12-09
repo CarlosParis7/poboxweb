@@ -13,7 +13,7 @@ export const generateInvoicePDF = (invoice) => {
 
     // Encabezado: datos del negocio (solo los que existan)
     doc.setFontSize(18);
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(11, 34, 61);
     doc.text((BILLING.legalName || BRAND.name).toUpperCase(), 15, 22);
     doc.setFontSize(9);
     doc.setTextColor(100);
@@ -22,7 +22,7 @@ export const generateInvoicePDF = (invoice) => {
         .forEach((line, i) => doc.text(line, 15, 28 + i * 4.5));
 
     doc.setFontSize(24);
-    doc.setTextColor(37, 99, 235);
+    doc.setTextColor(23, 126, 249);
     doc.text('FACTURA', right, 24, { align: 'right' });
 
     doc.setDrawColor(226, 232, 240);
@@ -30,7 +30,7 @@ export const generateInvoicePDF = (invoice) => {
 
     // Datos de la factura y del cliente
     doc.setFontSize(10);
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(11, 34, 61);
     [['N° DE FACTURA:', invoice.id], ['FECHA:', invoice.date || ''], ['ESTADO:', (invoice.status || '').toUpperCase()]]
         .forEach(([label, value], i) => {
             doc.setFont('helvetica', 'bold');
@@ -60,7 +60,7 @@ export const generateInvoicePDF = (invoice) => {
     const y = doc.lastAutoTable.finalY + 12;
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(11, 34, 61);
     doc.text('TOTAL:', right - 45, y);
     doc.text(money(total), right, y, { align: 'right' });
 

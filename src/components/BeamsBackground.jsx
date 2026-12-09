@@ -11,7 +11,7 @@ function createBeam(width, height) {
         angle,
         speed: 0.6 + Math.random() * 1.2,
         opacity: 0.10 + Math.random() * 0.13,
-        // BoxExpress palette: 210–230 = electric blue range
+        // Urban Box palette: 210–230 = electric blue range
         hue: 210 + Math.random() * 25,
         pulse: Math.random() * Math.PI * 2,
         pulseSpeed: 0.02 + Math.random() * 0.03,

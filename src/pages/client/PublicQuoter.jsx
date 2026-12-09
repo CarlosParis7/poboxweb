@@ -28,7 +28,7 @@ const PublicQuoter = () => {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-                <form onSubmit={e => e.preventDefault()} className="bg-[#0d1117] border border-white/10 rounded-2xl p-6 space-y-5">
+                <form onSubmit={e => e.preventDefault()} className="bg-[#0A1424] border border-white/10 rounded-2xl p-6 space-y-5">
                     <div className="space-y-1.5">
                         <label htmlFor="q-weight" className="text-xs font-semibold uppercase tracking-wider text-text-muted">Peso (lb)</label>
                         <input id="q-weight" type="number" min="0" step="0.1" inputMode="decimal" value={d.weight} onChange={set('weight')} className={inputClass} placeholder="Ej. 3.5" autoFocus />
@@ -49,7 +49,7 @@ const PublicQuoter = () => {
 
                 <div className="space-y-4">
                     {options.map(o => (
-                        <div key={o.name} className={`rounded-2xl p-6 border ${ready && o.name === best ? 'bg-primary/10 border-primary/40' : 'bg-[#0d1117] border-white/10'}`}>
+                        <div key={o.name} className={`rounded-2xl p-6 border ${ready && o.name === best ? 'bg-primary/10 border-primary/40' : 'bg-[#0A1424] border-white/10'}`}>
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <p className="text-white font-bold">{o.name} <span className="text-text-muted font-normal text-sm">· {money(o.rate)}/lb</span></p>

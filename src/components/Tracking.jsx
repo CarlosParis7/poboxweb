@@ -55,7 +55,7 @@ const Tracking = () => {
                 </div>
 
                 {/* Search Bar */}
-                <form onSubmit={handleSearch} role="search" className="glass p-1.5 md:p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(47,123,255,0.1)]">
+                <form onSubmit={handleSearch} role="search" className="glass p-1.5 md:p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(23,126,249,0.1)]">
                     <input
                         type="text"
                         aria-label="Número de tracking"
@@ -136,7 +136,7 @@ const Tracking = () => {
                                 <div className="space-y-8">
                                     {shipmentData.history.map((step, idx) => (
                                         <div key={idx} className="relative flex gap-6">
-                                            <div className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-4 border-[#0B1220] ${step.done ? 'bg-primary text-white' : 'bg-surface border-white/20 text-white/20'}`}>
+                                            <div className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-4 border-[#081325] ${step.done ? 'bg-primary text-white' : 'bg-surface border-white/20 text-white/20'}`}>
                                                 {step.done ? <CheckCircle size={18} /> : <Clock size={18} />}
                                             </div>
                                             <div className={`${step.done ? 'opacity-100' : 'opacity-40'}`}>

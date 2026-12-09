@@ -4,13 +4,14 @@ import { Lock, Mail, ArrowRight, Loader2, AlertTriangle, CheckCircle, Eye, EyeOf
 import { useAuth } from '../../context/AuthContext';
 import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
+import Logo from '../../components/Logo';
 import { BeamsBackground } from '../../components/BeamsBackground';
 
 const ease = [0.22, 1, 0.36, 1];
 
 const inputClass =
     'w-full bg-white/[0.04] border border-white/[0.09] rounded-xl pl-11 pr-4 py-3 text-white text-sm ' +
-    'focus:border-primary/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(47,123,255,0.10)] ' +
+    'focus:border-primary/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(23,126,249,0.10)] ' +
     'transition-all duration-200 placeholder:text-white/20 autofill:bg-transparent';
 
 const Login = () => {
@@ -98,24 +99,16 @@ const Login = () => {
                 className="w-full max-w-[400px] relative z-10"
             >
                 {/* Card */}
-                <div className="bg-[#0d1117] border border-white/[0.08] rounded-2xl p-8 shadow-[0_32px_64px_rgba(0,0,0,0.4)]"
+                <div className="bg-[#0A1424] border border-white/[0.08] rounded-2xl p-8 shadow-[0_32px_64px_rgba(0,0,0,0.4)]"
                     style={{ boxShadow: '0 32px 64px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,138,61,0.06)' }}
                 >
 
                     {/* Logo + header */}
                     <div className="text-center mb-8">
-                        <div className="relative inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary mb-5 shadow-[0_0_20px_rgba(47,123,255,0.35)]">
-                            <svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                <rect x="1" y="5" width="14" height="9" rx="1.5" fill="white" fillOpacity="0.95" />
-                                <path d="M4 5V4a4 4 0 018 0v1" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                                <rect x="6" y="8" width="4" height="2.5" rx="0.75" fill="#2F7BFF" />
-                            </svg>
-                            {/* Accent dot — top-right */}
-                            <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-accent shadow-[0_0_8px_rgba(255,138,61,0.7)] border-2 border-[#0d1117]" />
+                        <div className="flex justify-center mb-6 text-white">
+                            <Logo size="lg" tagline />
                         </div>
-                        <h1 className="font-display text-[1.4rem] font-bold text-white leading-tight mb-1.5" style={{ letterSpacing: '-0.02em' }}>
-                            BoxExpress
-                        </h1>
+                        <h1 className="sr-only">Urban Box</h1>
                         <p className="text-text-faint text-sm">
                             {recovering ? 'Elige tu nueva contraseña.' : 'Ingresa para gestionar tus envíos.'}
                         </p>
@@ -215,10 +208,10 @@ const Login = () => {
                         <motion.button
                             type="submit"
                             disabled={isLoading}
-                            whileHover={!isLoading ? { y: -2, boxShadow: '0 12px 32px rgba(47,123,255,0.32)' } : {}}
+                            whileHover={!isLoading ? { y: -2, boxShadow: '0 12px 32px rgba(23,126,249,0.32)' } : {}}
                             whileTap={!isLoading ? { scale: 0.98 } : {}}
                             transition={{ duration: 0.16 }}
-                            className="w-full bg-primary text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(47,123,255,0.22)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-2 cursor-pointer"
+                            className="w-full bg-primary text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-2 cursor-pointer"
                         >
                             {isLoading ? (
                                 <span className="flex items-center gap-2">
@@ -242,7 +235,7 @@ const Login = () => {
 
                 {/* Below card note */}
                 <p className="text-center text-[11px] text-white/20 mt-5">
-                    BoxExpress · Panamá · Tu casillero en Miami
+                    Urban Box · Del mundo a Panamá
                 </p>
             </motion.div>
         </div>

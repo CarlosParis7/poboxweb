@@ -34,7 +34,7 @@ const CONTACT_POINTS = [
 
 const inputClass =
     'w-full bg-white/[0.04] border border-white/[0.09] rounded-xl px-4 py-3 text-white text-sm ' +
-    'focus:border-primary/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(47,123,255,0.10)] ' +
+    'focus:border-primary/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(23,126,249,0.10)] ' +
     'transition-all duration-200 placeholder:text-white/25';
 
 const Contact = () => {
@@ -212,10 +212,10 @@ const Contact = () => {
                                     <motion.button
                                         type="submit"
                                         disabled={formState === 'sending'}
-                                        whileHover={formState === 'idle' ? { y: -2, boxShadow: '0 12px 32px rgba(47,123,255,0.28)' } : {}}
+                                        whileHover={formState === 'idle' ? { y: -2, boxShadow: '0 12px 32px rgba(23,126,249,0.28)' } : {}}
                                         whileTap={formState === 'idle' ? { scale: 0.98 } : {}}
                                         transition={{ duration: 0.16 }}
-                                        className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-200 bg-primary text-white shadow-[0_4px_20px_rgba(47,123,255,0.22)] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+                                        className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-200 bg-primary text-white shadow-[0_4px_20px_rgba(23,126,249,0.22)] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
                                     >
                                         {formState === 'sending' ? (
                                             <span className="flex items-center gap-2">

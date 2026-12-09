@@ -82,7 +82,7 @@ const Hero = ({ onOpenModal }) => (
                         style={{ fontSize: 'clamp(2.6rem, 5.5vw, 3.75rem)', letterSpacing: '-0.022em', textWrap: 'balance' }}
                     >
                         Compra en el mundo,{' '}
-                        <span className="text-accent">recibe en Panamá.</span>
+                        <span className="text-primary">recibe en Panamá.</span>
                     </motion.h1>
 
                     {/* Body */}
@@ -107,10 +107,10 @@ const Hero = ({ onOpenModal }) => (
                     >
                         <motion.button
                             onClick={onOpenModal}
-                            whileHover={{ y: -2, boxShadow: '0 16px 44px rgba(47,123,255,0.35)' }}
+                            whileHover={{ y: -2, boxShadow: '0 16px 44px rgba(23,126,249,0.35)' }}
                             whileTap={{ scale: 0.97 }}
                             transition={{ duration: 0.16 }}
-                            className="bg-primary text-white px-8 py-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(47,123,255,0.22)] w-full sm:w-auto cursor-pointer"
+                            className="bg-primary text-white px-8 py-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] w-full sm:w-auto cursor-pointer"
                         >
                             Abrir casillero gratis
                             <motion.span

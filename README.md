@@ -1,4 +1,4 @@
-# BoxExpress
+# Urban Box — Del mundo a Panamá
 
 Courier de casilleros Miami → Panamá: landing pública, portal del cliente y panel de administración.
 
@@ -35,6 +35,10 @@ npm run dev        # http://localhost:5173
 No necesita `.env`: usa por defecto el proyecto Supabase de producción (la anon key es pública; los datos los protege RLS). Para otro proyecto, copia `.env.example` a `.env`.
 
 Otros comandos: `npm run build`, `npm run lint`, `npm test`.
+
+## Marca
+
+Logo en vector: `src/components/Logo.jsx` (`<Logo />` y `<LogoMark />`). Colores: azul `#177EF9`, navy `#0B223D` (paleta en `tailwind.config.js`). Archivos: `public/favicon.svg`, `public/logo.png`, `public/og-image.jpg`.
 
 ## Datos del negocio
 

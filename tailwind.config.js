@@ -8,15 +8,15 @@ export default {
         extend: {
             colors: {
                 // ── Surfaces ── slightly deeper + tinted toward the brand hue for cohesion
-                background: '#07080d', // Deep ink (cool, tinted toward primary)
+                background: '#050C17', // Navy profundo (del navy del logo #0B223D)
                 surface: {
-                    DEFAULT: '#15161c', // Base panel
-                    raised: '#1d1f27',  // Elevated panel / cards on panels
+                    DEFAULT: '#0E1828', // Base panel
+                    raised: '#15223A',  // Elevated panel / cards on panels
                 },
                 // ── Primary: brand / trust / info ──
                 primary: {
-                    DEFAULT: '#2F7BFF', // Electric Blue
-                    glow: '#1E6BFF',    // Deeper for glows/shadows
+                    DEFAULT: '#177EF9', // Azul del logo Urban Box
+                    glow: '#0F6BDB',    // Deeper for glows/shadows
                 },
                 // ── Accent: action / energy / key moments (warm, breaks the blue monotony) ──
                 accent: {
@@ -37,6 +37,7 @@ export default {
             fontFamily: {
                 sans: ['DM Sans', 'system-ui', 'sans-serif'],
                 display: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
+                brand: ['Montserrat', 'system-ui', 'sans-serif'], // wordmark del logo
             },
             animation: {
                 'float': 'float 6s ease-in-out infinite',

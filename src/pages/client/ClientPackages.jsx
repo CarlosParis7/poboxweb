@@ -190,7 +190,7 @@ const ClientPackages = () => {
                                     {selectedPackage.history.map((event, idx) => (
                                         <div key={idx} className="relative flex gap-4 group">
                                             <div className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 transition-colors
-                                                ${event.done ? 'bg-primary border-primary text-white shadow-lg shadow-primary/20' : 'bg-[#0B1220] border-white/10 text-gray-600'}`}>
+                                                ${event.done ? 'bg-primary border-primary text-white shadow-lg shadow-primary/20' : 'bg-[#081325] border-white/10 text-gray-600'}`}>
                                                 {event.done ? <CheckCircle size={14} /> : <div className="w-2 h-2 rounded-full bg-current" />}
                                             </div>
                                             <div className={`${event.done ? '' : 'opacity-40'}`}>

@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Package, Users, FileText, LogOut, X, Building2, ScanBarcode } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { BRAND } from '../config/business';
+import Logo from '../components/Logo';
 
 const Sidebar = ({ isOpen, onClose }) => {
     const { signOut } = useAuth();
@@ -37,14 +37,14 @@ const Sidebar = ({ isOpen, onClose }) => {
             )}
 
             <aside className={`
-                w-64 h-screen bg-[#0B1220] border-r border-white/10 flex flex-col 
+                w-64 h-screen bg-[#081325] border-r border-white/10 flex flex-col 
                 fixed inset-y-0 left-0 z-50 lg:static lg:z-auto
                 transition-transform duration-300 ease-in-out
                 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
             `}>
                 {/* Logo */}
                 <div className="h-20 flex items-center px-8 border-b border-white/10">
-                    <span className="text-xl font-display font-bold tracking-tight text-white">{BRAND.name}</span>
+                    <Logo size="sm" className="text-white" />
                     <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded">Admin</span>
                     {/* Close button for mobile */}
                     <button onClick={onClose} aria-label="Cerrar menú" className="ml-auto lg:hidden text-text-muted hover:text-white">
@@ -62,7 +62,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                             className={({ isActive }) => `
                                 flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
                                 ${isActive
-                                    ? 'bg-primary text-white shadow-[0_0_20px_rgba(47,123,255,0.3)]'
+                                    ? 'bg-primary text-white shadow-[0_0_20px_rgba(23,126,249,0.3)]'
                                     : 'text-text-muted hover:text-white hover:bg-white/5'}
                             `}
                         >

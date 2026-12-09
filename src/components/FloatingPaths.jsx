@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 
 /**
  * Animated SVG flowing paths — Hero background texture layer.
- * Adapted from background-paths component. Tuned to BoxExpress palette:
+ * Adapted from background-paths component. Tuned to Urban Box palette:
  * white strokes at very low opacity over the dark nebula background.
  */
 export function FloatingPaths({ position = 1 }) {

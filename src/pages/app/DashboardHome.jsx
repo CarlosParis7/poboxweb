@@ -23,7 +23,7 @@ const monthlyPaid = (invoices) => {
 };
 
 const Kpi = ({ icon: Icon, label, value, hint, to }) => (
-    <Link to={to} className="bg-[#0d1117] border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
+    <Link to={to} className="bg-[#0A1424] border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
         <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
             <Icon size={18} className="text-primary" aria-hidden="true" />
@@ -84,7 +84,7 @@ const DashboardHome = () => {
             </div>
 
             <div className="grid lg:grid-cols-3 gap-6">
-                <section className="bg-[#0d1117] border border-white/10 rounded-2xl p-5">
+                <section className="bg-[#0A1424] border border-white/10 rounded-2xl p-5">
                     <h2 className="text-white font-bold mb-4">Paquetes por estado</h2>
                     <ul className="space-y-3">
                         {PACKAGE_STATUSES.map(s => {
@@ -101,7 +101,7 @@ const DashboardHome = () => {
                     </ul>
                 </section>
 
-                <section className="lg:col-span-2 bg-[#0d1117] border border-white/10 rounded-2xl p-5">
+                <section className="lg:col-span-2 bg-[#0A1424] border border-white/10 rounded-2xl p-5">
                     <h2 className="text-white font-bold mb-4">Cobrado por mes</h2>
                     <div className="h-56">
                         <ResponsiveContainer width="100%" height="100%">
@@ -110,15 +110,15 @@ const DashboardHome = () => {
                                 <XAxis dataKey="month" stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} />
                                 <YAxis stroke="rgba(255,255,255,0.4)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={v => `$${v}`} />
                                 <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} formatter={v => [money(v), 'Cobrado']}
-                                    contentStyle={{ background: '#0B1220', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff' }} />
-                                <Bar dataKey="total" fill="#2F7BFF" radius={[6, 6, 0, 0]} />
+                                    contentStyle={{ background: '#081325', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff' }} />
+                                <Bar dataKey="total" fill="#177EF9" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
                 </section>
             </div>
 
-            <section className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+            <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                     <h2 className="text-white font-bold">Últimos paquetes</h2>
                     <Link to="/app/packages" className="text-sm text-primary hover:text-white flex items-center gap-1">Ver todos <ArrowRight size={14} /></Link>

@@ -4,7 +4,7 @@ import { BRAND, CONTACT, whatsappUrl } from '../config/business';
 
 const Footer = () => {
     return (
-        <footer className="w-full py-12 md:py-16 mt-16 md:mt-24 border-t border-white/10 relative z-10 bg-[#0B1220] text-sm">
+        <footer className="w-full py-12 md:py-16 mt-16 md:mt-24 border-t border-white/10 relative z-10 bg-[#081325] text-sm">
             <div className="container mx-auto px-4">
                 <div className="grid md:grid-cols-4 gap-8 md:gap-12 mb-8 md:mb-12">
                     {/* Brand */}

@@ -20,7 +20,7 @@ const Topbar = ({ onOpenPackage, onOpenClient, onToggleSidebar }) => {
     ];
 
     return (
-        <header className="h-20 shrink-0 border-b border-white/10 bg-[#0B1220]/80 backdrop-blur-md flex items-center gap-4 px-4 md:px-8 relative z-30">
+        <header className="h-20 shrink-0 border-b border-white/10 bg-[#081325]/80 backdrop-blur-md flex items-center gap-4 px-4 md:px-8 relative z-30">
             <button onClick={onToggleSidebar} aria-label="Abrir menú" className="lg:hidden text-text-muted hover:text-white p-1">
                 <Menu size={22} />
             </button>
@@ -35,7 +35,7 @@ const Topbar = ({ onOpenPackage, onOpenClient, onToggleSidebar }) => {
                         onClick={() => setIsNewMenuOpen(v => !v)}
                         aria-haspopup="menu"
                         aria-expanded={isNewMenuOpen}
-                        className="flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-[0_2px_12px_rgba(47,123,255,0.25)] transition-colors"
+                        className="flex items-center gap-2 bg-primary hover:bg-primary-glow text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-[0_2px_12px_rgba(23,126,249,0.25)] transition-colors"
                     >
                         <Plus size={16} /> Nuevo
                     </button>

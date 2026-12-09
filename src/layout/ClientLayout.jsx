@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { Box, LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Calculator } from 'lucide-react';
+import Logo from '../components/Logo';
+import { LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Calculator } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const ClientLayout = () => {
@@ -28,12 +29,12 @@ const ClientLayout = () => {
     return (
         <div className="min-h-screen bg-[#020617] font-sans text-white selection:bg-primary selection:text-white pb-20 md:pb-0">
             {/* Topbar */}
-            <header className="h-16 md:h-20 border-b border-white/10 bg-[#0B1220]/80 backdrop-blur-md sticky top-0 z-50">
+            <header className="h-16 md:h-20 border-b border-white/10 bg-[#081325]/80 backdrop-blur-md sticky top-0 z-50">
                 <div className="container mx-auto px-4 h-full flex items-center justify-between">
                     {/* Logo */}
                     <div className="flex items-center gap-2">
-                        <Box className="text-primary w-6 h-6 md:w-8 md:h-8" />
-                        <span className="text-lg md:text-xl font-bold">BoxExpress <span className="text-primary text-xs ml-1 bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">CLIENTE</span></span>
+                        <Logo size="sm" className="text-white" />
+                        <span className="hidden sm:inline"><span className="text-primary text-xs ml-1 bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">CLIENTE</span></span>
                     </div>
 
                     {/* Desktop Nav */}
@@ -45,7 +46,7 @@ const ClientLayout = () => {
                                 className={({ isActive }) => `
                                     flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all
                                     ${isActive
-                                        ? 'bg-primary text-white shadow-[0_0_15px_rgba(47,123,255,0.4)]'
+                                        ? 'bg-primary text-white shadow-[0_0_15px_rgba(23,126,249,0.4)]'
                                         : 'text-text-muted hover:text-white hover:bg-white/5'}
                                 `}
                             >
