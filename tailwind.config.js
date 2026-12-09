@@ -36,7 +36,7 @@ export default {
             },
             fontFamily: {
                 sans: ['DM Sans', 'system-ui', 'sans-serif'],
-                display: ['Bricolage Grotesque', 'system-ui', 'sans-serif'],
+                display: ['Funnel Display', 'system-ui', 'sans-serif'],
                 brand: ['Montserrat', 'system-ui', 'sans-serif'], // wordmark del logo
             },
             animation: {
