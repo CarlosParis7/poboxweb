@@ -14,7 +14,7 @@ const Bars = ({ text }) => {
 };
 
 // Etiqueta de envío Urban Box: la dirección de Miami del cliente con su casillero.
-const ShippingLabel = ({ name = 'Tu nombre', locker = 'BOXU2001', className = '' }) => (
+const ShippingLabel = ({ name = 'Tu nombre', locker = 'BOXU 2001', className = '' }) => (
     <div className={`relative bg-[#F4F7FB] text-[#0B223D] rounded-2xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden font-sans ${className}`}>
         {/* Cabecera */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#0B223D]">

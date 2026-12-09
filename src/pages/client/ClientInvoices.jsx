@@ -4,6 +4,7 @@ import { fetchInvoices } from '../../data/supabaseData';
 import { generateInvoicePDF } from '../../utils/invoiceGenerator';
 import { whatsappUrl } from '../../config/business';
 import { useAuth } from '../../context/AuthContext';
+import { showLocker } from '../../utils/scan';
 
 const ClientInvoices = () => {
     const { profile } = useAuth();
@@ -30,7 +31,7 @@ const ClientInvoices = () => {
 
     // ponytail: pago coordinado por WhatsApp (Yappy/transferencia); pasarela en línea cuando haya backend.
     const payUrl = (inv) => whatsappUrl(
-        `Hola, quiero pagar la factura ${inv.id} por ${inv.amount}. Mi casillero es ${profile?.locker_id || ''}.`
+        `Hola, quiero pagar la factura ${inv.id} por ${inv.amount}. Mi casillero es ${showLocker(profile?.locker_id) || ''}.`
     );
 
     if (loading) {

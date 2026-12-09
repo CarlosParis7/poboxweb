@@ -3,6 +3,7 @@ import { Mail, Smartphone, Lock, MapPin, Copy, Check, Clipboard, X, Loader2, Che
 import { useAuth } from '../../context/AuthContext';
 import { WAREHOUSE } from '../../config/business';
 import { supabase } from '../../config/supabase';
+import { showLocker } from '../../utils/scan';
 
 // --- Subcomponents ---
 
@@ -115,7 +116,7 @@ const ClientProfile = () => {
     const clientProfile = {
         name: profile?.name || user?.email || 'Cliente',
         email: user?.email || '',
-        lockerId: profile?.locker_id || 'Asignando…',
+        lockerId: showLocker(profile?.locker_id) || 'Asignando…',
         company: profile?.name || '',
         phone: profile?.phone || 'Sin teléfono',
         avatar: (profile?.name || 'CL').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),

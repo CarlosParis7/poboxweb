@@ -3,6 +3,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
 import { LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { showLocker } from '../utils/scan';
 
 const links = [
     { to: '/client/dashboard', icon: LayoutDashboard, label: 'Panel' },
@@ -18,7 +19,7 @@ const ClientLayout = () => {
     const navigate = useNavigate();
     const { signOut, profile, user } = useAuth();
     const name = profile?.name || user?.email || 'Cliente';
-    const locker = profile?.locker_id;
+    const locker = showLocker(profile?.locker_id);
 
     const track = (e) => {
         e.preventDefault();

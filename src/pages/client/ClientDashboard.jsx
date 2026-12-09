@@ -5,6 +5,7 @@ import { fetchPackages, fetchInvoices } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
 import { PACKAGE_STATUSES, STATUS_STYLES, WAREHOUSE } from '../../config/business';
 import ShippingLabel from '../../components/ShippingLabel';
+import { showLocker } from '../../utils/scan';
 
 const STEP_HINT = {
     'En Miami': 'Recibido en nuestra bodega',
@@ -17,7 +18,7 @@ const STEP_HINT = {
 const ClientDashboard = () => {
     const { profile, user } = useAuth();
     const name = profile?.name || user?.email || 'Cliente';
-    const locker = profile?.locker_id;
+    const locker = showLocker(profile?.locker_id);
     const companyId = profile?.company_id;
     const [packages, setPackages] = useState([]);
     const [invoices, setInvoices] = useState([]);

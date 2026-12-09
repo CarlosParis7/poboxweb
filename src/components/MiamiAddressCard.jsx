@@ -8,7 +8,7 @@ const MiamiAddressCard = ({ onOpenModal }) => {
     const [copiedField, setCopiedField] = useState(null);
 
     const addressData = {
-        name: "Tu nombre BOXU2001",
+        name: "Tu nombre BOXU 2001",
         line1: WAREHOUSE.street,
         city: WAREHOUSE.city,
         state: WAREHOUSE.state,

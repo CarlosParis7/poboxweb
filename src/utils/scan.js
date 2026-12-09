@@ -16,6 +16,9 @@ export function normalizeLocker(raw) {
     return digits ? `BOXU${digits}` : '';
 }
 
+// "BOXU2001" → "BOXU 2001": así lo lee el cliente; en la base se guarda junto.
+export const showLocker = (id) => id?.replace(/^BOXU(?=\d)/, 'BOXU ');
+
 // Pitido corto: el operador no tiene que mirar la pantalla para saber si entró.
 export function beep(ok = true) {
     try {
