@@ -60,6 +60,11 @@ const MarqueeRow = ({ items, duration, reverse = false }) => {
     );
 };
 
+// Una sola fila con todas las marcas (login y registro).
+export const BrandStrip = ({ duration = 70 }) => (
+    <div className="marquee-mask"><MarqueeRow items={brands} duration={duration} /></div>
+);
+
 const BrandMarquee = () => {
     const half = Math.ceil(brands.length / 2);
     const top = brands.slice(0, half);

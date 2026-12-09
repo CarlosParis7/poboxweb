@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Lock, Mail, ArrowRight, Loader2, AlertTriangle, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertTriangle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import Logo from '../../components/Logo';
-import { BeamsBackground } from '../../components/BeamsBackground';
+import AuthLayout, { AuthHeading } from './AuthLayout';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -87,32 +86,13 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
-
-            {/* Beams background — login page only */}
-            <BeamsBackground />
-
-            <motion.div
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.5, ease }}
-                className="w-full max-w-[400px] relative z-10"
-            >
-                {/* Card */}
-                <div className="bg-[#0A1424] border border-white/[0.08] rounded-2xl p-8 shadow-[0_32px_64px_rgba(0,0,0,0.4)]"
-                    style={{ boxShadow: '0 32px 64px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,138,61,0.06)' }}
-                >
-
-                    {/* Logo + header */}
-                    <div className="text-center mb-8">
-                        <div className="flex justify-center mb-6 text-white">
-                            <Logo size="lg" tagline />
-                        </div>
-                        <h1 className="sr-only">Urban Box</h1>
-                        <p className="text-text-faint text-sm">
-                            {recovering ? 'Elige tu nueva contraseña.' : 'Ingresa para gestionar tus envíos.'}
-                        </p>
-                    </div>
+        <AuthLayout>
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
+                    <AuthHeading
+                        eyebrow="Bienvenido a Urban Box"
+                        title={recovering ? 'Nueva contraseña' : 'Ingresa a tu cuenta'}
+                        subtitle={recovering ? 'Elige tu nueva contraseña.' : 'Accede a tu casillero y a tus envíos.'}
+                    />
 
                     {/* Alerts */}
                     <AnimatePresence mode="wait">
@@ -227,18 +207,14 @@ const Login = () => {
                         </motion.button>
                     </form>
 
-                    <p className="mt-7 pt-6 border-t border-white/[0.06] text-center text-[13px] text-white/40">
-                        {recovering ? null : <>¿Aún no tienes casillero?{' '}
-                            <Link to="/#registro" className="text-accent hover:text-accent-soft font-semibold transition-colors">Ábrelo gratis</Link></>}
-                    </p>
-                </div>
-
-                {/* Below card note */}
-                <p className="text-center text-[11px] text-white/20 mt-5">
-                    Urban Box · Del mundo a Panamá
-                </p>
+                    {!recovering && (
+                        <p className="mt-7 pt-6 border-t border-white/[0.06] text-center text-sm text-text-muted">
+                            ¿No tienes casillero?{' '}
+                            <Link to="/registro" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">Créalo gratis</Link>
+                        </p>
+                    )}
             </motion.div>
-        </div>
+        </AuthLayout>
     );
 };
 

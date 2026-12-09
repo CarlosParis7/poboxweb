@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { FloatingPaths } from '../components/FloatingPaths';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
@@ -6,7 +7,6 @@ import Services from '../components/Services';
 import Tracking from '../components/Tracking';
 import Contact from '../components/Contact';
 import CallToAction from '../components/CallToAction';
-import AuthModal from '../components/Modal';
 
 
 import HowItWorks from '../components/HowItWorks';
@@ -17,16 +17,18 @@ import Pricing from '../components/Pricing';
 import Footer from '../components/Footer';
 
 const LandingPage = () => {
-    // /#registro abre el registro directo (enlace desde el login).
-    const [isModalOpen, setIsModalOpen] = useState(() => window.location.hash === '#registro');
+    const navigate = useNavigate();
 
     // Enlaces de confirmación que caen en la portada (con o sin error) van al login.
     if (/access_token=|error_code=/.test(window.location.hash)) {
         window.location.replace('/login' + window.location.hash);
     }
 
-    const handleOpenModal = () => setIsModalOpen(true);
-    const handleCloseModal = () => setIsModalOpen(false);
+    // Enlaces viejos a /#registro.
+    if (window.location.hash === '#registro') return <Navigate to="/registro" replace />;
+
+    // Todos los botones "Abrir casillero" llevan al registro.
+    const handleOpenModal = () => navigate('/registro');
 
 
     return (
@@ -65,8 +67,6 @@ const LandingPage = () => {
             </main>
 
             <Footer />
-
-            <AuthModal isOpen={isModalOpen} onClose={handleCloseModal} />
         </div>
     );
 };
