@@ -131,11 +131,13 @@ const ClientProfile = () => {
     const address = clientProfile.address || {};
 
     const fullAddressText = `
-Name: ${clientProfile.name}
+Name: ${clientProfile.name} / ${clientProfile.lockerId}
 Address: ${address.street}
-City/State/Zip: ${address.city}, ${address.state} ${address.zip}
+City: ${address.city}
+State: ${address.state}
+Zip: ${address.zip}
+Phone: ${address.phone}
 Country: ${address.country}
-Locker: ${clientProfile.lockerId}
     `.trim();
 
     const handleCopyFull = () => {
@@ -208,8 +210,8 @@ Locker: ${clientProfile.lockerId}
 
                         {/* Grouped Fields */}
                         <div className="grid gap-6">
-                            <AddressGroup title="1. Identificación">
-                                <AddressField value={clientProfile.name} />
+                            <AddressGroup title="1. Nombre / casillero (no olvides el casillero)">
+                                <AddressField value={`${clientProfile.name} / ${clientProfile.lockerId}`} isTarget={true} />
                             </AddressGroup>
 
                             <AddressGroup title="2. Dirección Física">
@@ -218,10 +220,7 @@ Locker: ${clientProfile.lockerId}
                                     <AddressField value={`${address.city}, ${address.state} ${address.zip}`} />
                                     <AddressField value={address.country} />
                                 </div>
-                            </AddressGroup>
-
-                            <AddressGroup title="3. Tu Identificador Único (Vital)">
-                                <AddressField value={clientProfile.lockerId} isTarget={true} />
+                                <AddressField value={address.phone} />
                             </AddressGroup>
                         </div>
 

@@ -8,9 +8,8 @@ const MiamiAddressCard = ({ onOpenModal }) => {
     const [copiedField, setCopiedField] = useState(null);
 
     const addressData = {
-        name: "Tu nombre completo",
+        name: "Tu nombre / MIA-1001",
         line1: WAREHOUSE.street,
-        line2: "MIA-1001 (tu casillero)",
         city: WAREHOUSE.city,
         state: WAREHOUSE.state,
         zip: WAREHOUSE.zip,
@@ -37,18 +36,18 @@ const MiamiAddressCard = ({ onOpenModal }) => {
                             </div>
                             <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-6 leading-tight text-balance" style={{ letterSpacing: '-0.022em' }}>
                                 Tu dirección de Miami,<br />
-                                <span className="text-accent">libre de impuestos.</span>
+                                <span className="text-primary">lista en un minuto.</span>
                             </h2>
                             <p className="text-lg text-text-muted leading-relaxed">
                                 Pégala como Shipping Address en Amazon, Shein o cualquier tienda de USA.
-                                El estado de Florida no cobra sales tax, así que pagas menos por tus compras.
+                                Escribe tu nombre y tu casillero tal cual, y nosotros te lo llevamos a Panamá.
                             </p>
                         </div>
 
                         <div className="space-y-3.5">
                             {[
                                 { icon: Box, text: "Tarifas desde $2.50 la libra" },
-                                { icon: Building2, text: "Bodega propia en Miami, sin intermediarios" },
+                                { icon: Building2, text: "Recibimos en Miami y despachamos a diario" },
                                 { icon: MapPin, text: "Entregas en todo Panamá y retiro en sucursal" }
                             ].map((feature, idx) => (
                                 <div key={idx} className="flex items-center gap-3">
@@ -90,9 +89,8 @@ const MiamiAddressCard = ({ onOpenModal }) => {
                             {/* Card Body - Address Fields */}
                             <div className="space-y-5">
                                 {[
-                                    { label: 'Name / Full Name', value: addressData.name, field: 'name' },
+                                    { label: 'Name (nombre / casillero)', value: addressData.name, field: 'name', highlight: true },
                                     { label: 'Address Line 1', value: addressData.line1, field: 'line1' },
-                                    { label: 'Address Line 2 (Apt, Suite, Unit)', value: addressData.line2, field: 'line2', highlight: true },
                                     { label: 'City, State, Zip', value: `${addressData.city}, ${addressData.state} ${addressData.zip}`, field: 'city' },
                                     { label: 'Phone Number', value: addressData.phone, field: 'phone' }
                                 ].map((item) => (

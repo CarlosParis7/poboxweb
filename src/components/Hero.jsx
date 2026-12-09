@@ -9,7 +9,7 @@ const Spline = lazy(() => import('@splinetool/react-spline'));
 const ease = [0.22, 1, 0.36, 1];
 
 const Hero = ({ onOpenModal }) => (
-    <section id="inicio" className="relative lg:min-h-[88vh] flex flex-col justify-center pt-24 pb-12 md:pt-28 md:pb-20 overflow-hidden">
+    <section id="inicio" className="relative flex flex-col justify-center pt-10 pb-10 md:pt-14 md:pb-14 lg:pt-12 overflow-hidden">
 
         {/* Hero background extras */}
         <div className="absolute inset-0 z-0" aria-hidden="true">
@@ -132,7 +132,7 @@ const Hero = ({ onOpenModal }) => (
                 </div>
 
                 {/* Right: 3D Visual */}
-                <div className="relative h-[360px] md:h-[520px] lg:h-[680px] flex items-center justify-center lg:justify-end w-full overflow-visible">
+                <div className="relative h-[340px] md:h-[480px] lg:h-[500px] flex items-center justify-center lg:justify-end w-full overflow-visible">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
