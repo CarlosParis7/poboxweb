@@ -23,12 +23,12 @@ export const CONTACT = {
 
 // Bodega en Miami: la dirección que el cliente pone al comprar en línea.
 export const WAREHOUSE = {
-    street: '15421 SW 26th Terr',
-    city: 'Miami',
+    street: '2610 NW 89th Ct',
+    city: 'Doral',
     state: 'FL',
-    zip: '33185-4866',
+    zip: '33172-1615',
     country: 'USA',
-    phone: '+1 (305) 848-1127',
+    phone: '+1 (786) 360-2816',
 };
 
 export const whatsappUrl = (text) =>
