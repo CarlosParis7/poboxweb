@@ -21,6 +21,7 @@ const PageFallback = () => (
 const LandingPage = React.lazy(() => import('./pages/LandingPage'));
 const Login = React.lazy(() => import('./pages/auth/Login'));
 const Register = React.lazy(() => import('./pages/auth/Register'));
+const Privacy = React.lazy(() => import('./pages/Privacy'));
 
 // App (Admin) Pages
 const DashboardHome = React.lazy(() => import('./pages/app/DashboardHome'));
@@ -47,6 +48,7 @@ function App() {
                             <Route path="/" element={<LandingPage />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/registro" element={<Register />} />
+                            <Route path="/privacidad" element={<Privacy />} />
 
                             {/* App (Admin) Routes — Protected */}
                             <Route path="/app" element={

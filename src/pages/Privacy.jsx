@@ -1,0 +1,38 @@
+import { Link } from 'react-router-dom';
+import Logo from '../components/Logo';
+import { BRAND, CONTACT } from '../config/business';
+
+const SECTIONS = [
+    ['Qué datos recogemos', 'Tu nombre, correo, teléfono y dirección de entrega en Panamá. Si entras con Google, solo recibimos tu nombre, correo y foto de perfil. También guardamos los datos de tus paquetes: tracking, tienda, peso, contenido declarado y facturas.'],
+    ['Para qué los usamos', 'Para asignarte un casillero, recibir y enviar tus paquetes, avisarte de su estado, cobrarte el servicio y presentar la documentación que exige la aduana de Panamá. No usamos tus datos para publicidad.'],
+    ['Con quién los compartimos', 'Solo con quien hace falta para entregar tu paquete: aerolíneas, agentes de carga y la Autoridad Nacional de Aduanas. Nunca vendemos tus datos.'],
+    ['Dónde se guardan', 'En servidores seguros de nuestros proveedores (Supabase y Vercel), con acceso restringido a nuestro personal.'],
+    ['Tus derechos', 'Puedes ver y corregir tus datos desde "Mi Cuenta", o pedirnos que borremos tu cuenta escribiendo a nuestro correo de soporte.'],
+];
+
+const Privacy = () => (
+    <div className="min-h-screen bg-background text-text-main">
+        <div className="max-w-3xl mx-auto px-6 py-10">
+            <Link to="/"><Logo /></Link>
+            <h1 className="font-display text-4xl font-extrabold mt-12">Política de privacidad</h1>
+            <p className="text-text-muted mt-2">Última actualización: diciembre 2026</p>
+            <p className="mt-8 text-text-muted leading-relaxed">
+                En {BRAND.name} cuidamos tus datos. Esta página explica qué información recogemos cuando usas nuestro casillero en Miami y qué hacemos con ella.
+            </p>
+            {SECTIONS.map(([title, body]) => (
+                <section key={title} className="mt-8">
+                    <h2 className="font-display text-xl font-bold">{title}</h2>
+                    <p className="mt-2 text-text-muted leading-relaxed">{body}</p>
+                </section>
+            ))}
+            <section className="mt-8">
+                <h2 className="font-display text-xl font-bold">Contacto</h2>
+                <p className="mt-2 text-text-muted">
+                    <a href={`mailto:${CONTACT.email}`} className="text-primary hover:underline">{CONTACT.email}</a>
+                </p>
+            </section>
+        </div>
+    </div>
+);
+
+export default Privacy;

@@ -52,6 +52,7 @@ const Footer = () => {
 
                 <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-text-muted/60">
                     <p>© {new Date().getFullYear()} {BRAND.name}. Todos los derechos reservados.</p>
+                    <a href="/privacidad" className="hover:text-primary transition-colors">Política de privacidad</a>
                 </div>
             </div>
         </footer>
