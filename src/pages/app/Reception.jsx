@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ScanBarcode, Loader2, CheckCircle2, AlertTriangle, User } from 'lucide-react';
-import { createPackage, fetchCustomers, findPackageByTracking } from '../../data/supabaseData';
+import { createPackage, updatePackage, fetchCustomers, findPackageByTracking } from '../../data/supabaseData';
+import { PACKAGE_STATUSES, STATUS_STYLES } from '../../config/business';
 import { notifyDataChanged } from '../../components/AdminModal';
 import { useAuth } from '../../context/AuthContext';
 import { normalizeTracking, normalizeLocker, beep } from '../../utils/scan';
@@ -8,6 +9,7 @@ import { normalizeTracking, normalizeLocker, beep } from '../../utils/scan';
 // Recepción en bodega con pistola de código de barras.
 // La pistola funciona como teclado: escribe el código y manda Enter. Flujo:
 // guía (pistola) → casillero → peso → Enter guarda y vuelve a la guía.
+// Modo "Cambiar estado": eliges el estado y cada guía escaneada se actualiza al instante.
 const big = 'w-full bg-white/[0.04] border border-white/10 rounded-2xl px-5 py-4 text-white text-xl placeholder-white/25 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20';
 
 const Reception = () => {
@@ -22,12 +24,15 @@ const Reception = () => {
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState(null); // { ok, text }
     const [session, setSession] = useState([]);
+    const [mode, setMode] = useState('receive'); // receive | status
+    const [target, setTarget] = useState(PACKAGE_STATUSES[1]);
+    const [moved, setMoved] = useState([]);
     const trackingRef = useRef(null);
     const lockerRef = useRef(null);
     const weightRef = useRef(null);
 
     useEffect(() => { if (companyId) fetchCustomers(companyId).then(setCustomers); }, [companyId]);
-    useEffect(() => { (step === 'tracking' ? trackingRef : lockerRef).current?.focus(); }, [step]);
+    useEffect(() => { (step === 'tracking' ? trackingRef : lockerRef).current?.focus(); }, [step, mode, target]);
 
     const lockerId = normalizeLocker(locker);
     const customer = lockerId ? customers.find(c => c.locker_id === lockerId) : null;
@@ -42,6 +47,7 @@ const Reception = () => {
         setBusy(true);
         try {
             const existing = await findPackageByTracking(code);
+            if (mode === 'status') return await move(code, existing);
             if (existing) {
                 setTracking('');
                 return fail(`${code} ya está registrado (${existing.status}${existing.customers ? ` · ${existing.customers.locker_id} ${existing.customers.name}` : ''}).`);
@@ -50,11 +56,25 @@ const Reception = () => {
             setMsg(null);
             setStep('details');
         } catch {
-            fail('No se pudo verificar la guía. Revisa la conexión.');
+            fail('Sin conexión con la base de datos. Intenta de nuevo.');
         } finally {
             setBusy(false);
         }
     };
+
+    const move = async (code, pkg) => {
+        setTracking('');
+        if (!pkg) return fail(`${code} no está registrado. Recíbelo primero.`);
+        const who = pkg.customers ? ` · ${pkg.customers.locker_id} ${pkg.customers.name}` : '';
+        if (pkg.status === target) return fail(`${code} ya está en "${target}"${who}.`);
+        await updatePackage(pkg.id, { status: target });
+        beep(true);
+        setMoved(m => [{ tracking: code, from: pkg.status, to: target, who: pkg.customers, at: new Date() }, ...m]);
+        setMsg({ ok: true, text: `${code} → ${target}${who}.` });
+        notifyDataChanged();
+    };
+
+    const switchMode = (m) => { setMsg(null); reset(); setMode(m); };
 
     const reset = () => {
         setTracking(''); setLocker(''); setWeight(''); setDescription('');
@@ -92,6 +112,25 @@ const Reception = () => {
                 <p className="text-text-muted">Escanea la guía con la pistola. Enter avanza, Esc cancela.</p>
             </div>
 
+            <div role="tablist" className="inline-flex p-1 rounded-2xl bg-white/[0.04] border border-white/10">
+                {[['receive', 'Recibir en Miami'], ['status', 'Cambiar estado']].map(([m, label]) => (
+                    <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => switchMode(m)}
+                        className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${mode === m ? 'bg-primary text-white' : 'text-text-muted hover:text-white'}`}>{label}</button>
+                ))}
+            </div>
+
+            {mode === 'status' && (
+                <fieldset>
+                    <legend className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">Pasar a</legend>
+                    <div className="flex flex-wrap gap-2">
+                        {PACKAGE_STATUSES.map(st => (
+                            <button key={st} type="button" aria-pressed={target === st} onClick={() => { setMsg(null); setTarget(st); }}
+                                className={`px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors ${target === st ? STATUS_STYLES[st] + ' ring-2 ring-primary/60' : 'border-white/10 text-text-muted hover:text-white'}`}>{st}</button>
+                        ))}
+                    </div>
+                </fieldset>
+            )}
+
             {msg && (
                 <p role={msg.ok ? 'status' : 'alert'} className={`flex items-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-medium border ${msg.ok ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' : 'bg-danger/10 border-danger/20 text-danger'}`}>
                     {msg.ok ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />} {msg.text}
@@ -106,7 +145,7 @@ const Reception = () => {
                             autoComplete="off" spellCheck={false} placeholder="Esperando escaneo…" className={`${big} font-mono uppercase placeholder:normal-case`} />
                         {busy && <Loader2 className="absolute right-5 top-1/2 -translate-y-1/2 animate-spin text-primary" />}
                     </div>
-                    <p className="text-xs text-text-muted mt-3">Si la etiqueta no se lee, escribe la guía a mano y presiona Enter.</p>
+                    <p className="text-xs text-text-muted mt-3">{mode === 'status' ? `Cada guía que escanees pasa a "${target}" al instante.` : 'Si la etiqueta no se lee, escribe la guía a mano y presiona Enter.'}</p>
                 </form>
             ) : (
                 <form onSubmit={onSave} className="bg-[#0d1117] border border-white/10 rounded-2xl p-6 space-y-5">
@@ -153,11 +192,28 @@ const Reception = () => {
                 </form>
             )}
 
-            {session.length > 0 && (
+            {mode === 'status' && moved.length > 0 && (
+                <section className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
+                    <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex justify-between">
+                        <span>Actualizados en esta sesión</span>
+                        <span className="text-text-muted font-normal">{moved.length} {moved.length === 1 ? 'paquete' : 'paquetes'}</span>
+                    </h2>
+                    <ul className="divide-y divide-white/5 max-h-80 overflow-y-auto">
+                        {moved.map(p => (
+                            <li key={p.tracking + p.at.getTime()} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                                <span className="font-mono text-white truncate">{p.tracking}</span>
+                                <span className="text-text-muted shrink-0">{p.who ? `${p.who.locker_id} · ` : ''}{p.from} → <span className="text-white">{p.to}</span> · {p.at.toLocaleTimeString('es-PA', { hour: '2-digit', minute: '2-digit' })}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            {mode === 'receive' && session.length > 0 && (
                 <section className="bg-[#0d1117] border border-white/10 rounded-2xl overflow-hidden">
                     <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex justify-between">
                         <span>Recibidos en esta sesión</span>
-                        <span className="text-text-muted font-normal">{session.length} paquetes · {totalLb.toFixed(2)} lb</span>
+                        <span className="text-text-muted font-normal">{session.length} {session.length === 1 ? 'paquete' : 'paquetes'} · {totalLb.toFixed(2)} lb</span>
                     </h2>
                     <ul className="divide-y divide-white/5 max-h-80 overflow-y-auto">
                         {session.map(p => (
