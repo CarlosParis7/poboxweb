@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 const empty = { name: '', email: '', phone: '', type: 'Personal' };
 
-// Crea la ficha del cliente; el casillero MIA-XXXX lo asigna la base de datos.
+// Crea la ficha del cliente; el casillero BOXU#### lo asigna la base de datos.
 // Si luego se registra en el sitio con este correo, queda vinculado a esta ficha.
 const ClientModal = ({ isOpen, onClose }) => {
     const { profile } = useAuth();

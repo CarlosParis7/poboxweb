@@ -4,7 +4,7 @@ import { Lock, Mail, ArrowRight, AlertTriangle, CheckCircle, Eye, EyeOff } from 
 import { useAuth } from '../../context/AuthContext';
 import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
-import AuthLayout, { AuthHeading } from './AuthLayout';
+import AuthLayout, { AuthHeading, GoogleButton } from './AuthLayout';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -92,6 +92,7 @@ const Login = () => {
                         title={recovering ? 'Nueva contraseña' : 'Hola de nuevo'}
                         subtitle={recovering ? 'Elige tu nueva contraseña.' : 'Entra para ver tus paquetes y tu dirección de Miami.'}
                     />
+                    {!recovering && <GoogleButton />}
 
                     {/* Alerts */}
                     <AnimatePresence mode="wait">

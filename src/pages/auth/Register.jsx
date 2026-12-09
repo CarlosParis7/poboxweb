@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '../../config/supabase';
-import AuthLayout, { AuthHeading } from './AuthLayout';
+import AuthLayout, { AuthHeading, GoogleButton } from './AuthLayout';
 
 const ease = [0.22, 1, 0.36, 1];
 const inputClass =
@@ -22,7 +22,7 @@ const Field = ({ id, label, icon: Icon, children }) => (
     </div>
 );
 
-// Al confirmar el correo, la base de datos le crea su ficha y su casillero MIA-XXXX.
+// Al confirmar el correo, la base de datos le crea su ficha y su casillero BOXU####.
 const Register = () => {
     const [form, setForm] = useState({ name: '', email: '', password: '' });
     const [show, setShow] = useState(false);
@@ -64,6 +64,7 @@ const Register = () => {
                 ) : (
                     <>
                         <AuthHeading title="Abre tu casillero" subtitle="Gratis y sin mensualidades. Toma menos de un minuto." />
+                        <GoogleButton label="Registrarme con Google" />
 
                         {error && (
                             <p role="alert" className="flex items-start gap-3 p-3.5 rounded-xl bg-danger/10 border border-danger/20 text-danger text-[13px] leading-snug mb-5">

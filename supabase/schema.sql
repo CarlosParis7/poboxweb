@@ -272,9 +272,9 @@ create policy operation_logs_insert on public.operation_logs for insert to authe
 insert into public.companies (name) values ('Urban Box');
 
 -- ─── Vincular cliente al confirmar su correo ─────────────────
--- Registro desde la landing: crea su ficha de cliente con casillero MIA-XXXX.
+-- Registro desde la landing: crea su ficha de cliente con casillero BOXU####.
 -- Si el admin ya lo había creado con ese correo, lo vincula a esa ficha.
-create sequence public.locker_seq start 1001;
+create sequence public.locker_seq start 2001;
 
 create function public.link_customer()
 returns trigger language plpgsql security definer set search_path = ''
@@ -301,7 +301,9 @@ begin
     -- ponytail: una sola empresa (single-tenant); con varias, elegir por dominio/slug.
     insert into public.customers (company_id, name, email, phone)
     select co.id,
-           coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)),
+           coalesce(nullif(new.raw_user_meta_data->>'name', ''),
+                    nullif(new.raw_user_meta_data->>'full_name', ''),
+                    split_part(new.email, '@', 1)),
            new.email,
            new.raw_user_meta_data->>'phone'
       from public.companies co order by co.created_at limit 1
@@ -309,7 +311,7 @@ begin
   end if;
 
   if c.locker_id is null then
-    update public.customers set locker_id = 'MIA-' || nextval('public.locker_seq')
+    update public.customers set locker_id = 'BOXU' || nextval('public.locker_seq')
      where id = c.id returning * into c;
   end if;
 
@@ -335,7 +337,7 @@ alter table public.packages add constraint packages_status_check
   check (status in ('En Miami','En Tránsito','En Aduana','Listo para Retiro','Entregado'));
 create unique index packages_company_tracking_key on public.packages (company_id, tracking_number);
 
-alter table public.customers alter column locker_id set default 'MIA-' || nextval('public.locker_seq');
+alter table public.customers alter column locker_id set default 'BOXU' || nextval('public.locker_seq');
 create unique index customers_locker_key on public.customers (locker_id);
 create unique index customers_company_email_key on public.customers (company_id, lower(email)) where email is not null;
 

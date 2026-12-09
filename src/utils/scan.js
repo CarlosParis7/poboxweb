@@ -10,10 +10,10 @@ export function normalizeTracking(raw) {
     return code;
 }
 
-// "1001", "mia1001", "MIA-1001" → "MIA-1001"
+// "2001", "boxu2001", "BOXU 2001" → "BOXU2001"
 export function normalizeLocker(raw) {
     const digits = String(raw).replace(/\D/g, '');
-    return digits ? `MIA-${digits}` : '';
+    return digits ? `BOXU${digits}` : '';
 }
 
 // Pitido corto: el operador no tiene que mirar la pantalla para saber si entró.

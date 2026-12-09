@@ -14,7 +14,7 @@ const Bars = ({ text }) => {
 };
 
 // Etiqueta de envío Urban Box: la dirección de Miami del cliente con su casillero.
-const ShippingLabel = ({ name = 'Tu nombre', locker = 'MIA-1001', className = '' }) => (
+const ShippingLabel = ({ name = 'Tu nombre', locker = 'BOXU2001', className = '' }) => (
     <div className={`relative bg-[#F4F7FB] text-[#0B223D] rounded-2xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden font-sans ${className}`}>
         {/* Cabecera */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#0B223D]">
@@ -29,7 +29,7 @@ const ShippingLabel = ({ name = 'Tu nombre', locker = 'MIA-1001', className = ''
             <div className="px-5 py-4 space-y-3 border-r-2 border-dashed border-[#0B223D]/25">
                 <div>
                     <p className="text-[9px] font-bold tracking-[0.2em] text-[#0B223D]/50">ENVIAR A · SHIP TO</p>
-                    <p className="font-bold text-[15px] leading-snug break-words">{name} / {locker}</p>
+                    <p className="font-bold text-[15px] leading-snug break-words">{name} {locker}</p>
                 </div>
                 <div className="text-[13px] leading-relaxed font-medium">
                     <p>{WAREHOUSE.street}</p>
@@ -39,15 +39,15 @@ const ShippingLabel = ({ name = 'Tu nombre', locker = 'MIA-1001', className = ''
             </div>
             <div className="w-28 flex flex-col items-center justify-center gap-1 px-3 bg-[#0B223D] text-white">
                 <span className="text-[9px] font-bold tracking-[0.2em] text-white/60">CASILLERO</span>
-                <span className="font-brand font-extrabold text-2xl leading-none text-center break-all">{locker.replace('MIA-', '')}</span>
-                <span className="text-[10px] font-bold text-[#177EF9]">MIA</span>
+                <span className="font-brand font-extrabold text-2xl leading-none text-center break-all">{locker.replace(/\D/g, '') || '····'}</span>
+                <span className="text-[10px] font-bold text-[#177EF9]">BOXU</span>
             </div>
         </div>
 
         <div className="px-5 pt-3 pb-4 border-t-2 border-[#0B223D]">
             <Bars text={`UB${locker}${name}`} />
             <div className="flex justify-between text-[10px] font-mono font-semibold mt-1 text-[#0B223D]/70">
-                <span>UB-{locker}</span><span>AÉREO · 2–3 DÍAS</span>
+                <span>{locker}</span><span>AÉREO · 2–3 DÍAS</span>
             </div>
         </div>
     </div>

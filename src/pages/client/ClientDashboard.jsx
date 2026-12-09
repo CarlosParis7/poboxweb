@@ -37,7 +37,7 @@ const ClientDashboard = () => {
     const pendingTotal = pending.reduce((s, i) => s + Number(i.amount_raw || 0), 0);
 
     const copy = () => {
-        navigator.clipboard?.writeText(`${name} / ${locker || ''}\n${WAREHOUSE.street}\n${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}\n${WAREHOUSE.phone}`);
+        navigator.clipboard?.writeText(`${name} ${locker || ''}\n${WAREHOUSE.street}\n${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}\n${WAREHOUSE.phone}`);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
@@ -62,7 +62,7 @@ const ClientDashboard = () => {
                     <div className="relative">
                         <h2 className="font-semibold">Tu dirección en Miami</h2>
                         <p className="text-sm text-white/60 mb-6">Pégala como Shipping Address. Nombre y casillero tal cual.</p>
-                        <ShippingLabel name={name} locker={locker || 'MIA-····'} />
+                        <ShippingLabel name={name} locker={locker || 'BOXU'} />
                         <button onClick={copy} className={`mt-6 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-colors ${copied ? 'bg-emerald-500 text-white' : 'bg-primary hover:bg-primary-glow text-white'}`}>
                             {copied ? <><CheckCircle2 size={17} /> Dirección copiada</> : <><Copy size={17} /> Copiar dirección</>}
                         </button>

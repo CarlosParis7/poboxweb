@@ -158,7 +158,7 @@ const Reception = () => {
                         <div>
                             <label htmlFor="scan-locker" className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">Casillero</label>
                             <input id="scan-locker" ref={lockerRef} value={locker} onChange={e => setLocker(e.target.value)} onKeyDown={lockerKey}
-                                autoComplete="off" inputMode="numeric" placeholder="1001" className={`${big} font-mono`} />
+                                autoComplete="off" inputMode="numeric" placeholder="2001" className={`${big} font-mono`} />
                         </div>
                         <div>
                             <label htmlFor="scan-weight" className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">Peso (lb)</label>

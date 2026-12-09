@@ -131,7 +131,7 @@ const ClientProfile = () => {
     const address = clientProfile.address || {};
 
     const fullAddressText = `
-Name: ${clientProfile.name} / ${clientProfile.lockerId}
+Name: ${clientProfile.name} ${clientProfile.lockerId}
 Address: ${address.street}
 City: ${address.city}
 State: ${address.state}
@@ -210,8 +210,8 @@ Country: ${address.country}
 
                         {/* Grouped Fields */}
                         <div className="grid gap-6">
-                            <AddressGroup title="1. Nombre / casillero (no olvides el casillero)">
-                                <AddressField value={`${clientProfile.name} / ${clientProfile.lockerId}`} isTarget={true} />
+                            <AddressGroup title="1. Nombre + casillero (no olvides el BOXU)">
+                                <AddressField value={`${clientProfile.name} ${clientProfile.lockerId}`} isTarget={true} />
                             </AddressGroup>
 
                             <AddressGroup title="2. Dirección Física">
