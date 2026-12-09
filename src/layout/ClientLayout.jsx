@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
-import { LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Calculator } from 'lucide-react';
+import { LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const links = [
     { to: '/client/dashboard', icon: LayoutDashboard, label: 'Panel' },
     { to: '/client/packages', icon: Package, label: 'Mis Paquetes' },
     { to: '/client/invoices', icon: FileText, label: 'Facturación' },
-    { to: '/client/quoter', icon: Calculator, label: 'Cotizador' },
     { to: '/client/profile', icon: User, label: 'Mi Cuenta' },
 ];
 
@@ -20,6 +19,12 @@ const ClientLayout = () => {
     const { signOut, profile, user } = useAuth();
     const name = profile?.name || user?.email || 'Cliente';
     const locker = profile?.locker_id;
+
+    const track = (e) => {
+        e.preventDefault();
+        const q = new FormData(e.currentTarget).get('q')?.trim();
+        navigate(q ? `/client/packages?q=${encodeURIComponent(q)}` : '/client/packages');
+    };
 
     const handleLogout = async () => {
         try { await signOut(); } catch (e) { console.warn('Logout error (ignored):', e); }
@@ -67,13 +72,11 @@ const ClientLayout = () => {
                 <header className="h-16 lg:h-20 border-b border-white/10 bg-background/80 backdrop-blur-md sticky top-0 z-30 flex items-center px-4 lg:px-8">
                     <button onClick={() => setOpen(true)} aria-label="Abrir menú" className="lg:hidden p-2 -ml-2 text-white/70 hover:text-white"><Menu size={22} /></button>
                     <Logo size="sm" className="text-white lg:hidden ml-2" />
-                    <div className="ml-auto flex items-center gap-3">
-                        <span className="hidden sm:block text-right leading-tight">
-                            <span className="block text-sm font-semibold">Hola, {name.split(' ')[0]}</span>
-                            {locker && <span className="block text-xs text-text-muted">Casillero <span className="font-mono">{locker}</span></span>}
-                        </span>
-                        <Avatar />
-                    </div>
+                    <form role="search" onSubmit={track} className="hidden sm:flex items-center gap-2 ml-auto lg:ml-0 w-full max-w-sm bg-white/[0.04] border border-white/10 rounded-xl px-3.5 focus-within:border-primary/60 transition-colors">
+                        <Search size={16} className="text-white/35 shrink-0" />
+                        <input name="q" type="search" aria-label="Buscar por tracking" placeholder="Buscar por tracking…" className="w-full bg-transparent py-2.5 text-sm placeholder-white/30 focus:outline-none" />
+                    </form>
+                    <div className="ml-auto pl-3"><Avatar /></div>
                 </header>
 
                 <main className="flex-1 p-4 md:p-8">

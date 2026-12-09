@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Building2, Clock, Copy, CheckCircle2, ArrowRight, Loader2, Plane, PackageCheck, AlertCircle } from 'lucide-react';
+import { Package, Copy, CheckCircle2, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchPackages, fetchInvoices } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
-import { STATUS_STYLES, WAREHOUSE, RATES } from '../../config/business';
-import { LogoMark } from '../../components/Logo';
+import { PACKAGE_STATUSES, STATUS_STYLES, WAREHOUSE } from '../../config/business';
+import ShippingLabel from '../../components/ShippingLabel';
 
-const greeting = () => {
-    const h = new Date().getHours();
-    return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+const STEP_HINT = {
+    'En Miami': 'Recibido en nuestra bodega',
+    'En Tránsito': 'Volando a Panamá',
+    'En Aduana': 'Trámite en aduana',
+    'Listo para Retiro': 'Pasa a buscarlo',
+    'Entregado': 'Ya es tuyo',
 };
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const ClientDashboard = () => {
     const { profile, user } = useAuth();
@@ -29,14 +31,13 @@ const ClientDashboard = () => {
             .finally(() => setLoading(false));
     }, [companyId]);
 
-    const active = packages.filter(p => p.status !== 'Entregado');
-    const inTransit = packages.filter(p => p.status === 'En Tránsito').length;
-    const ready = packages.filter(p => p.status === 'Listo para Retiro').length;
-    const pending = invoices.filter(i => i.status === 'Pendiente').length;
+    const count = (st) => packages.filter(p => p.status === st).length;
+    const onTheWay = packages.filter(p => p.status !== 'Entregado').length;
+    const pending = invoices.filter(i => i.status === 'Pendiente');
+    const pendingTotal = pending.reduce((s, i) => s + Number(i.amount_raw || 0), 0);
 
-    const address = `${name} / ${locker || 'TU CASILLERO'}, ${WAREHOUSE.street}, ${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}, ${WAREHOUSE.phone}`;
     const copy = () => {
-        navigator.clipboard?.writeText(address);
+        navigator.clipboard?.writeText(`${name} / ${locker || ''}\n${WAREHOUSE.street}\n${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}\n${WAREHOUSE.phone}`);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
@@ -47,96 +48,87 @@ const ClientDashboard = () => {
 
     return (
         <div className="max-w-6xl mx-auto space-y-8">
-            {/* Bienvenida + dirección */}
-            <section className="rounded-3xl border border-white/10 overflow-hidden bg-[#0A1424]">
-                <div className="relative min-h-[240px] px-6 py-8 md:px-10 md:py-10 bg-gradient-to-br from-[#0B223D] via-[#0A1A30] to-[#081325] overflow-hidden">
-                    <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px)', backgroundSize: '48px 48px' }} aria-hidden="true" />
-                    <div className="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-primary/25 blur-[110px]" aria-hidden="true" />
+            <div>
+                <h1 className="font-display text-3xl font-bold tracking-tight">Hola, {name.split(' ')[0]}</h1>
+                <p className="text-text-muted mt-1">
+                    {onTheWay ? `Tienes ${onTheWay} ${onTheWay === 1 ? 'envío' : 'envíos'} en camino.` : 'Todo tranquilo por ahora. Tu dirección está lista para tu próxima compra.'}
+                </p>
+            </div>
 
-                    {/* Ilustración de marca: cubo + ruta Miami → Panamá */}
-                    <div className="hidden md:flex absolute right-10 inset-y-0 items-center gap-8" aria-hidden="true">
-                        <div className="flex flex-col items-center gap-2 text-xs font-semibold text-white/60">
-                            <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10">MIA</span>
-                            <span className="h-14 border-l-2 border-dashed border-primary/50 relative"><Plane size={16} className="absolute -left-[9px] top-4 rotate-90 text-primary" /></span>
-                            <span className="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-white">PTY</span>
-                        </div>
-                        <LogoMark className="h-40 w-auto text-white drop-shadow-[0_0_40px_rgba(23,126,249,0.45)]" />
+            <div className="grid lg:grid-cols-2 gap-6">
+                {/* Etiqueta con la dirección de Miami */}
+                <section className="rounded-3xl bg-[#0B223D] p-6 md:p-8 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(23,126,249,0.35),transparent_55%)]" aria-hidden="true" />
+                    <div className="relative">
+                        <h2 className="font-semibold">Tu dirección en Miami</h2>
+                        <p className="text-sm text-white/60 mb-6">Pégala como Shipping Address. Nombre y casillero tal cual.</p>
+                        <ShippingLabel name={name} locker={locker || 'MIA-····'} />
+                        <button onClick={copy} className={`mt-6 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm transition-colors ${copied ? 'bg-emerald-500 text-white' : 'bg-primary hover:bg-primary-glow text-white'}`}>
+                            {copied ? <><CheckCircle2 size={17} /> Dirección copiada</> : <><Copy size={17} /> Copiar dirección</>}
+                        </button>
                     </div>
+                </section>
 
-                    <div className="relative max-w-xl">
-                        <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight mb-3">{greeting()}, {name.split(' ')[0]}</h1>
-                        <div className="flex flex-wrap items-center gap-2 mb-6">
-                            <span className="text-sm font-medium text-white/80">Casillero <span className="font-mono text-white">{locker || 'asignando…'}</span></span>
-                            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-primary/40 text-primary bg-primary/10">Aéreo · Miami → Panamá</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            <Link to="/client/quoter" className="px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-primary/50 text-sm font-semibold transition-colors">Silver · ${RATES.silver.toFixed(2)}/lb</Link>
-                            <Link to="/client/quoter" className="px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-primary/50 text-sm font-semibold transition-colors">Silver One · ${RATES.silverOne.toFixed(2)}/lb</Link>
-                            <Link to="/client/packages" className="px-4 py-2 rounded-xl bg-white/[0.06] border border-white/10 hover:border-primary/50 text-sm font-semibold transition-colors">Rastrear paquete</Link>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 px-6 py-5 md:px-10">
-                    <Building2 size={22} className="text-primary shrink-0 hidden sm:block" />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-xs text-text-muted mb-1">Tu dirección en Miami · úsala como Shipping Address</p>
-                        <p className="font-medium text-white break-words">{address}</p>
-                        <p className="text-xs text-text-muted mt-1.5 flex items-center gap-1.5"><Clock size={12} /> 2–3 días hábiles a Panamá</p>
-                    </div>
-                    <button onClick={copy} className={`shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors ${copied ? 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10' : 'border-white/15 hover:border-white/30 bg-white/[0.03]'}`}>
-                        {copied ? <><CheckCircle2 size={16} /> Copiada</> : <><Copy size={16} /> Copiar</>}
-                    </button>
-                </div>
-            </section>
-
-            {/* Avisos */}
-            {(ready > 0 || pending > 0) && (
-                <div className="grid sm:grid-cols-2 gap-3">
-                    {ready > 0 && (
-                        <Link to="/client/packages?filter=ready" className="flex items-center gap-3 rounded-2xl px-5 py-4 border border-emerald-500/25 bg-emerald-500/10 hover:bg-emerald-500/15 transition-colors">
-                            <PackageCheck className="text-emerald-300" size={22} />
-                            <span className="flex-1 text-sm font-semibold text-emerald-200">{plural(ready, 'paquete listo', 'paquetes listos')} para retirar</span>
-                            <ArrowRight size={16} className="text-emerald-300" />
-                        </Link>
-                    )}
-                    {pending > 0 && (
-                        <Link to="/client/invoices" className="flex items-center gap-3 rounded-2xl px-5 py-4 border border-amber-500/25 bg-amber-500/10 hover:bg-amber-500/15 transition-colors">
-                            <AlertCircle className="text-amber-300" size={22} />
-                            <span className="flex-1 text-sm font-semibold text-amber-200">{plural(pending, 'factura pendiente', 'facturas pendientes')}</span>
+                {/* Dónde están tus paquetes */}
+                <section className="rounded-3xl border border-white/10 bg-[#0A1424] p-6 md:p-8 flex flex-col">
+                    <h2 className="font-semibold mb-6">Dónde están tus paquetes</h2>
+                    <ol className="flex-1">
+                        {PACKAGE_STATUSES.map((st, i) => {
+                            const n = count(st);
+                            return (
+                                <li key={st} className="relative pl-9">
+                                    {i < PACKAGE_STATUSES.length - 1 && <span className="absolute left-[11px] top-7 bottom-0 w-px bg-white/10" aria-hidden="true" />}
+                                    <span className={`absolute left-0 top-3 w-[23px] h-[23px] rounded-full border-2 flex items-center justify-center ${n ? 'border-primary bg-primary/20' : 'border-white/15'}`} aria-hidden="true">
+                                        {n > 0 && <span className="w-2 h-2 rounded-full bg-primary" />}
+                                    </span>
+                                    <Link to={`/client/packages?status=${encodeURIComponent(st)}`} className="flex items-center justify-between gap-3 py-3 group">
+                                        <span>
+                                            <span className={`block font-semibold ${n ? 'text-white' : 'text-white/45'}`}>{st}</span>
+                                            <span className="block text-xs text-text-faint">{STEP_HINT[st]}</span>
+                                        </span>
+                                        <span className={`font-brand font-extrabold text-2xl tabular-nums ${n ? 'text-white group-hover:text-primary' : 'text-white/20'}`}>{n}</span>
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                    {pending.length > 0 && (
+                        <Link to="/client/invoices" className="mt-6 flex items-center gap-3 rounded-2xl px-4 py-3.5 bg-amber-500/10 border border-amber-500/25 hover:bg-amber-500/15 transition-colors">
+                            <AlertCircle size={20} className="text-amber-300 shrink-0" />
+                            <span className="flex-1 text-sm text-amber-100"><b>${pendingTotal.toFixed(2)}</b> por pagar · {pending.length} {pending.length === 1 ? 'factura' : 'facturas'}</span>
                             <ArrowRight size={16} className="text-amber-300" />
                         </Link>
                     )}
-                </div>
-            )}
+                </section>
+            </div>
 
-            {/* Paquetes activos */}
-            <section>
-                <div className="flex items-end justify-between mb-4">
-                    <div>
-                        <h2 className="text-xl font-bold">Paquetes activos</h2>
-                        <p className="text-sm text-text-muted">{inTransit} en tránsito</p>
-                    </div>
-                    <Link to="/client/packages" className="text-sm font-semibold text-white/80 hover:text-white flex items-center gap-1.5">Ver todos <ArrowRight size={16} /></Link>
+            {/* Movimientos recientes */}
+            <section className="rounded-3xl border border-white/10 bg-[#0A1424] overflow-hidden">
+                <div className="flex items-center justify-between px-6 py-5 border-b border-white/5">
+                    <h2 className="font-semibold">Movimientos recientes</h2>
+                    <Link to="/client/packages" className="text-sm text-primary hover:text-white transition-colors">Historial completo</Link>
                 </div>
-
-                {active.length === 0 ? (
-                    <div className="rounded-2xl border border-white/10 bg-[#0A1424] p-10 text-center text-text-muted">
-                        No tienes paquetes activos. Compra con tu dirección de Miami y aquí verás cada envío.
+                {packages.length === 0 ? (
+                    <div className="px-6 py-12 text-center">
+                        <Package className="mx-auto text-white/20 mb-3" size={32} />
+                        <p className="text-text-muted">Cuando llegue tu primera compra a Miami, la verás aquí.</p>
                     </div>
                 ) : (
-                    <div className="rounded-2xl border border-white/10 bg-[#0A1424] divide-y divide-white/5 overflow-hidden">
-                        {active.slice(0, 6).map(pkg => (
-                            <Link key={pkg.id} to={`/client/packages?q=${encodeURIComponent(pkg.id)}`} className="group flex items-center gap-4 px-5 py-4 hover:bg-white/[0.03] transition-colors">
-                                <span className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-text-muted group-hover:text-primary group-hover:bg-primary/10 transition-colors shrink-0"><Package size={18} /></span>
-                                <span className="min-w-0 flex-1">
-                                    <span className="block text-sm font-semibold text-white truncate">{pkg.description || 'Paquete'}</span>
-                                    <span className="block text-xs text-text-muted font-mono truncate">{pkg.id} · {pkg.weight} · {pkg.date}</span>
-                                </span>
-                                <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border shrink-0 ${STATUS_STYLES[pkg.status] || ''}`}>{pkg.status}</span>
-                            </Link>
+                    <ul className="divide-y divide-white/5">
+                        {packages.slice(0, 5).map(pkg => (
+                            <li key={pkg.id}>
+                                <Link to={`/client/packages?q=${encodeURIComponent(pkg.id)}`} className="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1.5fr)_90px_110px_auto] items-center gap-4 px-6 py-4 hover:bg-white/[0.03] transition-colors">
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-semibold truncate">{pkg.description || 'Paquete'}</span>
+                                        <span className="block text-xs text-text-muted font-mono truncate">{pkg.id}</span>
+                                    </span>
+                                    <span className="hidden sm:block text-sm text-text-muted">{pkg.weight}</span>
+                                    <span className="hidden sm:block text-sm text-text-muted">{pkg.date}</span>
+                                    <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${STATUS_STYLES[pkg.status] || ''}`}>{pkg.status}</span>
+                                </Link>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 )}
             </section>
         </div>

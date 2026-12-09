@@ -89,9 +89,8 @@ const Login = () => {
         <AuthLayout>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
                     <AuthHeading
-                        eyebrow="Bienvenido a Urban Box"
-                        title={recovering ? 'Nueva contraseña' : 'Ingresa a tu cuenta'}
-                        subtitle={recovering ? 'Elige tu nueva contraseña.' : 'Accede a tu casillero y a tus envíos.'}
+                        title={recovering ? 'Nueva contraseña' : 'Hola de nuevo'}
+                        subtitle={recovering ? 'Elige tu nueva contraseña.' : 'Entra para ver tus paquetes y tu dirección de Miami.'}
                     />
 
                     {/* Alerts */}
@@ -208,7 +207,7 @@ const Login = () => {
                     </form>
 
                     {!recovering && (
-                        <p className="mt-7 pt-6 border-t border-white/[0.06] text-center text-sm text-text-muted">
+                        <p className="mt-8 text-sm text-text-muted">
                             ¿No tienes casillero?{' '}
                             <Link to="/registro" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">Créalo gratis</Link>
                         </p>

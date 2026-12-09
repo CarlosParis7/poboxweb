@@ -54,7 +54,7 @@ export const INVOICE_STATUS_STYLES = {
     'Anulada': 'bg-white/5 text-gray-400 border-white/10',
 };
 
-// Tarifas por libra (Miami → Panamá). Mismas cifras en la landing (Pricing) y el cotizador.
+// Tarifas por libra (Miami → Panamá). Mismas cifras en la landing (Pricing) y el portal.
 export const RATES = {
     silver: 2.4,           // libra real o volumétrica, la mayor
     silverOne: 3.0,         // solo libra real

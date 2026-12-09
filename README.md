@@ -8,7 +8,7 @@ Courier de casilleros Miami → Panamá: landing pública, portal del cliente y 
 
 | Parte | Ruta | Para qué |
 |---|---|---|
-| Landing | `/` | Tarifas, cotizador, rastreo público por guía, registro |
+| Landing | `/` | Tarifas, rastreo público por guía, registro |
 | Portal cliente | `/client/*` | Su casillero `MIA-####`, paquetes, facturas, perfil |
 | Panel admin | `/app/*` | Dashboard, **Recepción con pistola**, paquetes, clientes, facturas (PDF), proveedores |
 

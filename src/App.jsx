@@ -36,7 +36,6 @@ const ClientDashboard = React.lazy(() => import('./pages/client/ClientDashboard'
 const ClientPackages = React.lazy(() => import('./pages/client/ClientPackages'));
 const ClientInvoices = React.lazy(() => import('./pages/client/ClientInvoices'));
 const ClientProfile = React.lazy(() => import('./pages/client/ClientProfile'));
-const PublicQuoter = React.lazy(() => import('./pages/client/PublicQuoter'));
 
 function App() {
     return (
@@ -75,7 +74,6 @@ function App() {
                                 <Route path="dashboard" element={<ClientDashboard />} />
                                 <Route path="packages" element={<ClientPackages />} />
                                 <Route path="invoices" element={<ClientInvoices />} />
-                                <Route path="quoter" element={<PublicQuoter />} />
                                 <Route path="profile" element={<ClientProfile />} />
                             </Route>
 

@@ -12,7 +12,11 @@ const ClientPackages = () => {
     const [loading, setLoading] = useState(true);
     const [selectedPackage, setSelectedPackage] = useState(null);
     const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
-    const [statusFilter, setStatusFilter] = useState(() => ({ transit: 'En Tránsito', ready: 'Listo para Retiro' })[new URLSearchParams(window.location.search).get('filter')] || '');
+    const [statusFilter, setStatusFilter] = useState(() => {
+        const qs = new URLSearchParams(window.location.search);
+        const st = qs.get('status');
+        return ({ transit: 'En Tránsito', ready: 'Listo para Retiro' })[qs.get('filter')] || (PACKAGE_STATUSES.includes(st) ? st : '');
+    });
 
     useEffect(() => {
         if (companyId) {

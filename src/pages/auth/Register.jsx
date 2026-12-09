@@ -54,16 +54,16 @@ const Register = () => {
         <AuthLayout>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
                 {state === 'success' ? (
-                    <div className="text-center">
-                        <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 border border-primary/25 rounded-full flex items-center justify-center text-primary">
+                    <div>
+                        <div className="w-16 h-16 mb-6 bg-primary/10 border border-primary/25 rounded-full flex items-center justify-center text-primary">
                             <CheckCircle size={28} strokeWidth={1.5} />
                         </div>
-                        <AuthHeading eyebrow="Casi listo" title="Revisa tu correo" subtitle={`Enviamos un enlace a ${form.email}. Confírmalo y tu casillero en Miami se activa al instante.`} />
+                        <AuthHeading title="Revisa tu correo" subtitle={`Enviamos un enlace a ${form.email}. Confírmalo y tu casillero en Miami se activa al instante.`} />
                         <Link to="/login" className="inline-flex items-center gap-2 text-sm font-bold text-white underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">Ir a iniciar sesión <ArrowRight size={15} /></Link>
                     </div>
                 ) : (
                     <>
-                        <AuthHeading eyebrow="Casillero gratis en Miami" title="Crea tu cuenta" subtitle="Sin tarjeta de crédito ni mensualidades." />
+                        <AuthHeading title="Abre tu casillero" subtitle="Gratis y sin mensualidades. Toma menos de un minuto." />
 
                         {error && (
                             <p role="alert" className="flex items-start gap-3 p-3.5 rounded-xl bg-danger/10 border border-danger/20 text-danger text-[13px] leading-snug mb-5">
@@ -94,11 +94,11 @@ const Register = () => {
                             </button>
                         </form>
 
-                        <p className="mt-7 pt-6 border-t border-white/[0.06] text-center text-sm text-text-muted">
+                        <p className="mt-8 text-sm text-text-muted">
                             ¿Ya tienes cuenta?{' '}
                             <Link to="/login" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">Inicia sesión</Link>
                         </p>
-                        <p className="mt-4 text-center text-[11px] text-text-faint flex items-center justify-center gap-1.5">
+                        <p className="mt-3 text-[11px] text-text-faint flex items-center gap-1.5">
                             <ShieldCheck size={12} /> Tus datos viajan cifrados. No compartimos tu información.
                         </p>
                     </>
