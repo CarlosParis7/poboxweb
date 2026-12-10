@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion, useInView } from 'framer-motion';
 import { RATES } from '../config/business';
 import ErrorBoundary from './ErrorBoundary';
 
@@ -21,6 +21,11 @@ const Hero = ({ onOpenModal }) => {
     // El 3D pesa ~1.3 MB: se pide cuando el navegador queda libre, para que el texto pinte primero.
     // Con "ahorro de datos" activado no se carga.
     const [load3d, setLoad3d] = useState(false);
+
+    // Fuera de pantalla el 3D se pausa: deja de dibujar 60 veces por segundo mientras lees el resto.
+    const app = useRef(null);
+    const onScreen = useInView(ref, { margin: '100px 0px' });
+    useEffect(() => { if (app.current) onScreen ? app.current.play() : app.current.stop(); }, [onScreen]);
     useEffect(() => {
         if (navigator.connection?.saveData) return;
         const go = () => setLoad3d(true);
@@ -111,15 +116,24 @@ const Hero = ({ onOpenModal }) => {
                         style={{ clipPath: 'inset(0px 0px 70px 0px)' }}
                     >
                         <motion.div className="absolute inset-0" style={{ x, y, scale, rotate, opacity: fade }}>
+                        {/* Se dibuja al 75% y se amplía: ~45% menos píxeles por cuadro, casi igual de nítido */}
+                        <div className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 scale-[1.3333]">
                         <ErrorBoundary fallback={null}>
                         <Suspense fallback={
                             <div className="absolute inset-0 flex items-center justify-center">
                                 <div className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
                             </div>
                         }>
-                            {load3d && <Spline scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode" />}
+                            {load3d && (
+                                <Spline
+                                    scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode"
+                                    htmlContentMode="none"
+                                    onLoad={(a) => { app.current = a; if (!onScreen) a.stop(); }}
+                                />
+                            )}
                         </Suspense>
                         </ErrorBoundary>
+                        </div>
                         </motion.div>
                     </motion.div>
                 </div>
