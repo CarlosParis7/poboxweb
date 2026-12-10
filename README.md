@@ -2,7 +2,7 @@
 
 Courier de casilleros Miami → Panamá: landing pública, portal del cliente y panel de administración.
 
-**Producción:** https://poboxweb.vercel.app · rama `master` (Vercel despliega cada push).
+**Producción:** https://www.urbanboxlogistic.com (también poboxweb.vercel.app) · rama `master` (Vercel despliega cada push).
 
 ## Qué incluye
 
@@ -49,7 +49,7 @@ Todo lo editable está en **`src/config/business.js`**: WhatsApp, teléfono, cor
 - Esquema completo, RLS, funciones y triggers: **`supabase/schema.sql`**.
 - Al confirmar su correo, cada cliente nuevo recibe su casillero `BOXU####` (desde BOXU2001) automáticamente. En la dirección, la línea del nombre va así: `Carlos Paris BOXU2001`.
 - Plantilla del correo de confirmación: `supabase/email-templates/confirm-signup.html` (pegar en Authentication → Email Templates).
-- Authentication → URL Configuration: Site URL `https://poboxweb.vercel.app`, Redirect URLs `https://poboxweb.vercel.app/**` (y `http://localhost:5173/**` para probar en local).
+- Authentication → URL Configuration: Site URL `https://www.urbanboxlogistic.com`, Redirect URLs `https://www.urbanboxlogistic.com/**` (y `http://localhost:5173/**` para probar en local).
 - Para hacer admin a un usuario: `update public.users set role = 'admin' where id = '<uuid>';`
 
 ## Stack

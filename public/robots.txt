@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /app
 Disallow: /client
 
-Sitemap: https://poboxweb.vercel.app/sitemap.xml
+Sitemap: https://www.urbanboxlogistic.com/sitemap.xml

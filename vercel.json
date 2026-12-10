@@ -1,4 +1,12 @@
 {
+    "redirects": [
+        {
+            "source": "/(.*)",
+            "has": [{ "type": "host", "value": "poboxweb.vercel.app" }],
+            "destination": "https://www.urbanboxlogistic.com/$1",
+            "permanent": true
+        }
+    ],
     "rewrites": [
         {
             "source": "/(.*)",

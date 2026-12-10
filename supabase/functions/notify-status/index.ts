@@ -5,7 +5,7 @@
 //   WhatsApp: WHATSAPP_TOKEN, WHATSAPP_PHONE_ID y WHATSAPP_STATUS_TEMPLATE (por defecto "estado_paquete")
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const SITE = 'https://poboxweb.vercel.app'; // ponytail: cambiar al dominio propio
+const SITE = 'https://www.urbanboxlogistic.com';
 const TEXT: Record<string, [string, string]> = {
     'En Miami': ['Tu paquete llegó a Miami', 'Ya está en nuestra bodega de Doral y sale en el próximo vuelo a Panamá.'],
     'En Tránsito': ['Tu paquete va en vuelo', 'Salió de Miami y viene camino a Panamá.'],
