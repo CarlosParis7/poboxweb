@@ -22,6 +22,7 @@ const LandingPage = React.lazy(() => import('./pages/LandingPage'));
 const Login = React.lazy(() => import('./pages/auth/Login'));
 const Register = React.lazy(() => import('./pages/auth/Register'));
 const Privacy = React.lazy(() => import('./pages/Privacy'));
+const StorePage = React.lazy(() => import('./pages/StorePage'));
 const LogoPreview = React.lazy(() => import('./pages/LogoPreview'));
 
 // App (Admin) Pages
@@ -50,6 +51,7 @@ function App() {
                             <Route path="/login" element={<Login />} />
                             <Route path="/registro" element={<Register />} />
                             <Route path="/privacidad" element={<Privacy />} />
+                            <Route path="/envios/:slug" element={<StorePage />} />
                             <Route path="/logo-animacion" element={<LogoPreview />} />
 
                             {/* App (Admin) Routes — Protected */}

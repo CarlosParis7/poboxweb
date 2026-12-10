@@ -38,8 +38,8 @@ const Header = ({ onOpenModal }) => {
 
     const handleNavClick = (e, href) => {
         const element = document.querySelector(href);
-        if (!element) return;
         e.preventDefault();
+        if (!element) return window.location.assign('/' + href); // desde otra página: a la portada
         window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
         window.history.pushState(null, '', href);
         setIsMenuOpen(false);

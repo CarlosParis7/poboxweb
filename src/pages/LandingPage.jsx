@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
@@ -21,6 +21,13 @@ const LandingPage = () => {
     // Intro del logo: una vez por sesión del navegador.
     const [intro, setIntro] = useState(() => !sessionStorage.getItem('intro-seen'));
     const endIntro = useCallback(() => { sessionStorage.setItem('intro-seen', '1'); setIntro(false); }, []);
+
+    // Llega desde otra página con /#seccion: bajar a esa sección cuando ya está pintada.
+    useEffect(() => {
+        const id = /^#[\w-]+$/.test(window.location.hash) && window.location.hash.slice(1);
+        const el = id && document.getElementById(id);
+        if (el) setTimeout(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90 }), 300);
+    }, []);
 
     // Enlaces de confirmación que caen en la portada (con o sin error) van al login.
     if (/access_token=|error_code=/.test(window.location.hash)) {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { STORES } from '../config/stores';
 
 const brands = [
     { name: "Amazon", logo: "/brands/Amazon-Logo-White-Transparent.png" },
@@ -32,15 +33,21 @@ const BrandLogo = ({ brand }) => {
     const small = SMALL_LOGOS.has(brand.name);
 
     return (
-        <div className="flex-shrink-0 w-40 md:w-48 flex items-center justify-center px-6">
+        <Wrap slug={STORES.find(s => s.name === brand.name)?.slug}>
             <img
                 src={brand.logo}
                 alt={brand.name}
                 loading="lazy"
                 className={`w-auto object-contain transition duration-300 ${small ? 'h-9 md:h-11' : 'h-7 md:h-8'} ${dark ? 'brightness-0 invert opacity-50 hover:opacity-90' : 'grayscale opacity-50 hover:grayscale-0 hover:opacity-100'}`}
             />
-        </div>
+        </Wrap>
     );
+};
+
+// Las tiendas con página propia enlazan a ella.
+const Wrap = ({ slug, children }) => {
+    const cls = 'flex-shrink-0 w-40 md:w-48 flex items-center justify-center px-6';
+    return slug ? <a href={`/envios/${slug}`} className={cls}>{children}</a> : <div className={cls}>{children}</div>;
 };
 
 const MarqueeRow = ({ items, duration, reverse = false }) => {

@@ -19,3 +19,10 @@ assert.equal(toWhatsApp('+1 (305) 555-0101'), '13055550101');
 assert.equal(toWhatsApp('1234'), null);
 assert.equal(toWhatsApp(''), null);
 console.log('scan.js y phone.js ok');
+
+// Cada página de tienda tiene que estar en el sitemap.
+import { readFileSync } from 'node:fs';
+import { STORES } from '../src/config/stores.js';
+const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+for (const s of STORES) assert.ok(sitemap.includes(`/envios/${s.slug}<`), `falta /envios/${s.slug} en sitemap.xml`);
+console.log('sitemap ok');
