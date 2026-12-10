@@ -1,5 +1,5 @@
-import React, { Suspense, lazy } from 'react';
-import { motion } from 'framer-motion';
+import React, { Suspense, lazy, useRef, useState, useEffect } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { RATES } from '../config/business';
 import ErrorBoundary from './ErrorBoundary';
 
@@ -7,8 +7,33 @@ const Spline = lazy(() => import('@splinetool/react-spline'));
 
 const ease = [0.22, 1, 0.36, 1];
 
-const Hero = ({ onOpenModal }) => (
-    <section id="inicio" className="relative flex flex-col justify-center pt-10 pb-10 md:pt-14 md:pb-14 lg:pt-12 overflow-hidden">
+const Hero = ({ onOpenModal }) => {
+    // Al bajar, el paquete despega en diagonal hacia Panamá y se aleja.
+    const ref = useRef(null);
+    const still = useReducedMotion();
+    const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+    const x = useTransform(p, [0, 1], [0, still ? 0 : 320]);
+    const y = useTransform(p, [0, 1], [0, still ? 0 : -140]);
+    const scale = useTransform(p, [0, 1], [1, still ? 1 : 0.55]);
+    const rotate = useTransform(p, [0, 1], [0, still ? 0 : 10]);
+    const fade = useTransform(p, [0.55, 0.95], [1, 0]);
+
+    // El 3D pesa ~1.3 MB: se pide cuando el navegador queda libre, para que el texto pinte primero.
+    // Con "ahorro de datos" activado no se carga.
+    const [load3d, setLoad3d] = useState(false);
+    useEffect(() => {
+        if (navigator.connection?.saveData) return;
+        const go = () => setLoad3d(true);
+        if (window.requestIdleCallback) {
+            const id = requestIdleCallback(go, { timeout: 1500 });
+            return () => cancelIdleCallback(id);
+        }
+        const t = setTimeout(go, 600);
+        return () => clearTimeout(t);
+    }, []);
+
+    return (
+    <section ref={ref} id="inicio" className="relative flex flex-col justify-center pt-10 pb-10 md:pt-14 md:pb-14 lg:pt-12 overflow-hidden">
 
         {/* Hero background extras */}
         <div className="absolute inset-0 z-0" aria-hidden="true">
@@ -85,21 +110,24 @@ const Hero = ({ onOpenModal }) => (
                         className="absolute inset-0 w-[150%] h-[150%] left-[-25%] top-[-25%] pointer-events-none"
                         style={{ clipPath: 'inset(0px 0px 70px 0px)' }}
                     >
+                        <motion.div className="absolute inset-0" style={{ x, y, scale, rotate, opacity: fade }}>
                         <ErrorBoundary fallback={null}>
                         <Suspense fallback={
                             <div className="absolute inset-0 flex items-center justify-center">
                                 <div className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
                             </div>
                         }>
-                            <Spline scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode" />
+                            {load3d && <Spline scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode" />}
                         </Suspense>
                         </ErrorBoundary>
+                        </motion.div>
                     </motion.div>
                 </div>
             </div>
 
         </div>
     </section>
-);
+    );
+};
 
 export default Hero;

@@ -55,7 +55,7 @@ const LandingPage = () => {
                 <Hero onOpenModal={handleOpenModal} />
                 <BrandMarquee />
                 <HowItWorks />
-                <MiamiAddressCard onOpenModal={handleOpenModal} />
+                <MiamiAddressCard />
                 <Services />
                 <Tracking />
                 <Pricing onOpenModal={handleOpenModal} />

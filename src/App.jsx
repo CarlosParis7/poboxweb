@@ -5,9 +5,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Layouts (Static for consistent shell)
-import DashboardLayout from './layout/DashboardLayout';
-import ClientLayout from './layout/ClientLayout';
+// Layouts: diferidos para que la portada no cargue el código de los paneles.
+const DashboardLayout = React.lazy(() => import('./layout/DashboardLayout'));
+const ClientLayout = React.lazy(() => import('./layout/ClientLayout'));
 
 // Loading Fallback
 // We'll fallback to a simple div loader

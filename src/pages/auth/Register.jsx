@@ -24,7 +24,8 @@ const Field = ({ id, label, icon: Icon, children }) => (
 
 // Al confirmar el correo, la base de datos le crea su ficha y su casillero BOXU####.
 const Register = () => {
-    const [form, setForm] = useState({ name: '', email: '', password: '' });
+    // Viene de la etiqueta de la portada con el nombre ya escrito.
+    const [form, setForm] = useState(() => ({ name: new URLSearchParams(window.location.search).get('nombre')?.slice(0, 80) ?? '', email: '', password: '' }));
     const [show, setShow] = useState(false);
     const [state, setState] = useState('idle'); // idle | loading | success
     const [error, setError] = useState(null);
