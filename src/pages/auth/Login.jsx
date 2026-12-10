@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Lock, Mail, ArrowRight, AlertTriangle, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, AlertTriangle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -128,7 +128,7 @@ const Login = () => {
                     <form onSubmit={handleLogin} className="space-y-4">
                         {/* Email */}
                         {!recovering && <div className="space-y-1.5">
-                            <label htmlFor="login-email" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50">
+                            <label htmlFor="login-email" className="text-sm font-medium text-white/70">
                                 Correo electrónico
                             </label>
                             <div className="relative">
@@ -149,7 +149,7 @@ const Login = () => {
                         {/* Password */}
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <label htmlFor="login-password" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50">
+                                <label htmlFor="login-password" className="text-sm font-medium text-white/70">
                                     {recovering ? 'Nueva contraseña' : 'Contraseña'}
                                 </label>
                                 {!recovering && <button
@@ -199,10 +199,7 @@ const Login = () => {
                                     Ingresando...
                                 </span>
                             ) : (
-                                <>
-                                    {recovering ? 'Guardar contraseña' : 'Ingresar'}
-                                    <ArrowRight size={15} />
-                                </>
+                                recovering ? 'Guardar contraseña' : 'Ingresar'
                             )}
                         </motion.button>
                     </form>

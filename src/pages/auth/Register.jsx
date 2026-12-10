@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, CheckCircle, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { supabase } from '../../config/supabase';
 import AuthLayout, { AuthHeading, GoogleButton } from './AuthLayout';
@@ -10,7 +10,7 @@ const inputClass =
     'w-full bg-white/[0.04] border border-white/[0.09] rounded-xl pl-11 pr-4 py-3 text-white text-sm ' +
     'focus:border-primary/60 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(23,126,249,0.10)] ' +
     'transition-all duration-200 placeholder:text-white/20';
-const labelClass = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50';
+const labelClass = 'text-sm font-medium text-white/70';
 
 const Field = ({ id, label, icon: Icon, children }) => (
     <div className="space-y-1.5">
@@ -59,7 +59,7 @@ const Register = () => {
                             <CheckCircle size={28} strokeWidth={1.5} />
                         </div>
                         <AuthHeading title="Revisa tu correo" subtitle={`Enviamos un enlace a ${form.email}. Confírmalo y tu casillero en Miami se activa al instante.`} />
-                        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-bold text-white underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">Ir a iniciar sesión <ArrowRight size={15} /></Link>
+                        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-bold text-white underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">Ir a iniciar sesión</Link>
                     </div>
                 ) : (
                     <>
@@ -91,7 +91,7 @@ const Register = () => {
                                 className="w-full bg-primary hover:bg-primary-glow text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 mt-2">
                                 {state === 'loading'
                                     ? <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                                    : <>Crear mi casillero <ArrowRight size={15} /></>}
+                                    : 'Crear mi casillero'}
                             </button>
                         </form>
 
@@ -99,8 +99,9 @@ const Register = () => {
                             ¿Ya tienes cuenta?{' '}
                             <Link to="/login" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">Inicia sesión</Link>
                         </p>
-                        <p className="mt-3 text-[11px] text-text-faint flex items-center gap-1.5">
-                            <ShieldCheck size={12} /> Tus datos viajan cifrados. No compartimos tu información.
+                        <p className="mt-3 text-xs text-text-faint flex items-center gap-1.5">
+                            <ShieldCheck size={12} /> Tus datos viajan cifrados.{' '}
+                            <Link to="/privacidad" className="underline underline-offset-2 hover:text-white">Política de privacidad</Link>
                         </p>
                     </>
                 )}
