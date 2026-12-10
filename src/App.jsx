@@ -35,6 +35,7 @@ const CustomerProfile = React.lazy(() => import('./pages/app/CustomerProfile'));
 const Invoices = React.lazy(() => import('./pages/app/Invoices'));
 const Providers = React.lazy(() => import('./pages/app/Providers'));
 const Offers = React.lazy(() => import('./pages/app/Offers'));
+const AuthorizedCheck = React.lazy(() => import('./pages/app/AuthorizedCheck'));
 
 // Client Pages
 const ClientDashboard = React.lazy(() => import('./pages/client/ClientDashboard'));
@@ -72,6 +73,7 @@ function App() {
                                 <Route path="invoices" element={<Invoices />} />
                                 <Route path="providers" element={<Providers />} />
                                 <Route path="offers" element={<Offers />} />
+                                <Route path="autorizado/:code" element={<AuthorizedCheck />} />
                             </Route>
 
                             {/* Client Portal Routes — Protected */}

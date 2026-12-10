@@ -492,3 +492,87 @@ create policy offer_campaigns_select on public.offer_campaigns for select to aut
   using (company_id = (select public.my_company_id()) and (select public.is_admin()));
 grant select on public.offer_campaigns to authenticated;
 create index if not exists offer_campaigns_company_idx on public.offer_campaigns (company_id, created_at desc);
+
+-- ── Mi Cuenta (migración account_settings) ──
+alter table public.users
+  add column if not exists avatar_url text check (avatar_url ~ '^https://'),
+  add column if not exists company_name text check (char_length(company_name) <= 120),
+  add column if not exists tax_id text check (char_length(tax_id) <= 30),
+  add column if not exists tax_dv text check (char_length(tax_dv) <= 4),
+  add column if not exists notify_email boolean not null default true,
+  add column if not exists notify_whatsapp boolean not null default true,
+  add column if not exists delivery_mode text not null default 'pickup' check (delivery_mode in ('pickup', 'delivery'));
+grant update (avatar_url, company_name, tax_id, tax_dv, notify_email, notify_whatsapp, delivery_mode) on public.users to authenticated;
+
+create or replace function public.sync_customer_name() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.customer_id is not null and new.name is distinct from old.name and char_length(trim(new.name)) > 0 then
+    update public.customers set name = trim(new.name) where id = new.customer_id;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.sync_customer_name() from public, anon, authenticated;
+drop trigger if exists users_sync_customer_name on public.users;
+create trigger users_sync_customer_name after update of name on public.users
+  for each row execute function public.sync_customer_name();
+
+create table if not exists public.delivery_addresses (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null default public.my_company_id() references public.companies(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.users(id) on delete cascade,
+  label text not null check (char_length(label) between 1 and 40),
+  recipient text not null check (char_length(recipient) between 2 and 80),
+  phone text check (char_length(phone) <= 20),
+  province text not null check (char_length(province) between 2 and 40),
+  district text not null check (char_length(district) between 2 and 60),
+  address text not null check (char_length(address) between 5 and 200),
+  reference text check (char_length(reference) <= 200),
+  is_default boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists delivery_addresses_one_default on public.delivery_addresses (user_id) where is_default;
+create index if not exists delivery_addresses_user_idx on public.delivery_addresses (user_id);
+alter table public.delivery_addresses enable row level security;
+create policy delivery_addresses_select on public.delivery_addresses for select to authenticated
+  using (user_id = (select auth.uid()) or (company_id = (select public.my_company_id()) and (select public.is_admin())));
+create policy delivery_addresses_insert on public.delivery_addresses for insert to authenticated
+  with check (user_id = (select auth.uid()) and company_id = (select public.my_company_id()));
+create policy delivery_addresses_update on public.delivery_addresses for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy delivery_addresses_delete on public.delivery_addresses for delete to authenticated
+  using (user_id = (select auth.uid()));
+grant select, delete on public.delivery_addresses to authenticated;
+grant insert (label, recipient, phone, province, district, address, reference, is_default) on public.delivery_addresses to authenticated;
+grant update (label, recipient, phone, province, district, address, reference, is_default) on public.delivery_addresses to authenticated;
+
+create table if not exists public.authorized_people (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null default public.my_company_id() references public.companies(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.users(id) on delete cascade,
+  name text not null check (char_length(name) between 2 and 80),
+  id_number text not null check (char_length(id_number) between 4 and 30),
+  phone text check (char_length(phone) <= 20),
+  code uuid not null unique default gen_random_uuid(),
+  created_at timestamptz not null default now()
+);
+create index if not exists authorized_people_user_idx on public.authorized_people (user_id);
+alter table public.authorized_people enable row level security;
+create policy authorized_people_select on public.authorized_people for select to authenticated
+  using (user_id = (select auth.uid()) or (company_id = (select public.my_company_id()) and (select public.is_admin())));
+create policy authorized_people_insert on public.authorized_people for insert to authenticated
+  with check (user_id = (select auth.uid()) and company_id = (select public.my_company_id()));
+create policy authorized_people_delete on public.authorized_people for delete to authenticated
+  using (user_id = (select auth.uid()));
+grant select, delete on public.authorized_people to authenticated;
+grant insert (name, id_number, phone) on public.authorized_people to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 1048576, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+create policy avatars_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy avatars_update on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy avatars_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);

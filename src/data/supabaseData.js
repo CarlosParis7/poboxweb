@@ -290,13 +290,89 @@ export async function countOfferRecipients(companyId) {
     return count ?? 0;
 }
 
-export async function setOffersEmail(userId, on) {
-    const { error } = await supabase.from('users').update({ offers_email: on }).eq('id', userId);
-    if (error) throw error;
-}
-
 // Página /baja: el token del enlace del correo, sin sesión.
 export async function setOffersByToken(t, on) {
     const { data, error } = await supabase.functions.invoke('unsubscribe', { body: { t, on } });
     if (error || !data?.ok) throw error || new Error('token');
+}
+
+// ── Mi Cuenta ──
+// Columnas propias que el cliente puede editar (ver grants en schema.sql).
+export async function updateMyProfile(userId, patch) {
+    const { error } = await supabase.from('users').update(patch).eq('id', userId);
+    if (error) throw error;
+}
+
+// Foto de perfil: se reduce a 320px en el navegador (pesa poco y pierde los datos EXIF) y se sube a avatars/<uid>/.
+export async function uploadAvatar(userId, file) {
+    const img = await createImageBitmap(file);
+    const side = Math.min(img.width, img.height), size = Math.min(320, side);
+    const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+    canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+    const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85));
+    const path = `${userId}/avatar-${Date.now()}.jpg`;
+    const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    const url = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    await updateMyProfile(userId, { avatar_url: url });
+    return url;
+}
+
+export async function fetchDeliveryAddresses(userId) {
+    const { data, error } = await supabase.from('delivery_addresses').select('*').eq('user_id', userId).order('created_at');
+    if (error) throw error;
+    return data;
+}
+
+// Guarda la dirección; si es la principal, primero quita la marca a las demás (índice único parcial).
+export async function saveDeliveryAddress(userId, { id, ...fields }) {
+    if (fields.is_default) {
+        const { error } = await supabase.from('delivery_addresses').update({ is_default: false }).eq('user_id', userId).eq('is_default', true);
+        if (error) throw error;
+    }
+    const q = id
+        ? supabase.from('delivery_addresses').update(fields).eq('id', id)
+        : supabase.from('delivery_addresses').insert(fields);
+    const { error } = await q;
+    if (error) throw error;
+}
+
+export async function deleteDeliveryAddress(id) {
+    const { error } = await supabase.from('delivery_addresses').delete().eq('id', id);
+    if (error) throw error;
+}
+
+export async function fetchAuthorizedPeople(userId) {
+    const { data, error } = await supabase.from('authorized_people').select('*').eq('user_id', userId).order('created_at');
+    if (error) throw error;
+    return data;
+}
+
+export async function createAuthorizedPerson(fields) {
+    const { error } = await supabase.from('authorized_people').insert(fields);
+    if (error) throw error;
+}
+
+export async function deleteAuthorizedPerson(id) {
+    const { error } = await supabase.from('authorized_people').delete().eq('id', id);
+    if (error) throw error;
+}
+
+// Admin: al escanear el QR de un autorizado. La RLS solo deja ver los de su empresa.
+export async function findAuthorizedByCode(code) {
+    const { data } = await supabase.from('authorized_people')
+        .select('name, id_number, phone, created_at, users(name, locker_id, customer_id)')
+        .eq('code', code).maybeSingle();
+    return data;
+}
+
+// Admin: entrega, dirección principal y autorizados del cliente (por customer_id).
+export async function fetchCustomerAccount(customerId) {
+    const { data: u } = await supabase.from('users').select('id, delivery_mode').eq('customer_id', customerId).limit(1).maybeSingle();
+    if (!u) return null;
+    const [{ data: addr }, { data: people }] = await Promise.all([
+        supabase.from('delivery_addresses').select('*').eq('user_id', u.id).eq('is_default', true).maybeSingle(),
+        supabase.from('authorized_people').select('name, id_number').eq('user_id', u.id).order('created_at'),
+    ]);
+    return { delivery_mode: u.delivery_mode, address: addr, people: people ?? [] };
 }

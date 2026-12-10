@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const { data: p } = await db.from('packages')
-        .select('id, status, notified_status, tracking_number, description, customers(name, email, phone)')
+        .select('id, status, notified_status, tracking_number, description, customer_id, customers(name, email, phone)')
         .eq('id', package_id).maybeSingle();
     const c: any = p?.customers;
     if (!p || !c || p.status === p.notified_status || !TEXT[p.status]) return new Response('skip');
@@ -52,9 +52,12 @@ Deno.serve(async (req) => {
     const first = esc(firstRaw);
     const what = esc(p.description || 'Paquete');
     const sent: string[] = [];
+    // Canales que el cliente eligió en Mi Cuenta (sin cuenta vinculada: ambos).
+    const { data: prefs } = await db.from('users').select('notify_email, notify_whatsapp').eq('customer_id', p.customer_id).limit(1).maybeSingle();
+    const byEmail = prefs?.notify_email !== false, byWhatsApp = prefs?.notify_whatsapp !== false;
 
     const resend = Deno.env.get('RESEND_API_KEY'), from = Deno.env.get('RESEND_FROM');
-    if (resend && from && c.email) {
+    if (byEmail && resend && from && c.email) {
         const r = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: { Authorization: `Bearer ${resend}`, 'Content-Type': 'application/json' },
@@ -65,7 +68,7 @@ Deno.serve(async (req) => {
 
     const wa = Deno.env.get('WHATSAPP_TOKEN'), phoneId = Deno.env.get('WHATSAPP_PHONE_ID');
     const to = String(c.phone ?? '').replace(/\D/g, '');
-    if (wa && phoneId && to.length >= 10) {
+    if (byWhatsApp && wa && phoneId && to.length >= 10) {
         const r = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${wa}`, 'Content-Type': 'application/json' },

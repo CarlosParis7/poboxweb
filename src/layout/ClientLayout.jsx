@@ -34,9 +34,9 @@ const ClientLayout = () => {
         navigate('/login', { replace: true });
     };
 
-    const Avatar = ({ className = 'w-10 h-10 text-sm' }) => (
-        <span className={`rounded-full bg-primary text-white font-bold flex items-center justify-center shrink-0 ${className}`}>{initials(name)}</span>
-    );
+    const Avatar = ({ className = 'w-10 h-10 text-sm' }) => profile?.avatar_url
+        ? <img src={profile.avatar_url} alt="" className={`rounded-full object-cover shrink-0 ${className}`} />
+        : <span className={`rounded-full bg-primary text-white font-bold flex items-center justify-center shrink-0 ${className}`}>{initials(name)}</span>;
 
     return (
         <div className="min-h-screen bg-background font-sans text-white flex selection:bg-primary selection:text-white">

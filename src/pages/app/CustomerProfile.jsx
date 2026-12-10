@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Mail, Phone, Loader2, Package, FileText } from 'lucide-react';
-import { fetchCustomer } from '../../data/supabaseData';
+import { fetchCustomer, fetchCustomerAccount } from '../../data/supabaseData';
 import { useDataChanged } from '../../components/AdminModal';
 import { STATUS_STYLES } from '../../config/business';
 
@@ -12,12 +12,14 @@ const CustomerProfile = () => {
     const { openPackageModal } = useOutletContext();
     const [customer, setCustomer] = useState(null);
     const [state, setState] = useState('loading');
+    const [account, setAccount] = useState(null);
 
     const load = useCallback(() => {
         fetchCustomer(id).then(c => { setCustomer(c); setState('ok'); }).catch(() => setState('missing'));
     }, [id]);
     useEffect(load, [load]);
     useDataChanged(load);
+    useEffect(() => { fetchCustomerAccount(id).then(setAccount).catch(() => {}); }, [id]);
 
     if (state === 'loading') return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>;
     if (state === 'missing') return (
@@ -58,6 +60,28 @@ const CustomerProfile = () => {
                     ))}
                 </div>
             </div>
+
+            {account && (
+                <div className="bg-[#0A1424] border border-white/10 rounded-2xl p-5 grid gap-5 md:grid-cols-2 text-sm">
+                    <div>
+                        <p className="text-text-muted">Cómo recibe</p>
+                        <p className="mt-1 text-white font-semibold">{account.delivery_mode === 'delivery' ? 'A domicilio' : 'Retira en sucursal'}</p>
+                        {account.delivery_mode === 'delivery' && (account.address ? (
+                            <p className="mt-1 text-text-muted leading-relaxed">
+                                {account.address.recipient}{account.address.phone ? `, ${account.address.phone}` : ''}<br />
+                                {account.address.address}, {account.address.district}, {account.address.province}
+                                {account.address.reference && <><br />{account.address.reference}</>}
+                            </p>
+                        ) : <p className="mt-1 text-amber-300">Sin dirección principal todavía.</p>)}
+                    </div>
+                    <div>
+                        <p className="text-text-muted">Autorizados para retirar</p>
+                        {account.people.length
+                            ? account.people.map((p) => <p key={p.id_number} className="mt-1 text-white">{p.name} <span className="text-text-muted">({p.id_number})</span></p>)
+                            : <p className="mt-1 text-white">Nadie más</p>}
+                    </div>
+                </div>
+            )}
 
             <div className="grid lg:grid-cols-2 gap-6">
                 <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
