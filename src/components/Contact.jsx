@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ArrowRight, Phone, Mail, MapPin } from 'lucide-react';
+import { CheckCircle2, Phone, Mail, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND, CONTACT, whatsappUrl } from '../config/business';
 
@@ -11,7 +11,6 @@ const CONTACT_POINTS = [
         label: 'Soporte directo',
         value: 'Habla con un asesor en WhatsApp',
         href: whatsappUrl(),
-        cta: 'Abrir WhatsApp',
         color: '#25D366',
     },
     {
@@ -19,7 +18,6 @@ const CONTACT_POINTS = [
         label: 'Email',
         value: CONTACT.email,
         href: `mailto:${CONTACT.email}`,
-        cta: null,
         color: null,
     },
     {
@@ -27,7 +25,6 @@ const CONTACT_POINTS = [
         label: 'Ubicación',
         value: BRAND.city,
         href: null,
-        cta: null,
         color: null,
     },
 ];
@@ -58,23 +55,16 @@ const Contact = () => {
 
     return (
         <section id="contacto" className="py-16 md:py-28 relative">
-            <div className="container mx-auto px-4 max-w-6xl">
-
-                {/* Top separator */}
-                <div className="h-px bg-gradient-to-r from-transparent via-white/[0.07] to-transparent mb-16 md:mb-24" aria-hidden="true" />
+            <div className="container mx-auto px-6 md:px-4 max-w-7xl">
 
                 <div className="grid md:grid-cols-[1fr_1.1fr] gap-12 md:gap-20 items-start">
 
                     {/* Left: info */}
                     <motion.div
-                        initial={{ opacity: 0, y: 24 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-60px' }}
-                        transition={{ duration: 0.6, ease }}
                     >
                         <h2
-                            className="font-display text-3xl md:text-[2.75rem] font-bold text-white leading-[1.1] mb-5"
-                            style={{ letterSpacing: '-0.02em', textWrap: 'balance' }}
+                            className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em] mb-5"
+                            style={{ textWrap: 'balance' }}
                         >
                             ¿Tienes dudas sobre tu envío?
                         </h2>
@@ -83,20 +73,16 @@ const Contact = () => {
                         </p>
 
                         <div className="space-y-6">
-                            {CONTACT_POINTS.map(({ Icon, label, value, href, cta, color }, i) => (
+                            {CONTACT_POINTS.map(({ Icon, label, value, href, color }, i) => (
                                 <motion.div
                                     key={i}
-                                    initial={{ opacity: 0, x: -12 }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true, margin: '-40px' }}
-                                    transition={{ duration: 0.45, ease, delay: i * 0.08 }}
                                     className="flex items-start gap-4"
                                 >
                                     <div className="mt-0.5 w-9 h-9 rounded-xl bg-white/[0.05] border border-white/[0.07] flex items-center justify-center text-primary/70 shrink-0">
                                         <Icon size={17} strokeWidth={1.75} />
                                     </div>
                                     <div>
-                                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-faint block mb-0.5">
+                                        <span className="text-sm text-text-faint block mb-0.5">
                                             {label}
                                         </span>
                                         {href ? (
@@ -108,11 +94,6 @@ const Contact = () => {
                                                 style={color ? { color } : undefined}
                                             >
                                                 {value}
-                                                {cta && (
-                                                    <span className="ml-2 text-[11px] font-semibold opacity-80">
-                                                        → {cta}
-                                                    </span>
-                                                )}
                                             </a>
                                         ) : (
                                             <span className="text-sm text-text-muted">{value}</span>
@@ -125,10 +106,6 @@ const Contact = () => {
 
                     {/* Right: form */}
                     <motion.div
-                        initial={{ opacity: 0, y: 28 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-60px' }}
-                        transition={{ duration: 0.6, ease, delay: 0.1 }}
                     >
                         <AnimatePresence mode="wait">
                             {formState === 'success' ? (
@@ -160,7 +137,7 @@ const Contact = () => {
                                 >
                                     <div className="grid sm:grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
-                                            <label htmlFor="contact-name" className="text-[12px] font-semibold text-white/60 uppercase tracking-[0.08em]">
+                                            <label htmlFor="contact-name" className="text-sm font-medium text-white/70">
                                                 Nombre
                                             </label>
                                             <input
@@ -176,7 +153,7 @@ const Contact = () => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label htmlFor="contact-email" className="text-[12px] font-semibold text-white/60 uppercase tracking-[0.08em]">
+                                            <label htmlFor="contact-email" className="text-sm font-medium text-white/70">
                                                 Email
                                             </label>
                                             <input
@@ -194,7 +171,7 @@ const Contact = () => {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label htmlFor="contact-message" className="text-[12px] font-semibold text-white/60 uppercase tracking-[0.08em]">
+                                        <label htmlFor="contact-message" className="text-sm font-medium text-white/70">
                                             Mensaje
                                         </label>
                                         <textarea
@@ -223,10 +200,7 @@ const Contact = () => {
                                                 Enviando...
                                             </span>
                                         ) : (
-                                            <>
-                                                Enviar por WhatsApp
-                                                <ArrowRight size={16} />
-                                            </>
+'Enviar por WhatsApp'
                                         )}
                                     </motion.button>
 

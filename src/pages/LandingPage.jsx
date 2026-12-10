@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
-import { FloatingPaths } from '../components/FloatingPaths';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
 import Services from '../components/Services';
@@ -34,12 +33,6 @@ const LandingPage = () => {
     return (
         <div className="min-h-screen bg-background text-text-main font-sans selection:bg-primary/30 relative overflow-x-hidden">
 
-            {/* Floating paths — global animated line texture */}
-            <div className="fixed inset-0 pointer-events-none" aria-hidden="true" style={{ zIndex: 0 }}>
-                <FloatingPaths position={1} />
-                <FloatingPaths position={-1} />
-            </div>
-
             {/* Noise grain — global texture over flat dark sections */}
             <div
                 className="fixed inset-0 pointer-events-none opacity-[0.028]"
@@ -57,9 +50,9 @@ const LandingPage = () => {
             <main className="relative z-10">
                 <Hero onOpenModal={handleOpenModal} />
                 <BrandMarquee />
-                <HowItWorks onOpenModal={handleOpenModal} />
+                <HowItWorks />
                 <MiamiAddressCard onOpenModal={handleOpenModal} />
-                <Services onOpenModal={handleOpenModal} />
+                <Services />
                 <Tracking />
                 <Pricing onOpenModal={handleOpenModal} />
                 <Contact />

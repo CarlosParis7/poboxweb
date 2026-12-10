@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Search, Package, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 import { supabase } from '../config/supabase';
 import { PACKAGE_STATUSES } from '../config/business';
@@ -41,63 +41,34 @@ const Tracking = () => {
     };
 
     return (
-        <section id="rastreo" className="py-20 relative overflow-hidden">
+        <section id="rastreo" className="py-20 md:py-28 relative">
 
-            <div className="max-w-3xl mx-auto">
-                <div className="text-center mb-10">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted text-xs font-bold tracking-wider uppercase mb-4">
-                        Portal de Rastreo
-                    </div>
-                    <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4" style={{ letterSpacing: '-0.02em' }}>Rastrea tu paquete</h2>
-                    <p className="text-text-muted text-lg max-w-2xl mx-auto">
-                        Escribe el número de tracking que te dio la tienda y mira en qué etapa va.
+            <div className="container mx-auto px-6 md:px-4 max-w-7xl grid lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-20">
+                <div>
+                    <h2 className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em]">Rastrea tu paquete</h2>
+                    <p className="mt-5 text-text-muted text-lg max-w-[38ch]">
+                        Escribe el tracking que te dio la tienda. Aparece aquí desde que el paquete entra a nuestra bodega en Miami.
                     </p>
                 </div>
 
-                {/* Search Bar */}
-                <form onSubmit={handleSearch} role="search" className="glass p-1.5 md:p-2 rounded-full flex items-center mb-8 shadow-[0_0_50px_rgba(23,126,249,0.1)]">
+                <div>
+                <form onSubmit={handleSearch} role="search" className="flex flex-col sm:flex-row gap-3 mb-8">
                     <input
                         type="text"
                         aria-label="Número de tracking"
-                        placeholder="Número de tracking"
-                        className="flex-1 bg-transparent border-none text-white px-4 py-2 md:px-6 md:py-3 focus:outline-none placeholder-white/30 placeholder:normal-case text-sm md:text-lg uppercase w-full"
+                        placeholder="Ej. 1Z999AA10123456784"
+                        className="flex-1 min-w-0 bg-white/[0.04] border border-white/15 rounded-xl text-white px-5 py-4 focus:outline-none focus:border-primary placeholder-white/30 placeholder:normal-case text-base uppercase"
                         value={trackingId}
                         onChange={(e) => setTrackingId(e.target.value)}
                     />
                     <button
                         type="submit"
-                        className="bg-primary hover:bg-primary-glow text-white px-4 py-2 md:px-8 md:py-3 rounded-full font-bold transition-all flex items-center gap-2 text-sm md:text-base shrink-0"
+                        className="bg-primary hover:bg-primary-glow text-white px-7 py-4 rounded-xl font-bold transition-colors flex items-center justify-center gap-2 shrink-0"
                     >
-                        {result === 'loading' ? '...' : (
-                            <>
-                                <Search className="w-4 h-4 md:w-5 md:h-5" />
-                                <span className="hidden sm:inline">Rastrear envío</span>
-                                <span className="sm:hidden">Buscar</span>
-                            </>
-                        )}
+                        <Search className="w-5 h-5" />
+                        {result === 'loading' ? 'Buscando…' : 'Rastrear'}
                     </button>
                 </form>
-
-                <div className="text-center -mt-4 mb-12 space-y-6">
-                    <p className="text-sm text-text-muted/80">
-                        Aquí podrás ver el estado actual de tu envío y su progreso hasta Panamá.
-                    </p>
-
-                    <div className="flex flex-wrap justify-center gap-4 md:gap-8 text-sm text-white/60">
-                        <div className="flex items-center gap-2">
-                            <CheckCircle size={16} className="text-primary" />
-                            <span>Estado actualizado</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle size={16} className="text-primary" />
-                            <span>Información clara</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <CheckCircle size={16} className="text-primary" />
-                            <span>Sin llamadas ni mensajes</span>
-                        </div>
-                    </div>
-                </div>
 
                 {/* Results */}
                 {result === 'not-found' && (
@@ -124,7 +95,7 @@ const Tracking = () => {
                             </div>
                             <div className="flex items-center gap-2 px-4 py-2 bg-primary/20 rounded-full border border-primary/20">
                                 <Package size={18} className="text-primary" />
-                                <span className="text-primary font-bold uppercase text-sm">{shipmentData.status}</span>
+                                <span className="text-primary font-bold text-sm">{shipmentData.status}</span>
                             </div>
                         </div>
 
@@ -151,6 +122,7 @@ const Tracking = () => {
                         </div>
                     </div>
                 )}
+                </div>
             </div>
         </section>
     );

@@ -1,138 +1,66 @@
-import React, { useState } from 'react';
-import { Copy, CheckCircle2, MapPin, Building2, Phone, Box } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { BRAND, RATES, WAREHOUSE } from '../config/business';
-import { LogoMark } from './Logo';
+import { useState } from 'react';
+import { Copy, Check } from 'lucide-react';
+import { WAREHOUSE } from '../config/business';
+import ShippingLabel from './ShippingLabel';
+
+// Los campos con el nombre que usan Amazon y casi todas las tiendas de USA.
+const FIELDS = [
+    { label: 'Full name', value: 'Tu nombre + BOXU y tu número', copy: null },
+    { label: 'Street address', value: WAREHOUSE.street },
+    { label: 'City', value: WAREHOUSE.city },
+    { label: 'State', value: 'Florida (FL)', copy: WAREHOUSE.state },
+    { label: 'ZIP code', value: WAREHOUSE.zip },
+    { label: 'Phone', value: WAREHOUSE.phone },
+];
 
 const MiamiAddressCard = ({ onOpenModal }) => {
-    const [copiedField, setCopiedField] = useState(null);
+    const [copied, setCopied] = useState(null);
 
-    const addressData = {
-        name: "Tu nombre BOXU 2001",
-        line1: WAREHOUSE.street,
-        city: WAREHOUSE.city,
-        state: WAREHOUSE.state,
-        zip: WAREHOUSE.zip,
-        phone: WAREHOUSE.phone
-    };
-
-    const handleCopy = (text, field) => {
-        navigator.clipboard?.writeText(text);
-        setCopiedField(field);
-        setTimeout(() => setCopiedField(null), 2000);
+    const copy = (field) => {
+        navigator.clipboard?.writeText(field.copy ?? field.value);
+        setCopied(field.label);
+        setTimeout(() => setCopied(null), 1800);
     };
 
     return (
-        <section className="py-24 relative overflow-hidden bg-background">
+        <section id="direccion" className="relative bg-[#E6ECF3] text-[#0B223D] py-20 md:py-28 overflow-hidden">
+            <div className="container mx-auto px-6 md:px-4 max-w-7xl grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-20 items-center">
 
-            <div className="container mx-auto px-6 relative z-10">
-                <div className="grid lg:grid-cols-2 gap-16 items-center">
-                    
-                    {/* Text Column */}
-                    <div className="space-y-8">
-                        <div>
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent-soft text-sm font-medium mb-6">
-                                Incluido gratis con tu cuenta
+                <div className="order-2 lg:order-1">
+                    <ShippingLabel className="max-w-[520px] mx-auto -rotate-2 shadow-[0_40px_80px_-30px_rgba(11,34,61,0.55)]" />
+                    <p className="mt-8 text-center text-sm text-[#0B223D]/60">Tu número de casillero llega al registrarte.</p>
+                </div>
+
+                <div className="order-1 lg:order-2">
+                    <h2 className="font-display font-extrabold text-[2.25rem] md:text-[3rem] leading-[1.02] tracking-[-0.03em] max-w-[14ch]">
+                        La dirección que pones al comprar
+                    </h2>
+                    <p className="mt-5 text-lg leading-relaxed text-[#0B223D]/75 max-w-[42ch]">
+                        Úsala como Shipping Address en cualquier tienda de USA. Escribe siempre tu casillero junto a tu nombre: así sabemos que el paquete es tuyo.
+                    </p>
+
+                    <dl className="mt-8 divide-y divide-[#0B223D]/10 border-y border-[#0B223D]/10">
+                        {FIELDS.map((f) => (
+                            <div key={f.label} className="flex items-center gap-4 py-3">
+                                <dt className="w-28 sm:w-32 shrink-0 text-sm text-[#0B223D]/55">{f.label}</dt>
+                                <dd className="flex-1 font-semibold">{f.value}</dd>
+                                {f.copy !== null && (
+                                    <button
+                                        type="button"
+                                        onClick={() => copy(f)}
+                                        aria-label={`Copiar ${f.label}`}
+                                        className="p-2 -m-2 rounded-lg text-[#0B223D]/45 hover:text-[#177EF9] focus-visible:text-[#177EF9] transition-colors"
+                                    >
+                                        {copied === f.label ? <Check size={17} className="text-[#177EF9]" /> : <Copy size={17} />}
+                                    </button>
+                                )}
                             </div>
-                            <h2 className="font-display text-4xl md:text-5xl font-bold text-white mb-6 leading-tight text-balance" style={{ letterSpacing: '-0.022em' }}>
-                                Tu dirección de Miami,<br />
-                                <span className="text-primary">lista en un minuto.</span>
-                            </h2>
-                            <p className="text-lg text-text-muted leading-relaxed">
-                                Pégala como Shipping Address en Amazon, Shein o cualquier tienda de USA.
-                                Escribe tu nombre y tu casillero tal cual, y nosotros te lo llevamos a Panamá.
-                            </p>
-                        </div>
+                        ))}
+                    </dl>
 
-                        <div className="space-y-3.5">
-                            {[
-                                { icon: Box, text: `Tarifas desde $${RATES.silver.toFixed(2)} la libra` },
-                                { icon: Building2, text: "Recibimos en Miami y despachamos a diario" },
-                                { icon: MapPin, text: "Entregas en todo Panamá y retiro en sucursal" }
-                            ].map((feature, idx) => (
-                                <div key={idx} className="flex items-center gap-3">
-                                    <feature.icon size={18} strokeWidth={1.75} className="shrink-0 text-primary" />
-                                    <span className="text-text-main">{feature.text}</span>
-                                </div>
-                            ))}
-                        </div>
-
-                        <button onClick={onOpenModal} className="bg-primary hover:bg-primary-glow text-white px-8 py-4 rounded-xl font-bold transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-1">
-                            Obtén tu dirección en Miami
-                        </button>
-                    </div>
-
-                    {/* Card Column */}
-                    <div className="relative">
-                        {/* Decorative background for card */}
-                        <div className="absolute -inset-4 bg-gradient-to-tr from-primary/20 to-transparent rounded-[2rem] blur-2xl opacity-50" />
-                        
-                        <motion.div 
-                            initial={{ opacity: 0, y: 20, rotateX: 10 }}
-                            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.7, ease: "easeOut" }}
-                            className="relative bg-gradient-to-br from-[#12213A] to-[#060F1D] border border-white/10 p-8 rounded-[2rem] shadow-2xl overflow-hidden group"
-                        >
-                            {/* Card Header */}
-                            <div className="flex justify-between items-start mb-10">
-                                <div className="flex items-center gap-2">
-                                    <LogoMark className="h-7 w-auto text-white" />
-                                    <span className="text-white font-brand font-extrabold tracking-wide text-sm">{BRAND.name.toUpperCase()}</span>
-                                </div>
-                                <div className="px-3 py-1 bg-white/5 rounded-full border border-white/10 text-xs text-text-muted flex items-center gap-1.5">
-                                    <MapPin size={12} className="text-primary"/>
-                                    Miami, FL
-                                </div>
-                            </div>
-
-                            {/* Card Body - Address Fields */}
-                            <div className="space-y-5">
-                                {[
-                                    { label: 'Name (nombre + casillero)', value: addressData.name, field: 'name', highlight: true },
-                                    { label: 'Address Line 1', value: addressData.line1, field: 'line1' },
-                                    { label: 'City, State, Zip', value: `${addressData.city}, ${addressData.state} ${addressData.zip}`, field: 'city' },
-                                    { label: 'Phone Number', value: addressData.phone, field: 'phone' }
-                                ].map((item) => (
-                                    <div key={item.field} className="relative group/field">
-                                        <div className="text-[10px] uppercase tracking-wider text-text-muted/70 mb-1 font-semibold">
-                                            {item.label}
-                                        </div>
-                                        <div className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
-                                            item.highlight 
-                                                ? 'bg-primary/5 border-primary/30 text-white' 
-                                                : 'bg-white/5 border-white/5 hover:border-white/10 text-text-main'
-                                        }`}>
-                                            <span className={`font-mono text-sm ${item.highlight ? 'font-bold text-primary' : ''}`}>
-                                                {item.value}
-                                            </span>
-                                            
-                                            <button 
-                                                onClick={() => handleCopy(item.value, item.field)}
-                                                className={`p-1.5 rounded-md transition-colors ${
-                                                    copiedField === item.field 
-                                                        ? 'bg-green-500/20 text-green-400' 
-                                                        : 'hover:bg-white/10 text-text-muted hover:text-white'
-                                                }`}
-                                                aria-label={`Copiar ${item.label}`}
-                                            >
-                                                {copiedField === item.field ? <CheckCircle2 size={16} /> : <Copy size={16} />}
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Card Footer */}
-                            <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-text-muted">
-                                <span>Ejemplo · tu número de casillero llega al registrarte</span>
-                            </div>
-
-                            {/* Shine effect on hover */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000 translate-x-[-100%] group-hover:translate-x-[100%] pointer-events-none" />
-                        </motion.div>
-                    </div>
-
+                    <button onClick={onOpenModal} className="mt-9 bg-[#0B223D] hover:bg-[#177EF9] text-white px-8 py-4 rounded-xl font-bold transition-colors">
+                        Obtener mi dirección
+                    </button>
                 </div>
             </div>
         </section>

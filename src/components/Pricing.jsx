@@ -1,197 +1,53 @@
-import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { Check, ArrowRight } from 'lucide-react';
 import { RATES, whatsappUrl } from '../config/business';
 
-const ease = [0.22, 1, 0.36, 1];
-
-const TIERS = [
-    {
-        name: 'Silver',
-        price: '$' + RATES.silver.toFixed(2),
-        unit: 'por libra',
-        note: 'Real o volumétrica',
-        features: [
-            'Casillero gratis en Miami',
-            '2 a 3 días Miami → Panamá',
-            'Salidas diarias aseguradas',
-            'Soporte por WhatsApp',
-        ],
-        recommended: false,
-        badge: null,
-    },
-    {
-        name: 'Silver One',
-        price: '$' + RATES.silverOne.toFixed(2),
-        unit: 'por libra real',
-        note: 'Sin cobro volumétrico',
-        features: [
-            'Solo pagas peso real',
-            'Envío prioritario',
-            'Salidas diarias prioritarias',
-            'Gestión de Aduanas incluida',
-            'Soporte prioritario por WhatsApp',
-        ],
-        recommended: true,
-        badge: 'Más popular',
-    },
-    {
-        name: 'A medida',
-        price: 'Custom',
-        unit: 'según volumen',
-        note: 'Estudiantes y empresas',
-        features: [
-            'Tarifas para Futura Mamá',
-            'Descuentos para Estudiantes',
-            'Planes para Emprendedores',
-            'Carga consolidada',
-        ],
-        recommended: false,
-        badge: null,
-    },
+const PLANS = ['Silver', 'Silver One'];
+const ROWS = [
+    ['Precio', [`$${RATES.silver.toFixed(2)} la libra`, `$${RATES.silverOne.toFixed(2)} la libra`]],
+    ['Cómo se cobra', ['El mayor entre el peso real y el volumétrico', 'Solo el peso real, aunque la caja sea grande']],
+    ['Conviene para', ['Cosas pequeñas y pesadas: ropa, zapatos, electrónicos', 'Cajas grandes y livianas: almohadas, juguetes, decoración']],
+    ['Salida', ['Diaria', 'Prioritaria, con soporte prioritario']],
 ];
 
-const cardVariants = {
-    hidden: { opacity: 0, y: 36, filter: 'blur(4px)' },
-    visible: (i) => ({
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-        transition: { delay: i * 0.12, duration: 0.52, ease },
-    }),
-};
+const Pricing = ({ onOpenModal }) => (
+    <section id="tarifas" className="py-20 md:py-32">
+        <div className="container mx-auto px-6 md:px-4 max-w-7xl">
+            <h2 className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em]">
+                Cuánto cuesta
+            </h2>
+            <p className="mt-5 text-text-muted text-lg max-w-[46ch]">
+                Pagas por libra y nada más: el casillero es gratis y no hay mensualidad.
+            </p>
 
-const PricingCard = ({ tier, onSelect, index, inView }) => {
-    const { name, price, unit, note, features, recommended, badge } = tier;
-
-    return (
-        <motion.div
-            custom={index}
-            variants={cardVariants}
-            initial="hidden"
-            animate={inView ? 'visible' : 'hidden'}
-            whileHover={recommended
-                ? { y: -6, boxShadow: '0 28px 64px -12px rgba(255,138,61,0.25)' }
-                : { y: -4, boxShadow: '0 20px 48px -12px rgba(23,126,249,0.14)' }
-            }
-            transition={{ duration: 0.22, ease }}
-            className={`relative flex flex-col rounded-2xl p-7 cursor-default
-                ${recommended
-                    ? 'bg-[#111827] border border-accent/40'
-                    : 'bg-[#0A1424] border border-white/[0.08]'
-                }`}
-            style={recommended ? { boxShadow: '0 8px 32px -8px rgba(255,138,61,0.18)' } : undefined}
-        >
-            {/* Badge */}
-            {badge && (
-                <span className="absolute -top-3 left-5 px-3 py-1 rounded-full bg-accent text-background text-[11px] font-bold tracking-wide shadow-lg shadow-accent/30">
-                    {badge}
-                </span>
-            )}
-
-            {/* Header */}
-            <div className="mb-6">
-                <p className={`text-sm font-semibold mb-3 ${recommended ? 'text-accent-soft' : 'text-text-faint'}`}>
-                    {name}
-                </p>
-                <div className="flex items-end gap-1.5">
-                    <span className={`font-display font-bold leading-none tabular-nums ${price === 'Custom' ? 'text-3xl' : 'text-4xl'} ${recommended ? 'text-white' : 'text-white'}`}
-                        style={{ letterSpacing: '-0.03em' }}>
-                        {price}
-                    </span>
-                    <span className="text-text-faint text-sm mb-0.5">{unit}</span>
-                </div>
-                <p className="text-[12px] text-text-faint mt-1.5">{note}</p>
-            </div>
-
-            {/* Divider */}
-            <div className={`h-px mb-6 ${recommended ? 'bg-accent/20' : 'bg-white/[0.06]'}`} />
-
-            {/* Features */}
-            <ul className="flex flex-col gap-3 flex-1 mb-8">
-                {features.map((feat, i) => (
-                    <motion.li
-                        key={i}
-                        className="flex items-start gap-3"
-                        initial={{ opacity: 0, x: -6 }}
-                        animate={inView ? { opacity: 1, x: 0 } : {}}
-                        transition={{ delay: index * 0.12 + 0.18 + i * 0.05, duration: 0.3, ease: 'easeOut' }}
-                    >
-                        <span className={`mt-0.5 shrink-0 w-[18px] h-[18px] rounded-full flex items-center justify-center
-                            ${recommended ? 'bg-accent/20 text-accent' : 'bg-primary/15 text-primary'}`}>
-                            <Check size={10} strokeWidth={3} />
-                        </span>
-                        <span className="text-sm text-text-muted leading-snug">{feat}</span>
-                    </motion.li>
+            <div className="mt-14 grid grid-cols-2 md:grid-cols-[200px_1fr_1fr] gap-x-6 md:gap-x-10">
+                <div className="hidden md:block" />
+                {PLANS.map((p) => (
+                    <h3 key={p} className="font-display text-2xl md:text-3xl font-extrabold text-white pb-5 border-b border-white/20 tracking-[-0.02em]">{p}</h3>
                 ))}
-            </ul>
-
-            {/* CTA */}
-            <motion.button
-                onClick={onSelect}
-                whileHover={recommended
-                    ? { boxShadow: '0 8px 24px rgba(255,138,61,0.35)' }
-                    : { backgroundColor: 'rgba(255,255,255,0.08)' }
-                }
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.16 }}
-                className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-200
-                    ${recommended
-                        ? 'bg-accent text-background shadow-lg shadow-accent/20'
-                        : 'bg-white/[0.05] text-white border border-white/10'
-                    }`}
-            >
-                {price === 'Custom' ? 'Contáctanos' : 'Elegir tarifa'}
-                {recommended && (
-                    <motion.span
-                        animate={{ x: [0, 4, 0] }}
-                        transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                    >
-                        <ArrowRight size={15} />
-                    </motion.span>
-                )}
-            </motion.button>
-        </motion.div>
-    );
-};
-
-const Pricing = ({ onOpenModal }) => {
-    const sectionRef = useRef(null);
-    const inView = useInView(sectionRef, { once: true, margin: '-80px' });
-
-    return (
-        <section id="tarifas" ref={sectionRef} className="py-16 md:py-28 px-4 relative overflow-hidden">
-            <div className="container mx-auto relative max-w-5xl">
-
-                <motion.div
-                    className="text-center mb-12 md:mb-16 max-w-2xl mx-auto"
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={inView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.55, ease }}
-                >
-                    <h2 className="font-display text-3xl md:text-5xl font-bold text-white mb-4"
-                        style={{ textWrap: 'balance', letterSpacing: '-0.02em' }}>
-                        Tarifas <span className="text-primary">simples y claras</span>
-                    </h2>
-                    <p className="text-text-muted text-base md:text-lg max-w-xl mx-auto" style={{ textWrap: 'pretty' }}>
-                        Sin costos ocultos ni contratos. Pagas solo por lo que traes.
-                    </p>
-                </motion.div>
-
-                <div className="grid md:grid-cols-3 gap-5 items-start">
-                    {TIERS.map((tier, i) => (
-                        <PricingCard
-                            key={tier.name}
-                            tier={tier}
-                            index={i}
-                            inView={inView}
-                            onSelect={tier.price === 'Custom' ? () => window.open(whatsappUrl('Hola, quiero una tarifa a medida.'), '_blank', 'noopener') : onOpenModal}
-                        />
-                    ))}
-                </div>
+                {ROWS.map(([label, cells]) => (
+                    <div key={label} className="contents">
+                        <div className="col-span-2 md:col-span-1 pt-5 md:py-5 text-sm text-text-faint md:border-b md:border-white/[0.07] md:flex md:items-center">{label}</div>
+                        {cells.map((c, i) => (
+                            <div key={i} className={`py-3 md:py-5 border-b border-white/[0.07] leading-relaxed ${label === 'Precio' ? 'font-display text-2xl md:text-[2rem] font-bold text-white tracking-[-0.02em]' : 'text-text-main'}`}>
+                                {c}
+                            </div>
+                        ))}
+                    </div>
+                ))}
             </div>
-        </section>
-    );
-};
+
+            <div className="mt-10 flex flex-col md:flex-row md:items-center gap-5 md:gap-10">
+                <button onClick={onOpenModal} className="bg-primary hover:bg-primary-glow text-white px-8 py-4 rounded-xl font-bold transition-colors">
+                    Abrir casillero gratis
+                </button>
+                <p className="text-text-muted">
+                    ¿Empresa, emprendedor o estudiante?{' '}
+                    <a href={whatsappUrl('Hola, quiero una tarifa a medida.')} target="_blank" rel="noreferrer" className="text-white font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-primary">
+                        Pide una tarifa a medida
+                    </a>
+                </p>
+            </div>
+        </div>
+    </section>
+);
 
 export default Pricing;

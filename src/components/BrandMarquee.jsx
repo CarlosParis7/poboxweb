@@ -72,12 +72,12 @@ const BrandMarquee = () => {
 
     return (
         <section className="py-16 md:py-24 relative overflow-hidden">
-            <div className="container mx-auto px-6 mb-10 md:mb-14 max-w-3xl text-center relative z-10">
-                <h2 className="font-display text-3xl md:text-4xl font-bold text-white text-balance mb-4" style={{ letterSpacing: '-0.02em' }}>
+            <div className="container mx-auto px-6 md:px-4 mb-10 md:mb-14 max-w-7xl relative z-10">
+                <h2 className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em] mb-5">
                     Compra donde ya compras
                 </h2>
-                <p className="text-text-muted text-lg leading-relaxed">
-                    Amazon, Shein, AliExpress, Nike y cientos de tiendas más. Usas tu dirección de Miami en el checkout y nosotros traemos el paquete a Panamá.
+                <p className="text-text-muted text-lg leading-relaxed max-w-[46ch]">
+                    Amazon, Shein, AliExpress, Nike y cientos de tiendas más. Si envían a Miami, te lo traemos.
                 </p>
             </div>
 
