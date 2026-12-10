@@ -11,8 +11,6 @@
     "test": "node scripts/check-scan.mjs"
   },
   "dependencies": {
-    "@splinetool/react-spline": "^4.2.0",
-    "@splinetool/runtime": "^1.12.98",
     "@supabase/supabase-js": "^2.97.0",
     "@vercel/analytics": "^1.6.1",
     "clsx": "^2.1.1",

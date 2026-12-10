@@ -1,9 +1,7 @@
-import React, { Suspense, lazy, useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion, useInView } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { RATES } from '../config/business';
-import ErrorBoundary from './ErrorBoundary';
-
-const Spline = lazy(() => import('@splinetool/react-spline'));
+import FlyingBox from './FlyingBox';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -12,30 +10,12 @@ const Hero = ({ onOpenModal }) => {
     const ref = useRef(null);
     const still = useReducedMotion();
     const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-    const x = useTransform(p, [0, 1], [0, still ? 0 : 320]);
+    const travel = still ? 0 : Math.min(320, window.innerWidth * 0.25); // en móvil se mueve menos para no salirse
+    const x = useTransform(p, [0, 1], [0, travel]);
     const y = useTransform(p, [0, 1], [0, still ? 0 : -140]);
     const scale = useTransform(p, [0, 1], [1, still ? 1 : 0.55]);
     const rotate = useTransform(p, [0, 1], [0, still ? 0 : 10]);
     const fade = useTransform(p, [0.55, 0.95], [1, 0]);
-
-    // El 3D pesa ~1.3 MB: se pide cuando el navegador queda libre, para que el texto pinte primero.
-    // Con "ahorro de datos" activado no se carga.
-    const [load3d, setLoad3d] = useState(false);
-
-    // Fuera de pantalla el 3D se pausa: deja de dibujar 60 veces por segundo mientras lees el resto.
-    const app = useRef(null);
-    const onScreen = useInView(ref, { margin: '100px 0px' });
-    useEffect(() => { if (app.current) onScreen ? app.current.play() : app.current.stop(); }, [onScreen]);
-    useEffect(() => {
-        if (navigator.connection?.saveData) return;
-        const go = () => setLoad3d(true);
-        if (window.requestIdleCallback) {
-            const id = requestIdleCallback(go, { timeout: 1500 });
-            return () => cancelIdleCallback(id);
-        }
-        const t = setTimeout(go, 600);
-        return () => clearTimeout(t);
-    }, []);
 
     return (
     <section ref={ref} id="inicio" className="relative flex flex-col justify-center pt-10 pb-10 md:pt-14 md:pb-14 lg:pt-12 overflow-hidden">
@@ -106,34 +86,16 @@ const Hero = ({ onOpenModal }) => {
                     </motion.p>
                 </div>
 
-                {/* Right: 3D Visual */}
-                <div className="relative h-[340px] md:h-[480px] lg:h-[500px] flex items-center justify-center lg:justify-end w-full overflow-visible">
+                {/* Derecha: la caja de Urban Box en 3D; al bajar despega hacia Panamá */}
+                <div className="relative h-[340px] md:h-[480px] lg:h-[500px] flex items-center justify-center w-full">
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8, ease, delay: 0.1 }}
-                        className="absolute inset-0 w-[150%] h-[150%] left-[-25%] top-[-25%] pointer-events-none"
-                        style={{ clipPath: 'inset(0px 0px 70px 0px)' }}
+                        initial={{ opacity: 0, scale: 0.9, y: 30 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ duration: 0.9, ease, delay: 0.15 }}
+                        className="absolute inset-0 pointer-events-none"
                     >
-                        <motion.div className="absolute inset-0" style={{ x, y, scale, rotate, opacity: fade }}>
-                        {/* Se dibuja al 75% y se amplía: ~45% menos píxeles por cuadro, casi igual de nítido */}
-                        <div className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 scale-[1.3333]">
-                        <ErrorBoundary fallback={null}>
-                        <Suspense fallback={
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-10 h-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-                            </div>
-                        }>
-                            {load3d && (
-                                <Spline
-                                    scene="https://prod.spline.design/5bPPYDp8gN0hCW04/scene.splinecode"
-                                    htmlContentMode="none"
-                                    onLoad={(a) => { app.current = a; if (!onScreen) a.stop(); }}
-                                />
-                            )}
-                        </Suspense>
-                        </ErrorBoundary>
-                        </div>
+                        <motion.div className="absolute inset-0 grid place-items-center" style={{ x, y, scale, rotate, opacity: fade }}>
+                            <FlyingBox className="text-[13px] sm:text-[16px] lg:text-[19px] w-full h-full" />
                         </motion.div>
                     </motion.div>
                 </div>
