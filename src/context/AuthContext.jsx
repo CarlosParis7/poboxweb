@@ -77,8 +77,11 @@ export const AuthProvider = ({ children }) => {
         setRole(null);
     };
 
+    // Tras cambiar datos del perfil (p. ej. el WhatsApp).
+    const reloadProfile = () => fetchProfile(user);
+
     return (
-        <AuthContext.Provider value={{ user, profile, role, loading, signIn, signOut }}>
+        <AuthContext.Provider value={{ user, profile, role, loading, signIn, signOut, reloadProfile }}>
             {children}
         </AuthContext.Provider>
     );

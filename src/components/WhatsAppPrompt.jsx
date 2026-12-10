@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
-import { supabase } from '../config/supabase';
+import { saveWhatsApp } from '../data/supabaseData';
+import { useAuth } from '../context/AuthContext';
 import { addressText } from '../config/business';
 import { toWhatsApp } from '../utils/phone';
 
@@ -10,6 +11,7 @@ const WhatsAppPrompt = ({ name, locker }) => {
     const [phone, setPhone] = useState('');
     const [state, setState] = useState('idle'); // idle | saving | sent | saved
     const [error, setError] = useState(null);
+    const { reloadProfile } = useAuth();
     if (!open) return null;
 
     const close = () => { sessionStorage.setItem('wa-prompt-skip', '1'); setOpen(false); };
@@ -20,10 +22,16 @@ const WhatsAppPrompt = ({ name, locker }) => {
         if (!digits) return setError('Escribe tu número completo, por ejemplo 6123-4567.');
         setError(null);
         setState('saving');
-        const { data, error: err } = await supabase.functions.invoke('whatsapp-welcome', { body: { phone: digits } });
-        if (err || !data?.saved) { setState('idle'); return setError('No pudimos guardar tu número. Intenta de nuevo.'); }
-        sessionStorage.setItem('wa-prompt-skip', '1');
-        setState(data.sent ? 'sent' : 'saved');
+        try {
+            const data = await saveWhatsApp(digits);
+            sessionStorage.setItem('wa-prompt-skip', '1');
+            setState(data.sent ? 'sent' : 'saved');
+        } catch (err) {
+            setState('idle');
+            setError(err.message === 'session'
+                ? 'Tu sesión expiró. Cierra sesión y vuelve a entrar.'
+                : 'No pudimos guardar tu número. Intenta de nuevo.');
+        }
     };
 
     return (
@@ -49,14 +57,14 @@ const WhatsAppPrompt = ({ name, locker }) => {
                                 Guardar mi dirección en WhatsApp
                             </a>
                         )}
-                        <button onClick={() => setOpen(false)} className="mt-3 w-full py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 font-semibold">
+                        <button onClick={() => { setOpen(false); reloadProfile(); }} className="mt-3 w-full py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 font-semibold">
                             Listo
                         </button>
                     </>
                 ) : (
                     <form onSubmit={submit}>
                         <h2 id="wa-title" className="font-display text-2xl font-extrabold tracking-[-0.02em] pr-8">¿A qué WhatsApp te enviamos tu dirección?</h2>
-                        <p className="mt-3 text-text-muted leading-relaxed">Lo usamos también para contactarte sobre tus paquetes.</p>
+                        <p className="mt-3 text-text-muted leading-relaxed">Lo usamos también para contactarte sobre tus paquetes. Puedes cambiarlo cuando quieras en Mi Cuenta.</p>
 
                         <label htmlFor="wa-phone" className="block mt-6 text-sm font-medium text-white/70">Número de WhatsApp</label>
                         <div className="mt-1.5 flex rounded-xl border border-white/10 bg-white/[0.04] focus-within:border-primary">

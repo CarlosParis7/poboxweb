@@ -252,3 +252,17 @@ export async function deleteProvider(id) {
         .eq('id', id);
     if (error) throw error;
 }
+
+// Guarda el WhatsApp del cliente (y le envía su dirección si la API de Meta está configurada).
+// Manda el token de la sesión explícito: sin él, invoke usa la anon key y la función responde 401.
+export async function saveWhatsApp(phone) {
+    let { data: { session } } = await supabase.auth.getSession();
+    if (!session) ({ data: { session } } = await supabase.auth.refreshSession());
+    if (!session) throw new Error('session');
+    const { data, error } = await supabase.functions.invoke('whatsapp-welcome', {
+        body: { phone },
+        headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (error || !data?.saved) throw error || new Error('save');
+    return data; // { saved, sent }
+}

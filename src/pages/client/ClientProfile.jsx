@@ -4,6 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { WAREHOUSE } from '../../config/business';
 import { supabase } from '../../config/supabase';
 import { showLocker } from '../../utils/scan';
+import { toWhatsApp } from '../../utils/phone';
+import { saveWhatsApp } from '../../data/supabaseData';
 
 // --- Subcomponents ---
 
@@ -107,10 +109,66 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
     );
 };
 
+// WhatsApp del cliente: se ve, se agrega o se cambia aquí mismo.
+const WhatsAppField = ({ phone, onSaved }) => {
+    const [editing, setEditing] = useState(false);
+    const [value, setValue] = useState('');
+    const [saving, setSaving] = useState(false);
+    const [msg, setMsg] = useState(null);
+
+    const start = () => { setValue(phone || ''); setMsg(null); setEditing(true); };
+    const submit = async (e) => {
+        e.preventDefault();
+        const digits = toWhatsApp(value);
+        if (!digits) return setMsg({ error: true, text: 'Escribe el número completo, por ejemplo 6123-4567.' });
+        setSaving(true);
+        try {
+            const data = await saveWhatsApp(digits);
+            await onSaved();
+            setEditing(false);
+            setMsg({ text: data.sent ? 'Guardado. Te enviamos tu dirección por WhatsApp.' : 'Número guardado.' });
+        } catch (err) {
+            setMsg({ error: true, text: err.message === 'session' ? 'Tu sesión expiró. Cierra sesión y vuelve a entrar.' : 'No pudimos guardarlo. Intenta de nuevo.' });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <div className="flex items-start gap-3 min-w-0">
+            <div className="p-2 rounded-lg bg-white/5 text-gray-400">
+                <Smartphone size={16} />
+            </div>
+            <div className="flex-1 min-w-0">
+                <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold block">WhatsApp</span>
+                {editing ? (
+                    <form onSubmit={submit} className="mt-1 flex gap-2">
+                        <input type="tel" inputMode="tel" autoComplete="tel" autoFocus required aria-label="Número de WhatsApp"
+                            value={value} onChange={(e) => setValue(e.target.value)} placeholder="6123-4567"
+                            className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-primary" />
+                        <button type="submit" disabled={saving} className="px-3 rounded-lg bg-primary hover:bg-primary-glow text-white text-sm font-semibold disabled:opacity-60">
+                            {saving ? <Loader2 size={14} className="animate-spin" /> : 'Guardar'}
+                        </button>
+                        <button type="button" onClick={() => setEditing(false)} aria-label="Cancelar" className="px-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">
+                            <X size={14} />
+                        </button>
+                    </form>
+                ) : (
+                    <span className="flex items-center gap-2 text-sm">
+                        <span className="text-gray-300 font-medium">{phone || 'Sin número'}</span>
+                        <button onClick={start} className="text-primary hover:underline font-semibold">{phone ? 'Cambiar' : 'Agregar'}</button>
+                    </span>
+                )}
+                {msg && <p role={msg.error ? 'alert' : 'status'} className={`mt-1 text-xs ${msg.error ? 'text-danger' : 'text-success'}`}>{msg.text}</p>}
+            </div>
+        </div>
+    );
+};
+
 // --- Main Component ---
 
 const ClientProfile = () => {
-    const { profile, user } = useAuth();
+    const { profile, user, reloadProfile } = useAuth();
 
     // Build a clientProfile object from Auth data
     const clientProfile = {
@@ -118,7 +176,6 @@ const ClientProfile = () => {
         email: user?.email || '',
         lockerId: showLocker(profile?.locker_id) || 'Asignando…',
         company: profile?.name || '',
-        phone: profile?.phone || 'Sin teléfono',
         avatar: (profile?.name || 'CL').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
         address: {
             ...WAREHOUSE,
@@ -265,15 +322,7 @@ Country: ${address.country}
                                         <span className="text-gray-300 text-sm font-medium">{clientProfile.email}</span>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-lg bg-white/5 text-gray-400">
-                                        <Smartphone size={16} />
-                                    </div>
-                                    <div>
-                                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold block">Teléfono</span>
-                                        <span className="text-gray-300 text-sm font-medium">{clientProfile.phone}</span>
-                                    </div>
-                                </div>
+                                <WhatsAppField phone={profile?.phone} onSaved={reloadProfile} />
                             </div>
 
                             <button
