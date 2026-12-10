@@ -13,6 +13,7 @@ export const BILLING = {
     ruc: '',                          // p. ej. '155xxxxxx-2-20xx DV xx'
     address: '',                      // dirección fiscal en Panamá
     paymentInstructions: '',          // p. ej. 'Yappy al 6xxx-xxxx · Banco General Cta. Corriente ...'
+    yappy: '',                        // número o @directorio de Yappy. Vacío = no se muestra "Paga con Yappy"
 };
 
 export const CONTACT = {

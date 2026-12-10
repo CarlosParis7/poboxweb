@@ -106,6 +106,11 @@ const Invoices = () => {
                                                 className={`text-xs font-bold rounded-full border px-3 py-1.5 bg-transparent cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 ${INVOICE_STATUS_STYLES[inv.status] || ''}`}>
                                                 {INVOICE_STATUSES.map(s => <option key={s} className="bg-[#0A1424] text-white">{s}</option>)}
                                             </select>
+                                            {inv.payment_reported_at && inv.status !== 'Pagada' && (
+                                                <span className="block mt-1.5 text-xs text-emerald-300">
+                                                    Reporta pago por {inv.payment_method}{inv.payment_ref ? ` (ref. ${inv.payment_ref})` : ''}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="py-3.5 px-5 text-right">
                                             <button onClick={() => generateInvoicePDF(inv)} aria-label={`Descargar PDF de ${inv.id}`}

@@ -446,3 +446,24 @@ revoke execute on function public.notify_package_status() from public, anon, aut
 
 create trigger packages_notify after insert or update of status, customer_id on public.packages
 for each row execute function public.notify_package_status();
+
+-- ─── Aviso de pago del cliente (Yappy / transferencia) ──────
+alter table public.invoices
+  add column if not exists payment_reported_at timestamptz,
+  add column if not exists payment_method text check (payment_method in ('Yappy', 'Transferencia', 'Otro')),
+  add column if not exists payment_ref text check (length(payment_ref) <= 60);
+
+-- El cliente avisa que pagó; el admin lo confirma marcando la factura Pagada.
+create or replace function public.report_payment(p_invoice uuid, p_method text, p_ref text)
+returns boolean language sql security definer set search_path = '' as $$
+  with u as (
+    update public.invoices
+       set payment_reported_at = now(), payment_method = p_method, payment_ref = nullif(trim(p_ref), '')
+     where id = p_invoice
+       and customer_id = public.my_customer_id()
+       and status in ('Pendiente', 'Vencida')
+    returning 1)
+  select exists (select 1 from u);
+$$;
+revoke execute on function public.report_payment(uuid, text, text) from public, anon;
+grant execute on function public.report_payment(uuid, text, text) to authenticated;

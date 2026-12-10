@@ -1,10 +1,63 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Download, CreditCard, ChevronDown, Loader2 } from 'lucide-react';
-import { fetchInvoices } from '../../data/supabaseData';
+import { fetchInvoices, reportPayment } from '../../data/supabaseData';
 import { generateInvoicePDF } from '../../utils/invoiceGenerator';
-import { whatsappUrl } from '../../config/business';
+import { whatsappUrl, BILLING } from '../../config/business';
 import { useAuth } from '../../context/AuthContext';
 import { showLocker } from '../../utils/scan';
+
+// Pagar: con Yappy (si está configurado) o coordinando por WhatsApp; luego el cliente avisa "Ya pagué".
+const PayBox = ({ inv, onReported }) => {
+    const [method, setMethod] = useState(BILLING.yappy ? 'Yappy' : 'Transferencia');
+    const [ref, setRef] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const [copied, setCopied] = useState('');
+    const copy = (v) => { navigator.clipboard?.writeText(v); setCopied(v); setTimeout(() => setCopied(''), 1500); };
+
+    if (inv.payment_reported_at) {
+        return <p className="mt-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 text-sm text-emerald-200">Recibimos tu aviso de pago. Lo confirmamos en cuanto lo veamos reflejado.</p>;
+    }
+
+    const submit = async (e) => {
+        e.preventDefault();
+        setBusy(true); setError('');
+        try {
+            if (await reportPayment(inv._uuid, method, ref)) onReported(inv._uuid, method, ref);
+            else setError('Esta factura ya no admite avisos de pago.');
+        } catch { setError('No se pudo enviar. Intenta de nuevo.'); }
+        finally { setBusy(false); }
+    };
+
+    const chip = 'px-2 py-0.5 rounded-md bg-white/10 text-white font-semibold hover:bg-white/15';
+    return (
+        <div className="mt-4 rounded-xl border border-white/10 p-5">
+            {BILLING.yappy ? (
+                <p className="text-sm text-text-muted leading-relaxed">
+                    Paga con Yappy a <button type="button" onClick={() => copy(BILLING.yappy)} className={chip}>{copied === BILLING.yappy ? 'Copiado' : BILLING.yappy}</button>{' '}
+                    el monto de <button type="button" onClick={() => copy(Number(inv.amount_raw).toFixed(2))} className={chip}>{inv.amount}</button>{' '}
+                    y escribe <b className="text-white font-mono">{inv.id}</b> en el mensaje. Luego avísanos aquí.
+                </p>
+            ) : (
+                <p className="text-sm text-text-muted">Coordina el pago por WhatsApp y, cuando pagues, avísanos aquí.</p>
+            )}
+            <form onSubmit={submit} className="mt-4 grid sm:grid-cols-[auto_minmax(0,1fr)_auto] gap-2">
+                <label className="sr-only" htmlFor={`m-${inv._uuid}`}>Método</label>
+                <select id={`m-${inv._uuid}`} value={method} onChange={e => setMethod(e.target.value)}
+                    className="bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-primary">
+                    {['Yappy', 'Transferencia', 'Otro'].map(m => <option key={m} className="bg-[#0A1424]">{m}</option>)}
+                </select>
+                <label className="sr-only" htmlFor={`r-${inv._uuid}`}>Número de referencia (opcional)</label>
+                <input id={`r-${inv._uuid}`} value={ref} onChange={e => setRef(e.target.value)} maxLength={60} placeholder="Referencia o comprobante (opcional)"
+                    className="min-w-0 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary" />
+                <button disabled={busy} className="inline-flex items-center justify-center gap-2 bg-success hover:brightness-110 disabled:opacity-60 text-[#03240f] font-bold text-sm px-5 py-2.5 rounded-xl">
+                    {busy && <Loader2 size={16} className="animate-spin" />} Ya pagué
+                </button>
+            </form>
+            {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+        </div>
+    );
+};
 
 const ClientInvoices = () => {
     const { profile } = useAuth();
@@ -28,6 +81,9 @@ const ClientInvoices = () => {
         setClientInvoices(allInvoices);
         setLoading(false);
     };
+
+    const markReported = (uuid, method, ref) => setClientInvoices(list => list.map(i =>
+        i._uuid === uuid ? { ...i, payment_reported_at: new Date().toISOString(), payment_method: method, payment_ref: ref } : i));
 
     // ponytail: pago coordinado por WhatsApp (Yappy/transferencia); pasarela en línea cuando haya backend.
     const payUrl = (inv) => whatsappUrl(
@@ -105,7 +161,7 @@ const ClientInvoices = () => {
                                         <span className="hidden sm:inline">Descargar PDF</span>
                                     </button>
 
-                                    {inv.status !== 'Pagada' && (
+                                    {inv.status !== 'Pagada' && !BILLING.yappy && (
                                         <a
                                             href={payUrl(inv)}
                                             target="_blank"
@@ -118,6 +174,7 @@ const ClientInvoices = () => {
                                         </a>
                                     )}
                                 </div>
+                                {['Pendiente', 'Vencida'].includes(inv.status) && <PayBox inv={inv} onReported={markReported} />}
                             </div>
                         )}
                     </div>

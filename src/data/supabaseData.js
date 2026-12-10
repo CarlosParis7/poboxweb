@@ -174,7 +174,17 @@ export async function fetchInvoices(companyId) {
         amount_raw: inv.amount,
         status: inv.status,
         items: (inv.invoice_items || []).map(i => ({ desc: i.description, val: Number(i.amount) })),
+        payment_reported_at: inv.payment_reported_at,
+        payment_method: inv.payment_method,
+        payment_ref: inv.payment_ref,
     }));
+}
+
+// El cliente avisa que ya pagó; el admin lo confirma marcando la factura Pagada.
+export async function reportPayment(uuid, method, ref) {
+    const { data, error } = await supabase.rpc('report_payment', { p_invoice: uuid, p_method: method, p_ref: ref });
+    if (error) throw error;
+    return data;
 }
 
 // items: [{ description, amount }] — número, total y líneas los arma la base (create_invoice).
