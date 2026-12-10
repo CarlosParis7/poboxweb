@@ -5,6 +5,7 @@ import { LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Search } fro
 import { useAuth } from '../context/AuthContext';
 import { showLocker } from '../utils/scan';
 import WhatsAppPrompt from '../components/WhatsAppPrompt';
+import InstallApp from '../components/InstallApp';
 
 const links = [
     { to: '/client/dashboard', icon: LayoutDashboard, label: 'Panel' },
@@ -64,6 +65,7 @@ const ClientLayout = () => {
                             <span className="block text-xs text-text-muted font-mono">{locker || 'Asignando casillero…'}</span>
                         </span>
                     </NavLink>
+                    <InstallApp />
                     <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors">
                         <LogOut size={18} /> Cerrar sesión
                     </button>

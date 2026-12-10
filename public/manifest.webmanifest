@@ -1,0 +1,16 @@
+{
+  "name": "Urban Box",
+  "short_name": "Urban Box",
+  "description": "Tu casillero en Miami y tus paquetes camino a Panamá.",
+  "lang": "es",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050C17",
+  "theme_color": "#050C17",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
