@@ -82,7 +82,7 @@ const Hero = ({ onOpenModal }) => {
                         transition={{ duration: 0.5, delay: 0.35 }}
                         className="mt-9 text-sm text-text-faint max-w-[44ch]"
                     >
-                        Casillero gratis, sin mensualidad. Desde ${RATES.silver.toFixed(2)} la libra. Tu paquete llega en 2 a 3 días desde que entra a Miami.
+                        Casillero gratis, sin mensualidad. ${RATES.pound.toFixed(2)} la libra. Tu paquete llega en 2 a 3 días desde que entra a Miami.
                     </motion.p>
                 </div>
 

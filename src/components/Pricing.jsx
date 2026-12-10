@@ -1,11 +1,15 @@
 import { RATES, whatsappUrl } from '../config/business';
 
-const PLANS = ['Silver', 'Silver One'];
+const PLANS = ['Aéreo', 'Marítimo', 'Revendedor'];
 const ROWS = [
-    ['Precio', [`$${RATES.silver.toFixed(2)} la libra`, `$${RATES.silverOne.toFixed(2)} la libra`]],
-    ['Cómo se cobra', ['El mayor entre el peso real y el volumétrico', 'Solo el peso real, aunque la caja sea grande']],
-    ['Conviene para', ['Cosas pequeñas y pesadas: ropa, zapatos, electrónicos', 'Cajas grandes y livianas: almohadas, juguetes, decoración']],
-    ['Salida', ['Diaria', 'Prioritaria, con soporte prioritario']],
+    ['Precio', [
+        `$${RATES.pound.toFixed(2)} la libra`,
+        RATES.cubicFoot ? `$${RATES.cubicFoot.toFixed(2)} el pie cúbico` : 'Por confirmar',
+        'A tu medida',
+    ]],
+    ['Cómo se cobra', ['Solo el peso real, sin peso volumétrico', 'Por pie cúbico, según el tamaño de la caja', 'Tarifa especial según cuánto traes cada mes']],
+    ['Conviene para', ['Tus compras de todos los días: ropa, zapatos, electrónicos', 'Cosas grandes o pesadas: muebles, llantas, mercancía', 'Revendedores, tiendas y clientes que compran seguido']],
+    ['Salida', ['Diaria', 'Consolidada por barco', 'Aérea o marítima, con atención directa por WhatsApp']],
 ];
 
 const Pricing = ({ onOpenModal }) => (
@@ -15,19 +19,19 @@ const Pricing = ({ onOpenModal }) => (
                 Cuánto cuesta
             </h2>
             <p className="mt-5 text-text-muted text-lg max-w-[46ch]">
-                Pagas por libra y nada más: el casillero es gratis y no hay mensualidad.
+                Sin peso volumétrico y sin mensualidad: el casillero es gratis.
             </p>
 
-            <div className="mt-14 grid grid-cols-2 md:grid-cols-[200px_1fr_1fr] gap-x-6 md:gap-x-10">
+            <div className="mt-14 grid grid-cols-3 md:grid-cols-[180px_1fr_1fr_1fr] gap-x-4 md:gap-x-10">
                 <div className="hidden md:block" />
                 {PLANS.map((p) => (
-                    <h3 key={p} className="font-display text-2xl md:text-3xl font-extrabold text-white pb-5 border-b border-white/20 tracking-[-0.02em]">{p}</h3>
+                    <h3 key={p} className="font-display text-lg sm:text-2xl md:text-3xl font-extrabold text-white pb-5 border-b border-white/20 tracking-[-0.02em]">{p}</h3>
                 ))}
                 {ROWS.map(([label, cells]) => (
                     <div key={label} className="contents">
-                        <div className="col-span-2 md:col-span-1 pt-5 md:py-5 text-sm text-text-faint md:border-b md:border-white/[0.07] md:flex md:items-center">{label}</div>
+                        <div className="col-span-3 md:col-span-1 pt-5 md:py-5 text-sm text-text-faint md:border-b md:border-white/[0.07] md:flex md:items-center">{label}</div>
                         {cells.map((c, i) => (
-                            <div key={i} className={`py-3 md:py-5 border-b border-white/[0.07] leading-relaxed ${label === 'Precio' ? 'font-display text-2xl md:text-[2rem] font-bold text-white tracking-[-0.02em]' : 'text-text-main'}`}>
+                            <div key={i} className={`py-3 md:py-5 border-b border-white/[0.07] leading-snug md:leading-relaxed ${label === 'Precio' ? 'font-display text-lg sm:text-2xl md:text-[2rem] font-bold text-white tracking-[-0.02em]' : 'text-sm md:text-base text-text-main'}`}>
                                 {c}
                             </div>
                         ))}
@@ -40,9 +44,9 @@ const Pricing = ({ onOpenModal }) => (
                     Abrir casillero gratis
                 </button>
                 <p className="text-text-muted">
-                    ¿Empresa, emprendedor o estudiante?{' '}
-                    <a href={whatsappUrl('Hola, quiero una tarifa a medida.')} target="_blank" rel="noreferrer" className="text-white font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-primary">
-                        Pide una tarifa a medida
+                    ¿Revendes o compras seguido?{' '}
+                    <a href={whatsappUrl('Hola, quiero la tarifa de revendedor.')} target="_blank" rel="noreferrer" className="text-white font-semibold underline decoration-white/30 underline-offset-4 hover:decoration-primary">
+                        Pide tu tarifa de revendedor
                     </a>
                 </p>
             </div>

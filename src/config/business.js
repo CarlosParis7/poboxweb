@@ -61,7 +61,6 @@ export const INVOICE_STATUS_STYLES = {
 
 // Tarifas por libra (Miami → Panamá). Mismas cifras en la landing (Pricing) y el portal.
 export const RATES = {
-    silver: 2.4,           // libra real o volumétrica, la mayor
-    silverOne: 3.0,         // solo libra real
-    volumetricDivisor: 166, // pulgadas³ / 166 = libras volumétricas
+    pound: 2.4,      // aéreo, por libra de peso real (sin volumétrico)
+    cubicFoot: null, // marítimo, por pie cúbico. null = "Por confirmar"
 };
