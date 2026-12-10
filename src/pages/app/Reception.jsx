@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ScanBarcode, Loader2, CheckCircle2, AlertTriangle, User } from 'lucide-react';
-import { createPackage, updatePackage, fetchCustomers, findPackageByTracking } from '../../data/supabaseData';
+import { createPackage, updatePackage, fetchCustomers, findPackageByTracking, findPrealert } from '../../data/supabaseData';
 import { PACKAGE_STATUSES, STATUS_STYLES } from '../../config/business';
 import { notifyDataChanged } from '../../components/AdminModal';
 import { useAuth } from '../../context/AuthContext';
@@ -52,8 +52,11 @@ const Reception = () => {
                 setTracking('');
                 return fail(`${code} ya está registrado (${existing.status}${existing.customers ? ` · ${existing.customers.locker_id} ${existing.customers.name}` : ''}).`);
             }
+            const pre = await findPrealert(code);
             setTracking(code);
-            setMsg(null);
+            setLocker(pre?.customers?.locker_id ?? '');
+            setDescription(pre?.description ?? '');
+            setMsg(pre ? { ok: true, text: `Prealertado por ${pre.customers?.locker_id}. Revisa y pon el peso.` } : null);
             setStep('details');
         } catch {
             fail('Sin conexión con la base de datos. Intenta de nuevo.');

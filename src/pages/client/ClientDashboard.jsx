@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Copy, Check, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { fetchPackages, fetchInvoices } from '../../data/supabaseData';
+import { fetchPackages, fetchInvoices, fetchPrealerts, refreshCarrierTracking } from '../../data/supabaseData';
+import CarrierTracking from '../../components/CarrierTracking';
 import { useAuth } from '../../context/AuthContext';
 import { PACKAGE_STATUSES, addressText } from '../../config/business';
 import ShippingLabel from '../../components/ShippingLabel';
@@ -50,17 +51,34 @@ const ClientDashboard = () => {
     const companyId = profile?.company_id;
     const [packages, setPackages] = useState([]);
     const [invoices, setInvoices] = useState([]);
+    const [prealerts, setPrealerts] = useState([]);
+    const [configured, setConfigured] = useState(null);
     const [loading, setLoading] = useState(true);
     const [copied, setCopied] = useState(false);
+
+    // Lee las prealertas y, si toca, le pide a 17TRACK lo nuevo (la función cachea 30 min por guía).
+    const loadPrealerts = useCallback(async (ask = true) => {
+        setPrealerts(await fetchPrealerts());
+        if (!ask) return;
+        const res = await refreshCarrierTracking().catch(() => null);
+        if (res) setConfigured(res.configured);
+        if (res?.updated) setPrealerts(await fetchPrealerts());
+    }, []);
 
     useEffect(() => {
         if (!companyId) { setLoading(false); return; } // cuenta aún sin vincular: estado vacío
         Promise.all([fetchPackages(companyId), fetchInvoices(companyId)])
             .then(([pkgs, invs]) => { setPackages(pkgs); setInvoices(invs); })
             .finally(() => setLoading(false));
-    }, [companyId]);
+        if (!profile?.customer_id) return;
+        loadPrealerts();
+        const t = setInterval(() => { if (!document.hidden) loadPrealerts(); }, 10 * 60 * 1000);
+        return () => clearInterval(t);
+    }, [companyId, profile?.customer_id, loadPrealerts]);
 
     const active = packages.filter(p => p.status !== 'Entregado');
+    const inMiami = new Set(packages.map(p => p.id.toUpperCase()));
+    const coming = prealerts.filter(a => !inMiami.has(a.tracking_number.toUpperCase()));
     const delivered = packages.length - active.length;
     const ready = active.filter(p => p.status === 'Listo para Retiro').length;
     const pending = invoices.filter(i => i.status === 'Pendiente');
@@ -80,7 +98,9 @@ const ClientDashboard = () => {
         ? `${ready === 1 ? 'Tienes un paquete listo' : `Tienes ${ready} paquetes listos`} para retirar.`
         : active.length
             ? `${active.length === 1 ? 'Tienes un envío' : `Tienes ${active.length} envíos`} en camino.`
-            : 'No tienes envíos en camino. Tu dirección está lista para tu próxima compra.';
+            : coming.length
+                ? `${coming.length === 1 ? 'Tienes una compra' : `Tienes ${coming.length} compras`} por llegar a Miami.`
+                : 'No tienes envíos en camino. Tu dirección está lista para tu próxima compra.';
 
     return (
         <div className="max-w-6xl mx-auto">
@@ -100,7 +120,7 @@ const ClientDashboard = () => {
 
             <div className="mt-10 grid lg:grid-cols-[minmax(0,1fr)_380px] gap-12 lg:gap-14 items-start">
                 {/* Sin envíos, lo primero es la dirección; con envíos, los paquetes. */}
-                <section className={active.length ? '' : 'order-2 lg:order-1'}>
+                <section className={active.length || coming.length ? '' : 'order-2 lg:order-1'}>
                     <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-white/15">
                         <h2 className="font-display text-xl font-bold tracking-[-0.01em]">En camino</h2>
                         <Link to="/client/packages" className="text-sm text-text-muted hover:text-white transition-colors">Ver todos</Link>
@@ -119,9 +139,10 @@ const ClientDashboard = () => {
                             {delivered === 1 ? 'Un paquete entregado' : `${delivered} paquetes entregados`}. Ver historial
                         </Link>
                     )}
+                    {profile?.customer_id && <CarrierTracking profile={profile} alerts={coming} configured={configured} onChange={loadPrealerts} />}
                 </section>
 
-                <aside className={`lg:sticky lg:top-24 ${active.length ? '' : 'order-1 lg:order-2'}`}>
+                <aside className={`lg:sticky lg:top-24 ${active.length || coming.length ? '' : 'order-1 lg:order-2'}`}>
                     <h2 className="font-display text-xl font-bold tracking-[-0.01em]">Tu dirección en Miami</h2>
                     <p className="text-sm text-text-muted mt-1 mb-5">Úsala como Shipping Address, con tu nombre y casillero tal cual.</p>
                     <ShippingLabel name={name} locker={locker || 'BOXU'} />

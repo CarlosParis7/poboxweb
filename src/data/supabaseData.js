@@ -71,6 +71,41 @@ export async function updatePackage(uuid, updates) {
     return data;
 }
 
+// ─── PREALERTAS (guías que el cliente avisa antes de llegar a Miami) ─
+export async function fetchPrealerts() {
+    const { data, error } = await supabase.from('prealerts').select('*').order('created_at', { ascending: false });
+    if (error) { console.error('fetchPrealerts:', error); return []; }
+    return data;
+}
+
+export async function createPrealert(profile, { tracking, description }) {
+    const { error } = await supabase.from('prealerts').insert({
+        company_id: profile.company_id,
+        customer_id: profile.customer_id,
+        tracking_number: tracking,
+        description: description || null,
+    });
+    if (error) throw error;
+}
+
+export async function deletePrealert(id) {
+    const { error } = await supabase.from('prealerts').delete().eq('id', id);
+    if (error) throw error;
+}
+
+// Pide a 17TRACK el estado de las prealertas vencidas (la función cachea 30 min).
+export async function refreshCarrierTracking() {
+    const { data } = await supabase.functions.invoke('track-carrier', { body: {} });
+    return data;
+}
+
+// Recepción: si el cliente avisó la guía, ya sabemos de quién es.
+export async function findPrealert(tracking) {
+    const { data } = await supabase.from('prealerts')
+        .select('description, customers(locker_id)').eq('tracking_number', tracking).limit(1).maybeSingle();
+    return data;
+}
+
 // ─── CUSTOMERS ───────────────────────────────────────────────
 export async function fetchCustomers(companyId) {
     const { data, error } = await supabase

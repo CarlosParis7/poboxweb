@@ -393,3 +393,35 @@ grant execute on function public.track_package(text) to anon, authenticated;
 
 -- Último WhatsApp de bienvenida enviado (función whatsapp-welcome; máximo uno cada 10 min).
 alter table public.users add column if not exists whatsapp_sent_at timestamptz;
+
+-- ─── Prealertas: el cliente avisa la guía antes de que llegue a Miami ───
+-- track-carrier (Edge Function) consulta 17TRACK y guarda estado y eventos del transportista.
+create table public.prealerts (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  customer_id uuid not null references public.customers(id) on delete cascade,
+  tracking_number text not null check (length(tracking_number) between 6 and 40),
+  description text check (length(description) <= 120),
+  carrier text,
+  carrier_status text,
+  carrier_events jsonb not null default '[]',
+  checked_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (customer_id, tracking_number)
+);
+create index on public.prealerts (company_id, tracking_number);
+
+alter table public.prealerts enable row level security;
+create policy prealerts_select on public.prealerts for select to authenticated
+  using (company_id = (select public.my_company_id())
+         and ((select public.is_admin()) or customer_id = (select public.my_customer_id())));
+create policy prealerts_insert on public.prealerts for insert to authenticated
+  with check (company_id = (select public.my_company_id()) and customer_id = (select public.my_customer_id()));
+create policy prealerts_delete on public.prealerts for delete to authenticated
+  using (customer_id = (select public.my_customer_id()) or
+         (company_id = (select public.my_company_id()) and (select public.is_admin())));
+
+-- Los datos del transportista los escribe solo la función track-carrier (service role).
+revoke all on public.prealerts from anon, authenticated;
+grant select, delete on public.prealerts to authenticated;
+grant insert (company_id, customer_id, tracking_number, description) on public.prealerts to authenticated;
