@@ -5,7 +5,7 @@ import { WAREHOUSE } from '../../config/business';
 import { supabase } from '../../config/supabase';
 import { showLocker } from '../../utils/scan';
 import { toWhatsApp } from '../../utils/phone';
-import { saveWhatsApp } from '../../data/supabaseData';
+import { saveWhatsApp, setOffersEmail } from '../../data/supabaseData';
 
 // --- Subcomponents ---
 
@@ -161,6 +161,29 @@ const WhatsAppField = ({ phone, onSaved }) => {
                 )}
                 {msg && <p role={msg.error ? 'alert' : 'status'} className={`mt-1 text-xs ${msg.error ? 'text-danger' : 'text-success'}`}>{msg.text}</p>}
             </div>
+        </div>
+    );
+};
+
+// Interruptor de ofertas por correo (los avisos de paquetes llegan siempre).
+const OffersToggle = ({ profile, onSaved }) => {
+    const on = profile?.offers_email !== false;
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState(false);
+    const toggle = async () => {
+        setSaving(true); setError(false);
+        try { await setOffersEmail(profile.id, !on); await onSaved(); } catch { setError(true); } finally { setSaving(false); }
+    };
+    return (
+        <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0f1623] border border-white/5">
+            <div>
+                <span className="text-gray-200 font-medium text-sm block">Ofertas por correo</span>
+                <span className="text-xs text-gray-500">{error ? 'No se pudo guardar. Intenta de nuevo.' : 'Promociones de envío. Los avisos de tus paquetes llegan siempre.'}</span>
+            </div>
+            <button role="switch" aria-checked={on} aria-label="Ofertas por correo" disabled={saving || !profile?.id} onClick={toggle}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-primary' : 'bg-white/15'}`}>
+                <span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white transition-transform ${on ? 'translate-x-5' : ''}`} />
+            </button>
         </div>
     );
 };
@@ -324,6 +347,8 @@ Country: ${address.country}
                                 </div>
                                 <WhatsAppField phone={profile?.phone} onSaved={reloadProfile} />
                             </div>
+
+                            <OffersToggle profile={profile} onSaved={reloadProfile} />
 
                             <button
                                 onClick={() => setIsPasswordModalOpen(true)}

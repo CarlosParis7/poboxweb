@@ -467,3 +467,28 @@ returns boolean language sql security definer set search_path = '' as $$
 $$;
 revoke execute on function public.report_payment(uuid, text, text) from public, anon;
 grant execute on function public.report_payment(uuid, text, text) to authenticated;
+
+-- ── Ofertas por correo (migración offer_emails) ──
+alter table public.users
+  add column if not exists offers_email boolean not null default true,
+  add column if not exists unsub_token uuid not null default gen_random_uuid();
+create unique index if not exists users_unsub_token_key on public.users (unsub_token);
+grant update (offers_email) on public.users to authenticated;
+
+create table if not exists public.offer_campaigns (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid not null references public.companies(id) on delete cascade,
+  subject text not null check (char_length(subject) between 3 and 120),
+  title text not null check (char_length(title) between 3 and 120),
+  body text not null check (char_length(body) between 3 and 2000),
+  cta_label text check (char_length(cta_label) <= 40),
+  cta_url text check (cta_url ~ '^https://'),
+  sent_count int not null default 0,
+  created_by uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.offer_campaigns enable row level security;
+create policy offer_campaigns_select on public.offer_campaigns for select to authenticated
+  using (company_id = (select public.my_company_id()) and (select public.is_admin()));
+grant select on public.offer_campaigns to authenticated;
+create index if not exists offer_campaigns_company_idx on public.offer_campaigns (company_id, created_at desc);

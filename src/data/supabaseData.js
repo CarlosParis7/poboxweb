@@ -253,16 +253,50 @@ export async function deleteProvider(id) {
     if (error) throw error;
 }
 
-// Guarda el WhatsApp del cliente (y le envía su dirección si la API de Meta está configurada).
-// Manda el token de la sesión explícito: sin él, invoke usa la anon key y la función responde 401.
-export async function saveWhatsApp(phone) {
+// Llama una Edge Function con el token de la sesión explícito: sin él, invoke usa la anon key y responde 401.
+async function invokeAsUser(name, body) {
     let { data: { session } } = await supabase.auth.getSession();
     if (!session) ({ data: { session } } = await supabase.auth.refreshSession());
     if (!session) throw new Error('session');
-    const { data, error } = await supabase.functions.invoke('whatsapp-welcome', {
-        body: { phone },
+    const { data, error } = await supabase.functions.invoke(name, {
+        body,
         headers: { Authorization: `Bearer ${session.access_token}` },
     });
-    if (error || !data?.saved) throw error || new Error('save');
+    if (error) throw error;
+    return data;
+}
+
+// Guarda el WhatsApp del cliente (y le envía su dirección si la API de Meta está configurada).
+export async function saveWhatsApp(phone) {
+    const data = await invokeAsUser('whatsapp-welcome', { phone });
+    if (!data?.saved) throw new Error('save');
     return data; // { saved, sent }
+}
+
+// ── Ofertas por correo ──
+export async function sendOffer(offer) {
+    return invokeAsUser('send-offer', offer); // { configured, sent, total }
+}
+
+export async function fetchOfferCampaigns() {
+    const { data } = await supabase.from('offer_campaigns')
+        .select('id, subject, sent_count, created_at').order('created_at', { ascending: false }).limit(20);
+    return data ?? [];
+}
+
+export async function countOfferRecipients(companyId) {
+    const { count } = await supabase.from('users').select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId).eq('role', 'client').eq('offers_email', true);
+    return count ?? 0;
+}
+
+export async function setOffersEmail(userId, on) {
+    const { error } = await supabase.from('users').update({ offers_email: on }).eq('id', userId);
+    if (error) throw error;
+}
+
+// Página /baja: el token del enlace del correo, sin sesión.
+export async function setOffersByToken(t, on) {
+    const { data, error } = await supabase.functions.invoke('unsubscribe', { body: { t, on } });
+    if (error || !data?.ok) throw error || new Error('token');
 }

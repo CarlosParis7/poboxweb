@@ -24,6 +24,7 @@ const Register = React.lazy(() => import('./pages/auth/Register'));
 const Privacy = React.lazy(() => import('./pages/Privacy'));
 const StorePage = React.lazy(() => import('./pages/StorePage'));
 const LogoPreview = React.lazy(() => import('./pages/LogoPreview'));
+const Unsubscribe = React.lazy(() => import('./pages/Unsubscribe'));
 
 // App (Admin) Pages
 const DashboardHome = React.lazy(() => import('./pages/app/DashboardHome'));
@@ -33,6 +34,7 @@ const Customers = React.lazy(() => import('./pages/app/Customers'));
 const CustomerProfile = React.lazy(() => import('./pages/app/CustomerProfile'));
 const Invoices = React.lazy(() => import('./pages/app/Invoices'));
 const Providers = React.lazy(() => import('./pages/app/Providers'));
+const Offers = React.lazy(() => import('./pages/app/Offers'));
 
 // Client Pages
 const ClientDashboard = React.lazy(() => import('./pages/client/ClientDashboard'));
@@ -53,6 +55,7 @@ function App() {
                             <Route path="/privacidad" element={<Privacy />} />
                             <Route path="/envios/:slug" element={<StorePage />} />
                             <Route path="/logo-animacion" element={<LogoPreview />} />
+                            <Route path="/baja" element={<Unsubscribe />} />
 
                             {/* App (Admin) Routes — Protected */}
                             <Route path="/app" element={
@@ -68,6 +71,7 @@ function App() {
                                 <Route path="customers/:id" element={<CustomerProfile />} />
                                 <Route path="invoices" element={<Invoices />} />
                                 <Route path="providers" element={<Providers />} />
+                                <Route path="offers" element={<Offers />} />
                             </Route>
 
                             {/* Client Portal Routes — Protected */}

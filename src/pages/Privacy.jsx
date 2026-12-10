@@ -4,7 +4,7 @@ import { BRAND, CONTACT } from '../config/business';
 
 const SECTIONS = [
     ['Qué datos recogemos', 'Tu nombre, correo, teléfono y dirección de entrega en Panamá. Si entras con Google, solo recibimos tu nombre, correo y foto de perfil. También guardamos los datos de tus paquetes: tracking, tienda, peso, contenido declarado y facturas.'],
-    ['Para qué los usamos', 'Para asignarte un casillero, recibir y enviar tus paquetes, avisarte de su estado, cobrarte el servicio y presentar la documentación que exige la aduana de Panamá. No usamos tus datos para publicidad.'],
+    ['Para qué los usamos', 'Para asignarte un casillero, recibir y enviar tus paquetes, avisarte de su estado, cobrarte el servicio y presentar la documentación que exige la aduana de Panamá. De vez en cuando te enviamos ofertas de Urban Box por correo: cada correo trae un enlace para darte de baja, y también puedes apagarlas en "Mi Cuenta". No compartimos tus datos con anunciantes.'],
     ['Con quién los compartimos', 'Solo con quien hace falta para entregar tu paquete: aerolíneas, agentes de carga y la Autoridad Nacional de Aduanas. Nunca vendemos tus datos.'],
     ['Dónde se guardan', 'En servidores seguros de nuestros proveedores (Supabase y Vercel), con acceso restringido a nuestro personal.'],
     ['Tus derechos', 'Puedes ver y corregir tus datos desde "Mi Cuenta", o pedirnos que borremos tu cuenta escribiendo a nuestro correo de soporte.'],
