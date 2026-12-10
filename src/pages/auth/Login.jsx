@@ -34,6 +34,7 @@ const Login = () => {
     useEffect(() => {
         if (!user || !role || recovering) return;
         const from = location.state?.from?.pathname;
+        sessionStorage.setItem('intro-login', '1'); // el portal entra con la intro del logo
         navigate(from || (role === 'admin' ? '/app/dashboard' : '/client/dashboard'), { replace: true });
     }, [user, role, recovering, navigate, location.state]);
 

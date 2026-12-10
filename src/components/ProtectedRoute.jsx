@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
+import IntroSplash from './IntroSplash';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2 } from 'lucide-react';
@@ -18,6 +19,9 @@ import { Loader2 } from 'lucide-react';
 const ProtectedRoute = ({ allowedRoles, children }) => {
     const { user, role, loading } = useAuth();
     const location = useLocation();
+    // Recién iniciada la sesión (Login deja la marca), el portal entra con la intro del logo.
+    const [intro, setIntro] = useState(() => sessionStorage.getItem('intro-login') === '1');
+    const endIntro = useCallback(() => { sessionStorage.removeItem('intro-login'); setIntro(false); }, []);
 
     if (loading) {
         return (
@@ -42,7 +46,7 @@ const ProtectedRoute = ({ allowedRoles, children }) => {
         return <Navigate to={dest} replace />;
     }
 
-    return children;
+    return <>{children}{intro && <IntroSplash onDone={endIntro} />}</>;
 };
 
 export default ProtectedRoute;

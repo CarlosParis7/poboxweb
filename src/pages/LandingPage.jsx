@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
@@ -14,9 +14,13 @@ import BrandMarquee from '../components/BrandMarquee';
 import MiamiAddressCard from '../components/MiamiAddressCard';
 import Pricing from '../components/Pricing';
 import Footer from '../components/Footer';
+import IntroSplash from '../components/IntroSplash';
 
 const LandingPage = () => {
     const navigate = useNavigate();
+    // Intro del logo: una vez por sesión del navegador.
+    const [intro, setIntro] = useState(() => !sessionStorage.getItem('intro-seen'));
+    const endIntro = useCallback(() => { sessionStorage.setItem('intro-seen', '1'); setIntro(false); }, []);
 
     // Enlaces de confirmación que caen en la portada (con o sin error) van al login.
     if (/access_token=|error_code=/.test(window.location.hash)) {
@@ -60,6 +64,7 @@ const LandingPage = () => {
             </main>
 
             <Footer />
+            {intro && <IntroSplash onDone={endIntro} />}
         </div>
     );
 };
