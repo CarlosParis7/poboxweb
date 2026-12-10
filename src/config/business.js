@@ -31,6 +31,10 @@ export const WAREHOUSE = {
     phone: '+1 (786) 360-2816',
 };
 
+// Dirección completa del cliente, lista para pegar o enviar.
+export const addressText = (name, locker) =>
+    `${name} ${locker || ''}\n${WAREHOUSE.street}\n${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}\n${WAREHOUSE.phone}`;
+
 export const whatsappUrl = (text) =>
     `https://wa.me/${CONTACT.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 

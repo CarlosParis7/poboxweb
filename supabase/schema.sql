@@ -390,3 +390,6 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.track_package(text) from public;
 grant execute on function public.track_package(text) to anon, authenticated;
+
+-- Último WhatsApp de bienvenida enviado (función whatsapp-welcome; máximo uno cada 10 min).
+alter table public.users add column if not exists whatsapp_sent_at timestamptz;

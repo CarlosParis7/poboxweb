@@ -4,6 +4,7 @@ import Logo from '../components/Logo';
 import { LayoutDashboard, Package, FileText, User, LogOut, Menu, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { showLocker } from '../utils/scan';
+import WhatsAppPrompt from '../components/WhatsAppPrompt';
 
 const links = [
     { to: '/client/dashboard', icon: LayoutDashboard, label: 'Panel' },
@@ -17,7 +18,7 @@ const initials = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map(
 const ClientLayout = () => {
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
-    const { signOut, profile, user } = useAuth();
+    const { signOut, profile, user, role } = useAuth();
     const name = profile?.name || user?.email || 'Cliente';
     const locker = showLocker(profile?.locker_id);
 
@@ -83,6 +84,7 @@ const ClientLayout = () => {
                 <main className="flex-1 p-4 md:p-8">
                     <Outlet />
                 </main>
+                {role === 'client' && profile?.id && !profile.phone && <WhatsAppPrompt name={name} locker={locker} />}
             </div>
         </div>
     );

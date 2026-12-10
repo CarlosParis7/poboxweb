@@ -3,7 +3,7 @@ import { Package, Copy, CheckCircle2, ArrowRight, Loader2, AlertCircle } from 'l
 import { Link } from 'react-router-dom';
 import { fetchPackages, fetchInvoices } from '../../data/supabaseData';
 import { useAuth } from '../../context/AuthContext';
-import { PACKAGE_STATUSES, STATUS_STYLES, WAREHOUSE } from '../../config/business';
+import { PACKAGE_STATUSES, STATUS_STYLES, addressText } from '../../config/business';
 import ShippingLabel from '../../components/ShippingLabel';
 import { showLocker } from '../../utils/scan';
 
@@ -38,7 +38,7 @@ const ClientDashboard = () => {
     const pendingTotal = pending.reduce((s, i) => s + Number(i.amount_raw || 0), 0);
 
     const copy = () => {
-        navigator.clipboard?.writeText(`${name} ${locker || ''}\n${WAREHOUSE.street}\n${WAREHOUSE.city}, ${WAREHOUSE.state} ${WAREHOUSE.zip}\n${WAREHOUSE.phone}`);
+        navigator.clipboard?.writeText(addressText(name, locker));
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
