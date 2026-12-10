@@ -425,3 +425,24 @@ create policy prealerts_delete on public.prealerts for delete to authenticated
 revoke all on public.prealerts from anon, authenticated;
 grant select, delete on public.prealerts to authenticated;
 grant insert (company_id, customer_id, tracking_number, description) on public.prealerts to authenticated;
+
+-- ─── Avisos de cambio de estado (Edge Function notify-status) ───
+create extension if not exists pg_net with schema extensions;
+alter table public.packages add column if not exists notified_status text;
+
+create or replace function public.notify_package_status() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.customer_id is not null and new.status is distinct from new.notified_status then
+    perform net.http_post(
+      url := 'https://ymexpgveqblfbmouojhl.supabase.co/functions/v1/notify-status',
+      body := jsonb_build_object('package_id', new.id),
+      headers := '{"Content-Type": "application/json"}'::jsonb
+    );
+  end if;
+  return new;
+end $$;
+revoke execute on function public.notify_package_status() from public, anon, authenticated;
+
+create trigger packages_notify after insert or update of status, customer_id on public.packages
+for each row execute function public.notify_package_status();
