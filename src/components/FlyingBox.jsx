@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useSpring, useReducedMotion, useAnimate } from 'framer-motion';
 import { Plane } from 'lucide-react';
 import { LogoMark } from './Logo';
 import { useT } from '../i18n/prefs';
@@ -96,6 +96,23 @@ const FlyingBox = ({ className = '' }) => {
         return () => window.removeEventListener('pointermove', move);
     }, [still, mx, my]);
 
+    // Al hacer click: se agacha, salta dando una vuelta completa y aterriza con rebote.
+    const [scope, animate] = useAnimate();
+    const busy = useRef(false);
+    const [hops, setHops] = useState(0);
+    const hop = async () => {
+        if (still || busy.current) return;
+        busy.current = true;
+        setHops(n => n + 1);
+        await animate(scope.current, {
+            y: ['0em', '0.5em', '-6em', '0em', '0em'],
+            scaleY: [1, 0.88, 1.06, 0.86, 1],
+            scaleX: [1, 1.07, 0.96, 1.1, 1],
+            rotateY: [0, 0, 200, 360, 360],
+        }, { duration: 1.15, times: [0, 0.16, 0.52, 0.8, 1], ease: 'easeInOut' });
+        busy.current = false;
+    };
+
     const half = (n) => `${n / 2}em`;
 
     return (
@@ -109,7 +126,16 @@ const FlyingBox = ({ className = '' }) => {
             {/* Sombra en el piso, se achica cuando la caja sube */}
             <div className={`absolute rounded-[50%] bg-primary/30 blur-2xl ${still ? '' : 'flying-shadow'}`} style={{ width: '15em', height: '2.2em', top: 'calc(50% + 9em)' }} />
 
+            {/* Onda en el piso cuando aterriza */}
+            {hops > 0 && (
+                <motion.span key={hops} className="absolute rounded-[50%] border-2 border-primary/70"
+                    style={{ width: '14em', height: '2.6em', top: 'calc(50% + 8.6em)' }}
+                    initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [0.4, 0.4, 1.9], opacity: [0, 0.9, 0] }}
+                    transition={{ duration: 1.7, times: [0, 0.54, 1], ease: 'easeOut' }} />
+            )}
+
             <div className={still ? '' : 'flying-bob'} style={{ transformStyle: 'preserve-3d' }}>
+                <motion.div ref={scope} onClick={hop} className={still ? '' : 'pointer-events-auto cursor-pointer'} style={{ transformStyle: 'preserve-3d' }}>
                 <motion.div style={{ rotateY: tiltY, rotateX: tiltX, transformStyle: 'preserve-3d' }}>
                     <div style={{ transformStyle: 'preserve-3d', transform: 'rotateX(-20deg) rotateY(-34deg) rotateZ(4deg)', width: `${W}em`, height: `${H}em`, position: 'relative' }}>
                         {/* Frente con la etiqueta */}
@@ -119,13 +145,18 @@ const FlyingBox = ({ className = '' }) => {
                             <Label />
                         </div>
                         {/* Atrás */}
-                        <div style={face(W, H, `rotateY(180deg) translateZ(${half(D)})`, '#B9844C')} />
+                        <div style={face(W, H, `rotateY(180deg) translateZ(${half(D)})`, '#B9844C')}>
+                            <Tape style={{ left: `${W / 2 - 1.5}em`, top: 0, width: '3em', height: '2.6em' }} />
+                            <Print />
+                        </div>
                         {/* Lado derecho, en sombra */}
                         <div style={face(D, H, `rotateY(90deg) translateZ(${half(W)})`, 'linear-gradient(180deg,#B98449,#A0703D)')}>
                             <Route fragile={t('FRÁGIL')} />
                         </div>
                         {/* Lado izquierdo */}
-                        <div style={face(D, H, `rotateY(-90deg) translateZ(${half(W)})`, '#C18D53')} />
+                        <div style={face(D, H, `rotateY(-90deg) translateZ(${half(W)})`, '#C18D53')}>
+                            <Route fragile={t('FRÁGIL')} />
+                        </div>
                         {/* Tapa: costura de las solapas y la cinta encima */}
                         <div style={face(W, D, `rotateX(90deg) translateZ(${half(H)})`, 'linear-gradient(135deg,#ECC48E,#D4A367)', { boxShadow: 'inset 0 0 0 1px rgba(255,240,210,.45)' })}>
                             {/* Costura entre las dos solapas */}
@@ -135,6 +166,7 @@ const FlyingBox = ({ className = '' }) => {
                         {/* Base */}
                         <div style={face(W, D, `rotateX(-90deg) translateZ(${half(H)})`, '#8F6233')} />
                     </div>
+                </motion.div>
                 </motion.div>
             </div>
         </div>
