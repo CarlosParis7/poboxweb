@@ -1,3 +1,4 @@
+import { useT } from '../i18n/prefs';
 // Dos grupos con significado: lo que va en cada envío sin pagar extra, y lo que se pide aparte.
 const GROUPS = [
     {
@@ -18,22 +19,24 @@ const GROUPS = [
     },
 ];
 
-const Services = () => (
+const Services = () => {
+    const t = useT();
+    return (
     <section id="servicios" className="py-20 md:py-32">
         <div className="container mx-auto px-6 md:px-4 max-w-7xl">
             <h2 className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em] max-w-[18ch]">
-                Más que una dirección en Miami
+                {t('Más que una dirección en Miami')}
             </h2>
 
             <div className="mt-14 grid md:grid-cols-2 gap-12 md:gap-16">
                 {GROUPS.map((g) => (
                     <div key={g.title}>
-                        <h3 className="text-text-muted font-semibold pb-4 border-b border-white/15">{g.title}</h3>
+                        <h3 className="text-text-muted font-semibold pb-4 border-b border-white/15">{t(g.title)}</h3>
                         <dl>
                             {g.items.map(([name, desc]) => (
                                 <div key={name} className="py-5 border-b border-white/[0.07]">
-                                    <dt className="font-display text-xl font-bold text-white tracking-[-0.01em]">{name}</dt>
-                                    <dd className="mt-1 text-text-muted leading-relaxed">{desc}</dd>
+                                    <dt className="font-display text-xl font-bold text-white tracking-[-0.01em]">{t(name)}</dt>
+                                    <dd className="mt-1 text-text-muted leading-relaxed">{t(desc)}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -42,6 +45,7 @@ const Services = () => (
             </div>
         </div>
     </section>
-);
+    );
+};
 
 export default Services;

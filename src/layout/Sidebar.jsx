@@ -38,7 +38,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             )}
 
             <aside className={`
-                w-64 h-screen bg-[#081325] border-r border-white/10 flex flex-col 
+                w-64 h-screen bg-surface-sunken border-r border-white/10 flex flex-col 
                 fixed inset-y-0 left-0 z-50 lg:static lg:z-auto
                 transition-transform duration-300 ease-in-out
                 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
@@ -63,7 +63,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                             className={({ isActive }) => `
                                 flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
                                 ${isActive
-                                    ? 'bg-primary text-white shadow-[0_0_20px_rgba(23,126,249,0.3)]'
+                                    ? 'bg-primary text-snow shadow-[0_0_20px_rgba(23,126,249,0.3)]'
                                     : 'text-text-muted hover:text-white hover:bg-white/5'}
                             `}
                         >

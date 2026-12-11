@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Phone, Mail, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BRAND, CONTACT, whatsappUrl } from '../config/business';
+import { useT } from '../i18n/prefs';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -37,6 +38,7 @@ const inputClass =
 const Contact = () => {
     const [formState, setFormState] = useState('idle');
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+    const t = useT();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -46,7 +48,7 @@ const Contact = () => {
     // El mensaje llega al WhatsApp del negocio, ya redactado.
     const handleSubmit = (e) => {
         e.preventDefault();
-        const text = `Hola, soy ${formData.name} (${formData.email}).\n\n${formData.message}`;
+        const text = `${t('Hola, soy {name} ({email}).', formData)}\n\n${formData.message}`;
         window.open(whatsappUrl(text), '_blank', 'noopener');
         setFormState('success');
         setFormData({ name: '', email: '', message: '' });
@@ -66,10 +68,10 @@ const Contact = () => {
                             className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em] mb-5"
                             style={{ textWrap: 'balance' }}
                         >
-                            ¿Tienes dudas sobre tu envío?
+                            {t('¿Tienes dudas sobre tu envío?')}
                         </h2>
                         <p className="text-text-muted text-base md:text-lg leading-relaxed mb-10 max-w-[42ch]" style={{ textWrap: 'pretty' }}>
-                            Escríbenos con tu número de guía o cuéntanos lo que necesitas. Un asesor real te responde, no un bot.
+                            {t('Escríbenos con tu número de guía o cuéntanos lo que necesitas. Un asesor real te responde, no un bot.')}
                         </p>
 
                         <div className="space-y-6">
@@ -83,7 +85,7 @@ const Contact = () => {
                                     </div>
                                     <div>
                                         <span className="text-sm text-text-faint block mb-0.5">
-                                            {label}
+                                            {t(label)}
                                         </span>
                                         {href ? (
                                             <a
@@ -93,7 +95,7 @@ const Contact = () => {
                                                 className="text-sm font-medium text-text-muted hover:text-white transition-colors duration-150"
                                                 style={color ? { color } : undefined}
                                             >
-                                                {value}
+                                                {t(value)}
                                             </a>
                                         ) : (
                                             <span className="text-sm text-text-muted">{value}</span>
@@ -120,9 +122,9 @@ const Contact = () => {
                                     <div className="w-12 h-12 rounded-full bg-green-500/15 border border-green-500/25 flex items-center justify-center mb-4">
                                         <CheckCircle2 size={22} className="text-green-400" />
                                     </div>
-                                    <h3 className="text-white font-bold text-lg mb-2">Te abrimos WhatsApp</h3>
+                                    <h3 className="text-white font-bold text-lg mb-2">{t('Te abrimos WhatsApp')}</h3>
                                     <p className="text-text-muted text-sm max-w-[30ch]">
-                                        Tu mensaje ya va escrito: solo presiona enviar y un asesor te responde.
+                                        {t('Tu mensaje ya va escrito: solo presiona enviar y un asesor te responde.')}
                                     </p>
                                 </motion.div>
                             ) : (
@@ -138,7 +140,7 @@ const Contact = () => {
                                     <div className="grid sm:grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
                                             <label htmlFor="contact-name" className="text-sm font-medium text-white/70">
-                                                Nombre
+                                                {t('Nombre')}
                                             </label>
                                             <input
                                                 id="contact-name"
@@ -164,7 +166,7 @@ const Contact = () => {
                                                 value={formData.email}
                                                 onChange={handleChange}
                                                 className={inputClass}
-                                                placeholder="tucorreo@ejemplo.com"
+                                                placeholder={t('tucorreo@ejemplo.com')}
                                                 autoComplete="email"
                                             />
                                         </div>
@@ -172,7 +174,7 @@ const Contact = () => {
 
                                     <div className="space-y-1.5">
                                         <label htmlFor="contact-message" className="text-sm font-medium text-white/70">
-                                            Mensaje
+                                            {t('Mensaje')}
                                         </label>
                                         <textarea
                                             id="contact-message"
@@ -182,7 +184,7 @@ const Contact = () => {
                                             value={formData.message}
                                             onChange={handleChange}
                                             className={`${inputClass} resize-none`}
-                                            placeholder="Número de guía, cotización, duda sobre aduanas…"
+                                            placeholder={t('Número de guía, cotización, duda sobre aduanas…')}
                                         />
                                     </div>
 
@@ -192,20 +194,20 @@ const Contact = () => {
                                         whileHover={formState === 'idle' ? { y: -2, boxShadow: '0 12px 32px rgba(23,126,249,0.28)' } : {}}
                                         whileTap={formState === 'idle' ? { scale: 0.98 } : {}}
                                         transition={{ duration: 0.16 }}
-                                        className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-200 bg-primary text-white shadow-[0_4px_20px_rgba(23,126,249,0.22)] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+                                        className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-200 bg-primary text-snow shadow-[0_4px_20px_rgba(23,126,249,0.22)] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
                                     >
                                         {formState === 'sending' ? (
                                             <span className="flex items-center gap-2">
                                                 <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                                                Enviando...
+                                                {t('Enviando…')}
                                             </span>
                                         ) : (
-'Enviar por WhatsApp'
+t('Enviar por WhatsApp')
                                         )}
                                     </motion.button>
 
                                     <p className="text-center text-[11px] text-white/30 pt-1">
-                                        Respuesta en menos de 24 horas hábiles.
+                                        {t('Respuesta en menos de 24 horas hábiles.')}
                                     </p>
                                 </motion.form>
                             )}

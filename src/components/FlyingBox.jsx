@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 import { LogoMark } from './Logo';
+import { useT } from '../i18n/prefs';
 
 // La caja de Urban Box en 3D, hecha con CSS (sin librerías): flota, se balancea
 // y se inclina siguiendo el mouse. Las medidas están en `em`: cambia el font-size para escalarla.
@@ -20,7 +21,7 @@ const face = (w, h, transform, background, extra = {}) => ({
 const Tape = ({ style, text = false }) => (
     <div className="absolute overflow-hidden flex items-center justify-center bg-gradient-to-r from-[#1270E0] via-[#177EF9] to-[#1270E0]" style={style}>
         {text && (
-            <span className="font-brand font-extrabold text-white whitespace-nowrap tracking-[0.25em] -rotate-90" style={{ fontSize: '0.7em' }}>
+            <span className="font-brand font-extrabold text-snow whitespace-nowrap tracking-[0.25em] -rotate-90" style={{ fontSize: '0.7em' }}>
                 URBAN BOX&nbsp;&nbsp;URBAN BOX
             </span>
         )}
@@ -42,6 +43,7 @@ const Label = () => (
 );
 
 const FlyingBox = ({ className = '' }) => {
+    const t = useT();
     const still = useReducedMotion();
     const mx = useMotionValue(0), my = useMotionValue(0);
     const tiltY = useSpring(mx, { stiffness: 60, damping: 14 });
@@ -82,7 +84,7 @@ const FlyingBox = ({ className = '' }) => {
                         <div style={face(W, H, `rotateY(180deg) translateZ(${half(D)})`, '#B9844C')} />
                         {/* Lado derecho, en sombra */}
                         <div style={face(D, H, `rotateY(90deg) translateZ(${half(W)})`, 'linear-gradient(180deg,#B98449,#A0703D)')}>
-                            <span className="absolute font-brand font-extrabold text-[#5a3a17]/35" style={{ left: '1em', top: '1em', fontSize: '0.8em', letterSpacing: '0.12em' }}>FRÁGIL ↑↑</span>
+                            <span className="absolute font-brand font-extrabold text-[#5a3a17]/35" style={{ left: '1em', top: '1em', fontSize: '0.8em', letterSpacing: '0.12em' }}>{t('FRÁGIL')} ↑↑</span>
                         </div>
                         {/* Lado izquierdo */}
                         <div style={face(D, H, `rotateY(-90deg) translateZ(${half(W)})`, '#C18D53')} />

@@ -89,7 +89,7 @@ const CreateInvoiceModal = ({ isOpen, onClose }) => {
                     <span className="text-2xl font-bold text-white">${total.toFixed(2)}</span>
                 </div>
 
-                <button type="submit" disabled={saving} className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold flex items-center justify-center gap-2 disabled:opacity-60">
+                <button type="submit" disabled={saving} className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-snow font-bold flex items-center justify-center gap-2 disabled:opacity-60">
                     {saving ? <Loader2 className="animate-spin" size={18} /> : 'Crear factura'}
                 </button>
             </form>

@@ -2,12 +2,14 @@ import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { RATES } from '../config/business';
 import FlyingBox from './FlyingBox';
+import { useT } from '../i18n/prefs';
 
 const ease = [0.22, 1, 0.36, 1];
 
 const Hero = ({ onOpenModal }) => {
     // Al bajar, el paquete despega en diagonal hacia Panamá y se aleja.
     const ref = useRef(null);
+    const t = useT();
     const still = useReducedMotion();
     const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] });
     const travel = still ? 0 : Math.min(320, window.innerWidth * 0.25); // en móvil se mueve menos para no salirse
@@ -26,7 +28,7 @@ const Hero = ({ onOpenModal }) => {
             <div
                 className="absolute inset-0 opacity-[0.015]"
                 style={{
-                    backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+                    backgroundImage: 'linear-gradient(rgb(var(--ink) / 0.6) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--ink) / 0.6) 1px, transparent 1px)',
                     backgroundSize: '64px 64px',
                 }}
             />
@@ -46,7 +48,7 @@ const Hero = ({ onOpenModal }) => {
                         className="font-display font-extrabold text-white leading-[0.98]"
                         style={{ fontSize: 'clamp(2.75rem, 6.2vw, 5rem)', letterSpacing: '-0.035em', textWrap: 'balance' }}
                     >
-                        Compra en el mundo, recibe en Panamá.
+                        {t('Compra en el mundo, recibe en Panamá.')}
                     </motion.h1>
 
                     <motion.p
@@ -56,7 +58,7 @@ const Hero = ({ onOpenModal }) => {
                         className="mt-6 text-text-muted text-lg md:text-xl leading-relaxed max-w-[38ch]"
                         style={{ textWrap: 'pretty' }}
                     >
-                        Te damos una dirección en Miami para tus compras de Amazon, Shein o cualquier tienda. Nosotros las traemos a Panamá.
+                        {t('Te damos una dirección en Miami para tus compras de Amazon, Shein o cualquier tienda. Nosotros las traemos a Panamá.')}
                     </motion.p>
 
                     <motion.div
@@ -67,12 +69,12 @@ const Hero = ({ onOpenModal }) => {
                     >
                         <button
                             onClick={onOpenModal}
-                            className="bg-primary hover:bg-primary-glow text-white px-8 py-4 rounded-xl font-bold text-base transition-colors w-full sm:w-auto"
+                            className="bg-primary hover:bg-primary-glow text-snow px-8 py-4 rounded-xl font-bold text-base transition-colors w-full sm:w-auto"
                         >
-                            Abrir casillero gratis
+                            {t('Abrir casillero gratis')}
                         </button>
                         <a href="#como-funciona" className="text-white font-semibold underline decoration-white/30 underline-offset-[6px] hover:decoration-primary transition-colors text-center sm:text-left">
-                            Cómo funciona
+                            {t('Cómo funciona')}
                         </a>
                     </motion.div>
 
@@ -82,7 +84,7 @@ const Hero = ({ onOpenModal }) => {
                         transition={{ duration: 0.5, delay: 0.35 }}
                         className="mt-9 text-sm text-text-faint max-w-[44ch]"
                     >
-                        Casillero gratis, sin mensualidad. ${RATES.pound.toFixed(2)} la libra. Tu paquete llega en 2 a 3 días desde que entra a Miami.
+                        {t('Casillero gratis, sin mensualidad. ${price} la libra. Tu paquete llega en 2 a 3 días desde que entra a Miami.', { price: RATES.pound.toFixed(2) })}
                     </motion.p>
                 </div>
 

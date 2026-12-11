@@ -69,7 +69,7 @@ const ProvidersModal = ({ isOpen, onClose, onSave, editData = null }) => {
     return (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative z-[1001] w-full max-w-lg bg-[#081325] border border-white/10 rounded-3xl p-8 shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="relative z-[1001] w-full max-w-lg bg-surface-sunken border border-white/10 rounded-3xl p-8 shadow-2xl animate-in zoom-in-95 duration-200">
                 {/* Header */}
                 <div className="flex items-center gap-3 mb-6">
                     <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
@@ -93,14 +93,14 @@ const ProvidersModal = ({ isOpen, onClose, onSave, editData = null }) => {
                         <div>
                             <label className={labelClass}>Tipo</label>
                             <select name="type" value={form.type} onChange={handleChange} className={inputClass + " cursor-pointer"}>
-                                {PROVIDER_TYPES.map(t => <option key={t.value} value={t.value} className="bg-[#081325]">{t.label}</option>)}
+                                {PROVIDER_TYPES.map(t => <option key={t.value} value={t.value} className="bg-surface-sunken">{t.label}</option>)}
                             </select>
                         </div>
                         <div>
                             <label className={labelClass}>Estado</label>
                             <select name="status" value={form.status} onChange={handleChange} className={inputClass + " cursor-pointer"}>
-                                <option value="activo" className="bg-[#081325]">Activo</option>
-                                <option value="inactivo" className="bg-[#081325]">Inactivo</option>
+                                <option value="activo" className="bg-surface-sunken">Activo</option>
+                                <option value="inactivo" className="bg-surface-sunken">Inactivo</option>
                             </select>
                         </div>
                         <div className="col-span-2">
@@ -121,7 +121,7 @@ const ProvidersModal = ({ isOpen, onClose, onSave, editData = null }) => {
                         <button type="button" onClick={onClose} className="flex-1 py-2.5 text-sm text-text-muted hover:text-white border border-white/10 hover:border-white/20 rounded-xl transition-colors">
                             Cancelar
                         </button>
-                        <button type="submit" disabled={isSaving} className="flex-1 py-2.5 text-sm font-bold bg-primary hover:bg-primary-glow text-white rounded-xl shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                        <button type="submit" disabled={isSaving} className="flex-1 py-2.5 text-sm font-bold bg-primary hover:bg-primary-glow text-snow rounded-xl shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                             {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                             {editData ? 'Guardar Cambios' : 'Crear Proveedor'}
                         </button>

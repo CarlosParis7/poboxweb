@@ -39,7 +39,7 @@ const CustomerProfile = () => {
         <div className="space-y-6">
             <Link to="/app/customers" className="inline-flex items-center gap-2 text-text-muted hover:text-white text-sm"><ArrowLeft size={16} /> Clientes</Link>
 
-            <div className="bg-[#0A1424] border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center gap-6">
+            <div className="bg-surface-sunken border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center gap-6">
                 <div className="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary text-2xl font-bold shrink-0">
                     {customer.name.charAt(0).toUpperCase()}
                 </div>
@@ -62,7 +62,7 @@ const CustomerProfile = () => {
             </div>
 
             {account && (
-                <div className="bg-[#0A1424] border border-white/10 rounded-2xl p-5 grid gap-5 md:grid-cols-2 text-sm">
+                <div className="bg-surface-sunken border border-white/10 rounded-2xl p-5 grid gap-5 md:grid-cols-2 text-sm">
                     <div>
                         <p className="text-text-muted">Cómo recibe</p>
                         <p className="mt-1 text-white font-semibold">{account.delivery_mode === 'delivery' ? 'A domicilio' : 'Retira en sucursal'}</p>
@@ -84,7 +84,7 @@ const CustomerProfile = () => {
             )}
 
             <div className="grid lg:grid-cols-2 gap-6">
-                <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
+                <section className="bg-surface-sunken border border-white/10 rounded-2xl overflow-hidden">
                     <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex items-center gap-2"><Package size={18} className="text-primary" /> Paquetes ({packages.length})</h2>
                     {packages.length === 0 ? <p className="p-6 text-sm text-text-muted">Sin paquetes todavía.</p> : (
                         <ul className="divide-y divide-white/5">
@@ -104,7 +104,7 @@ const CustomerProfile = () => {
                     )}
                 </section>
 
-                <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
+                <section className="bg-surface-sunken border border-white/10 rounded-2xl overflow-hidden">
                     <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex items-center gap-2"><FileText size={18} className="text-primary" /> Facturas ({invoices.length})</h2>
                     {invoices.length === 0 ? <p className="p-6 text-sm text-text-muted">Sin facturas todavía.</p> : (
                         <ul className="divide-y divide-white/5">

@@ -4,6 +4,7 @@ import { User, Mail, Lock, Eye, EyeOff, CheckCircle, AlertTriangle, ShieldCheck 
 import { motion } from 'framer-motion';
 import { supabase } from '../../config/supabase';
 import AuthLayout, { AuthHeading, GoogleButton } from './AuthLayout';
+import { useT } from '../../i18n/prefs';
 
 const ease = [0.22, 1, 0.36, 1];
 const inputClass =
@@ -29,6 +30,7 @@ const Register = () => {
     const [show, setShow] = useState(false);
     const [state, setState] = useState('idle'); // idle | loading | success
     const [error, setError] = useState(null);
+    const t = useT();
     const bind = (k) => ({ value: form[k], onChange: (e) => setForm(f => ({ ...f, [k]: e.target.value })) });
 
     const onSubmit = async (e) => {
@@ -59,50 +61,50 @@ const Register = () => {
                         <div className="w-16 h-16 mb-6 bg-primary/10 border border-primary/25 rounded-full flex items-center justify-center text-primary">
                             <CheckCircle size={28} strokeWidth={1.5} />
                         </div>
-                        <AuthHeading title="Revisa tu correo" subtitle={`Enviamos un enlace a ${form.email}. Confírmalo y tu casillero en Miami se activa al instante.`} />
-                        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-bold text-white underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">Ir a iniciar sesión</Link>
+                        <AuthHeading title={t('Revisa tu correo')} subtitle={t('Enviamos un enlace a {email}. Confírmalo y tu casillero en Miami se activa al instante.', form)} />
+                        <Link to="/login" className="inline-flex items-center gap-2 text-sm font-bold text-white underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">{t('Ir a iniciar sesión')}</Link>
                     </div>
                 ) : (
                     <>
-                        <AuthHeading title="Abre tu casillero" subtitle="Gratis y sin mensualidades. Toma menos de un minuto." />
+                        <AuthHeading title={t('Abre tu casillero')} subtitle={t('Gratis y sin mensualidades. Toma menos de un minuto.')} />
                         <GoogleButton label="Registrarme con Google" />
 
                         {error && (
                             <p role="alert" className="flex items-start gap-3 p-3.5 rounded-xl bg-danger/10 border border-danger/20 text-danger text-[13px] leading-snug mb-5">
-                                <AlertTriangle size={16} className="shrink-0 mt-0.5" /> {error}
+                                <AlertTriangle size={16} className="shrink-0 mt-0.5" /> {t(error)}
                             </p>
                         )}
 
                         <form onSubmit={onSubmit} className="space-y-4">
-                            <Field id="reg-name" label="Nombre completo" icon={User}>
-                                <input id="reg-name" required autoComplete="name" placeholder="Como aparece en tu cédula" className={inputClass} {...bind('name')} />
+                            <Field id="reg-name" label={t('Nombre completo')} icon={User}>
+                                <input id="reg-name" required autoComplete="name" placeholder={t('Como aparece en tu cédula')} className={inputClass} {...bind('name')} />
                             </Field>
-                            <Field id="reg-email" label="Correo electrónico" icon={Mail}>
-                                <input id="reg-email" type="email" required autoComplete="email" placeholder="tu@email.com" className={inputClass} {...bind('email')} />
+                            <Field id="reg-email" label={t('Correo electrónico')} icon={Mail}>
+                                <input id="reg-email" type="email" required autoComplete="email" placeholder={t('tucorreo@ejemplo.com')} className={inputClass} {...bind('email')} />
                             </Field>
-                            <Field id="reg-password" label="Contraseña" icon={Lock}>
-                                <input id="reg-password" type={show ? 'text' : 'password'} required autoComplete="new-password" placeholder="Mínimo 8 caracteres" className={`${inputClass} pr-11`} {...bind('password')} />
-                                <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                            <Field id="reg-password" label={t('Contraseña')} icon={Lock}>
+                                <input id="reg-password" type={show ? 'text' : 'password'} required autoComplete="new-password" placeholder={t('Mínimo 8 caracteres')} className={`${inputClass} pr-11`} {...bind('password')} />
+                                <button type="button" onClick={() => setShow(v => !v)} aria-label={t(show ? 'Ocultar contraseña' : 'Mostrar contraseña')}
                                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors">
                                     {show ? <EyeOff size={15} /> : <Eye size={15} />}
                                 </button>
                             </Field>
 
                             <button type="submit" disabled={state === 'loading'}
-                                className="w-full bg-primary hover:bg-primary-glow text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 mt-2">
+                                className="w-full bg-primary hover:bg-primary-glow text-snow font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 mt-2">
                                 {state === 'loading'
                                     ? <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                                    : 'Crear mi casillero'}
+                                    : t('Crear mi casillero')}
                             </button>
                         </form>
 
                         <p className="mt-8 text-sm text-text-muted">
-                            ¿Ya tienes cuenta?{' '}
-                            <Link to="/login" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">Inicia sesión</Link>
+                            {t('¿Ya tienes cuenta?')}{' '}
+                            <Link to="/login" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">{t('Inicia sesión')}</Link>
                         </p>
                         <p className="mt-3 text-xs text-text-faint flex items-center gap-1.5">
-                            <ShieldCheck size={12} /> Tus datos viajan cifrados.{' '}
-                            <Link to="/privacidad" className="underline underline-offset-2 hover:text-white">Política de privacidad</Link>
+                            <ShieldCheck size={12} /> {t('Tus datos viajan cifrados.')}{' '}
+                            <Link to="/privacidad" className="underline underline-offset-2 hover:text-white">{t('Política de privacidad')}</Link>
                         </p>
                     </>
                 )}

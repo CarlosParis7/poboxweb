@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 // Auth & Contexts (Static for speed)
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import { PrefsProvider } from './i18n/prefs';
 
 // Layouts: diferidos para que la portada no cargue el código de los paneles.
 const DashboardLayout = React.lazy(() => import('./layout/DashboardLayout'));
@@ -12,7 +13,7 @@ const ClientLayout = React.lazy(() => import('./layout/ClientLayout'));
 // Loading Fallback
 // We'll fallback to a simple div loader
 const PageFallback = () => (
-    <div className="min-h-screen bg-[#020617] flex items-center justify-center">
+    <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
     </div>
 );
@@ -47,6 +48,7 @@ function App() {
     return (
         <AuthProvider>
                 <Router>
+                  <PrefsProvider>
                     <Suspense fallback={<PageFallback />}>
                         <Routes>
                             {/* Public Routes */}
@@ -93,6 +95,7 @@ function App() {
                             <Route path="*" element={<Navigate to="/" replace />} />
                         </Routes>
                     </Suspense>
+                  </PrefsProvider>
                 </Router>
         </AuthProvider>
     );

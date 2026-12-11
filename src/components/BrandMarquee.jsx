@@ -1,5 +1,6 @@
 import React from 'react';
 import { STORES } from '../config/stores';
+import { useT } from '../i18n/prefs';
 
 const brands = [
     { name: "Amazon", logo: "/brands/Amazon-Logo-White-Transparent.png" },
@@ -38,7 +39,7 @@ const BrandLogo = ({ brand }) => {
                 src={brand.logo}
                 alt={brand.name}
                 loading="lazy"
-                className={`w-auto object-contain transition duration-300 ${small ? 'h-9 md:h-11' : 'h-7 md:h-8'} ${dark ? 'brightness-0 invert opacity-50 hover:opacity-90' : 'grayscale opacity-50 hover:grayscale-0 hover:opacity-100'}`}
+                className={`brand-logo w-auto object-contain transition duration-300 ${small ? 'h-9 md:h-11' : 'h-7 md:h-8'} ${dark ? 'brightness-0 invert opacity-50 hover:opacity-90' : 'grayscale opacity-50 hover:grayscale-0 hover:opacity-100'}`}
             />
         </Wrap>
     );
@@ -76,15 +77,16 @@ const BrandMarquee = () => {
     const half = Math.ceil(brands.length / 2);
     const top = brands.slice(0, half);
     const bottom = brands.slice(half);
+    const t = useT();
 
     return (
         <section className="py-16 md:py-24 relative overflow-hidden">
             <div className="container mx-auto px-6 md:px-4 mb-10 md:mb-14 max-w-7xl relative z-10">
                 <h2 className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em] mb-5">
-                    Compra donde ya compras
+                    {t('Compra donde ya compras')}
                 </h2>
                 <p className="text-text-muted text-lg leading-relaxed max-w-[46ch]">
-                    Amazon, Shein, AliExpress, Nike y cientos de tiendas más. Si envían a Miami, te lo traemos.
+                    {t('Amazon, Shein, AliExpress, Nike y cientos de tiendas más. Si envían a Miami, te lo traemos.')}
                 </p>
             </div>
 

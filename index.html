@@ -7,6 +7,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="3gjKgAWJ-hlNtzp3-r3_jsp1c7YyypAsAOrDl7ePXbA" />
   <meta name="theme-color" content="#050C17" />
+  <script>
+    // Tema claro antes de pintar (sin parpadeo). Mismo criterio que src/i18n/prefs.jsx.
+    try {
+      var t = localStorage.getItem('theme');
+      if (!location.pathname.startsWith('/app') && (t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)))
+        document.documentElement.classList.add('light');
+    } catch (e) {}
+  </script>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />

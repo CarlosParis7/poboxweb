@@ -6,32 +6,41 @@ export default {
     ],
     theme: {
         extend: {
+            // Colores por variable (src/index.css): html.light los cambia y todo el sitio pasa a modo claro.
+            // "white" es la tinta (blanco en oscuro, navy en claro); "snow" es blanco siempre (texto sobre azul, tarjetas claras).
             colors: {
-                // ── Surfaces ── slightly deeper + tinted toward the brand hue for cohesion
-                background: '#050C17', // Navy profundo (del navy del logo #0B223D)
+                white: 'rgb(var(--ink) / <alpha-value>)',
+                snow: '#FFFFFF',
+                background: 'rgb(var(--bg) / <alpha-value>)',
                 surface: {
-                    DEFAULT: '#0E1828', // Base panel
-                    raised: '#15223A',  // Elevated panel / cards on panels
+                    DEFAULT: 'rgb(var(--surface) / <alpha-value>)',
+                    raised: 'rgb(var(--surface-raised) / <alpha-value>)',
+                    sunken: 'rgb(var(--surface-sunken) / <alpha-value>)', // paneles del portal y sidebar
+                    well: 'rgb(var(--surface-well) / <alpha-value>)',     // campos y filas dentro de paneles
                 },
-                // ── Primary: brand / trust / info ──
+                gray: {
+                    300: 'rgb(var(--gray-300) / <alpha-value>)',
+                    400: 'rgb(var(--gray-400) / <alpha-value>)',
+                    500: 'rgb(var(--gray-500) / <alpha-value>)',
+                    600: 'rgb(var(--gray-600) / <alpha-value>)',
+                    800: 'rgb(var(--gray-800) / <alpha-value>)',
+                },
                 primary: {
                     DEFAULT: '#177EF9', // Azul del logo Urban Box
-                    glow: '#0F6BDB',    // Deeper for glows/shadows
+                    glow: '#0F6BDB',
                 },
-                // ── Accent: action / energy / key moments (warm, breaks the blue monotony) ──
                 accent: {
-                    DEFAULT: '#FF8A3D', // Amber-orange
-                    soft: '#FFB27A',    // Lighter amber for text/hover on dark
+                    DEFAULT: '#FF8A3D',
+                    soft: '#FFB27A',
                 },
-                secondary: '#2dd4bf', // Teal 400 (kept for variety / charts)
-                // ── Semantic states ──
-                success: '#34D399', // Emerald 400
-                warning: '#FBBF24', // Amber 400
-                danger: '#FB7185',  // Rose 400
+                secondary: '#2dd4bf',
+                success: 'rgb(var(--success) / <alpha-value>)',
+                warning: '#FBBF24',
+                danger: 'rgb(var(--danger) / <alpha-value>)',
                 text: {
-                    main: '#F4F7FF',  // Brighter ink for stronger contrast
-                    muted: '#C0C6D4', // Lifted from zinc-400 → passes AA on dark surfaces
-                    faint: '#8A91A3', // For truly secondary metadata only
+                    main: 'rgb(var(--text-main) / <alpha-value>)',
+                    muted: 'rgb(var(--text-muted) / <alpha-value>)',
+                    faint: 'rgb(var(--text-faint) / <alpha-value>)',
                 }
             },
             fontFamily: {

@@ -26,3 +26,30 @@ import { STORES } from '../src/config/stores.js';
 const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
 for (const s of STORES) assert.ok(sitemap.includes(`/envios/${s.slug}<`), `falta /envios/${s.slug} en sitemap.xml`);
 console.log('sitemap ok');
+
+// Cada texto que pasa por t('…') tiene su traducción en en.js (si falta, la web en inglés mostraría español).
+import { readdirSync } from 'node:fs';
+import EN from '../src/i18n/en.js';
+import { PACKAGE_STATUSES, INVOICE_STATUSES } from '../src/config/business.js';
+const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(d =>
+    d.isDirectory() ? (d.name === 'app' ? [] : files(`${dir}/${d.name}`)) : d.name.endsWith('.jsx') && d.name !== 'prefs.jsx' ? [`${dir}/${d.name}`] : []);
+const missing = new Set();
+for (const f of files(new URL('../src', import.meta.url).pathname)) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/\bt\(/g)) {
+        // primer argumento de t(...): todas sus comillas simples (cubre t(a ? 'x' : 'y')), sin entrar en { vars }
+        let depth = 0, i = m.index + 2, arg = '';
+        for (; i < src.length; i++) {
+            const c = src[i];
+            if (c === "'") { const end = src.indexOf("'", i + 1); arg += src.slice(i, end + 1); i = end; continue; }
+            if ('({['.includes(c)) depth++;
+            if (')}]'.includes(c)) { if (!depth) break; depth--; }
+            if (c === ',' && !depth) break;
+            arg += c;
+        }
+        for (const [, s] of arg.replace(/[=!]==\s*'[^']*'/g, '').matchAll(/'((?:[^'\\]|\\.)*)'/g)) if (!(s.replace(/\\'/g, "'") in EN)) missing.add(s);
+    }
+}
+for (const s of [...PACKAGE_STATUSES, ...INVOICE_STATUSES, ...STORES.flatMap(s => [s.buy, ...s.tips.flat()])]) if (!(s in EN)) missing.add(s);
+assert.equal(missing.size, 0, `faltan en src/i18n/en.js:\n${[...missing].join('\n')}`);
+console.log('traducciones ok');

@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase, isRecoveryLink } from '../../config/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import AuthLayout, { AuthHeading, GoogleButton } from './AuthLayout';
+import { useT } from '../../i18n/prefs';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -17,6 +18,7 @@ const Login = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { signIn, user, role } = useAuth();
+    const t = useT();
 
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -90,8 +92,8 @@ const Login = () => {
         <AuthLayout>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }}>
                     <AuthHeading
-                        title={recovering ? 'Nueva contraseña' : 'Hola de nuevo'}
-                        subtitle={recovering ? 'Elige tu nueva contraseña.' : 'Entra para ver tus paquetes y tu dirección de Miami.'}
+                        title={t(recovering ? 'Nueva contraseña' : 'Hola de nuevo')}
+                        subtitle={t(recovering ? 'Elige tu nueva contraseña.' : 'Entra para ver tus paquetes y tu dirección de Miami.')}
                     />
                     {!recovering && <GoogleButton />}
 
@@ -107,7 +109,7 @@ const Login = () => {
                                 className="flex items-start gap-3 p-3.5 rounded-xl bg-danger/10 border border-danger/20 text-danger mb-5"
                             >
                                 <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-                                <p className="text-[13px] leading-snug">{error}</p>
+                                <p className="text-[13px] leading-snug">{t(error)}</p>
                             </motion.div>
                         )}
                         {resetSent && !error && (
@@ -120,7 +122,7 @@ const Login = () => {
                                 className="flex items-start gap-3 p-3.5 rounded-xl bg-success/10 border border-success/20 text-success mb-5"
                             >
                                 <CheckCircle size={16} className="shrink-0 mt-0.5" />
-                                <p className="text-[13px] leading-snug">Enlace de recuperación enviado a tu correo.</p>
+                                <p className="text-[13px] leading-snug">{t('Enlace de recuperación enviado a tu correo.')}</p>
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -130,7 +132,7 @@ const Login = () => {
                         {/* Email */}
                         {!recovering && <div className="space-y-1.5">
                             <label htmlFor="login-email" className="text-sm font-medium text-white/70">
-                                Correo electrónico
+                                {t('Correo electrónico')}
                             </label>
                             <div className="relative">
                                 <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" />
@@ -140,7 +142,7 @@ const Login = () => {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="tu@email.com"
+                                    placeholder={t('tucorreo@ejemplo.com')}
                                     autoComplete="email"
                                     className={inputClass}
                                 />
@@ -151,15 +153,15 @@ const Login = () => {
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
                                 <label htmlFor="login-password" className="text-sm font-medium text-white/70">
-                                    {recovering ? 'Nueva contraseña' : 'Contraseña'}
+                                    {t(recovering ? 'Nueva contraseña' : 'Contraseña')}
                                 </label>
                                 {!recovering && <button
                                     type="button"
                                     onClick={handleResetPassword}
                                     disabled={resetLoading}
-                                    className="text-[12px] text-white/30 hover:text-accent transition-colors duration-200 cursor-pointer"
+                                    className="text-[12px] text-text-faint hover:text-accent transition-colors duration-200 cursor-pointer"
                                 >
-                                    {resetLoading ? 'Enviando...' : '¿Olvidaste tu contraseña?'}
+                                    {t(resetLoading ? 'Enviando…' : '¿Olvidaste tu contraseña?')}
                                 </button>}
                             </div>
                             <div className="relative">
@@ -178,7 +180,7 @@ const Login = () => {
                                     type="button"
                                     onClick={() => setShowPassword(v => !v)}
                                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors duration-150 cursor-pointer"
-                                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                    aria-label={t(showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña')}
                                 >
                                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                                 </button>
@@ -192,23 +194,23 @@ const Login = () => {
                             whileHover={!isLoading ? { y: -2, boxShadow: '0 12px 32px rgba(23,126,249,0.32)' } : {}}
                             whileTap={!isLoading ? { scale: 0.98 } : {}}
                             transition={{ duration: 0.16 }}
-                            className="w-full bg-primary text-white font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-2 cursor-pointer"
+                            className="w-full bg-primary text-snow font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(23,126,249,0.22)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mt-2 cursor-pointer"
                         >
                             {isLoading ? (
                                 <span className="flex items-center gap-2">
                                     <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                                    Ingresando...
+                                    {t('Ingresando…')}
                                 </span>
                             ) : (
-                                recovering ? 'Guardar contraseña' : 'Ingresar'
+                                t(recovering ? 'Guardar contraseña' : 'Ingresar')
                             )}
                         </motion.button>
                     </form>
 
                     {!recovering && (
                         <p className="mt-8 text-sm text-text-muted">
-                            ¿No tienes casillero?{' '}
-                            <Link to="/registro" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">Créalo gratis</Link>
+                            {t('¿No tienes casillero?')}{' '}
+                            <Link to="/registro" className="text-white font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors">{t('Créalo gratis')}</Link>
                         </p>
                     )}
             </motion.div>

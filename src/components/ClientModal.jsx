@@ -51,7 +51,7 @@ const ClientModal = ({ isOpen, onClose }) => {
                     <p className="font-mono text-2xl text-primary font-bold mt-2">{created.locker_id}</p>
                     <div className="flex gap-3 mt-8">
                         <button onClick={() => { setForm(empty); setCreated(null); }} className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-medium">Crear otro</button>
-                        <button onClick={onClose} className="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold">Listo</button>
+                        <button onClick={onClose} className="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-glow text-snow font-bold">Listo</button>
                     </div>
                 </div>
             ) : (
@@ -74,7 +74,7 @@ const ClientModal = ({ isOpen, onClose }) => {
                             <option>Empresa</option>
                         </select>
                     </Field>
-                    <button type="submit" disabled={saving} className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold flex items-center justify-center gap-2 disabled:opacity-60">
+                    <button type="submit" disabled={saving} className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-snow font-bold flex items-center justify-center gap-2 disabled:opacity-60">
                         {saving ? <Loader2 className="animate-spin" size={18} /> : 'Crear cliente'}
                     </button>
                 </form>

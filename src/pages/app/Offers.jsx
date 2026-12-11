@@ -12,13 +12,13 @@ const date = (d) => new Date(d).toLocaleDateString('es-PA', { day: 'numeric', mo
 // Vista previa con el mismo diseño del correo que arma la función send-offer.
 const Preview = ({ o, name }) => (
     <div className="rounded-2xl bg-[#f4f6fb] p-4 sm:p-6">
-        <div className="mx-auto max-w-[560px] overflow-hidden rounded-2xl border border-[#e5e8f0] bg-white text-left">
+        <div className="mx-auto max-w-[560px] overflow-hidden rounded-2xl border border-[#e5e8f0] bg-snow text-left">
             <div className="px-7 pt-6"><img src="/logo.png" alt="Urban Box" className="w-[160px]" /></div>
             <div className="px-7 pt-5 pb-7 text-[#0B223D]">
                 <p className="text-[15px] text-[#475069]">Hola, {name}</p>
                 <h2 className="mt-2 text-[26px] font-bold leading-tight break-words">{o.title || 'Título de la oferta'}</h2>
                 <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-[#33475b] break-words">{o.body || 'Escribe el mensaje a la izquierda.'}</p>
-                {o.cta_url && <span className="mt-6 inline-block rounded-xl bg-[#177EF9] px-6 py-3.5 text-[15px] font-bold text-white">{o.cta_label || 'Ver oferta'}</span>}
+                {o.cta_url && <span className="mt-6 inline-block rounded-xl bg-[#177EF9] px-6 py-3.5 text-[15px] font-bold text-snow">{o.cta_label || 'Ver oferta'}</span>}
             </div>
             <div className="border-t border-[#eef1f6] px-7 py-4 text-xs leading-relaxed text-[#8a91a6]">
                 Recibes este correo porque tienes un casillero en Urban Box. <span className="underline">No quiero recibir ofertas</span>
@@ -109,7 +109,7 @@ const Offers = () => {
                             {busy === 'test' && <Loader2 size={16} className="animate-spin" />} Enviarme una prueba
                         </button>
                         <button type="submit" disabled={!ready || busy || !count}
-                            className="px-5 py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold disabled:opacity-40 flex items-center justify-center gap-2">
+                            className="px-5 py-3 rounded-xl bg-primary hover:bg-primary-glow text-snow font-bold disabled:opacity-40 flex items-center justify-center gap-2">
                             {busy === 'send' && <Loader2 size={16} className="animate-spin" />} Enviar a {count ?? '…'} cliente{count === 1 ? '' : 's'}
                         </button>
                     </div>

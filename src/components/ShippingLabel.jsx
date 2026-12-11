@@ -1,6 +1,7 @@
 import React from 'react';
 import { LogoMark } from './Logo';
 import { WAREHOUSE } from '../config/business';
+import { useT } from '../i18n/prefs';
 
 // Barras decorativas derivadas del texto (no es un código escaneable).
 const Bars = ({ text }) => {
@@ -14,7 +15,10 @@ const Bars = ({ text }) => {
 };
 
 // Etiqueta de envío Urban Box: la dirección de Miami del cliente con su casillero.
-const ShippingLabel = ({ name = 'Tu nombre', locker = 'BOXU 2001', className = '' }) => (
+const ShippingLabel = ({ name: given, locker = 'BOXU 2001', className = '' }) => {
+    const t = useT();
+    const name = given || t('Tu nombre');
+    return (
     <div className={`relative bg-[#F4F7FB] text-[#0B223D] rounded-2xl shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] overflow-hidden font-sans ${className}`}>
         {/* Cabecera */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#0B223D]">
@@ -37,8 +41,8 @@ const ShippingLabel = ({ name = 'Tu nombre', locker = 'BOXU 2001', className = '
                     <p>{WAREHOUSE.phone}</p>
                 </div>
             </div>
-            <div className="w-28 flex flex-col items-center justify-center gap-1 px-3 bg-[#0B223D] text-white">
-                <span className="text-[9px] font-bold tracking-[0.2em] text-white/60">CASILLERO</span>
+            <div className="w-28 flex flex-col items-center justify-center gap-1 px-3 bg-[#0B223D] text-snow">
+                <span className="text-[9px] font-bold tracking-[0.2em] text-snow/60">{t('CASILLERO')}</span>
                 <span className="font-brand font-extrabold text-2xl leading-none text-center break-all">{locker.replace(/\D/g, '') || '····'}</span>
                 <span className="text-[10px] font-bold text-[#177EF9]">BOXU</span>
             </div>
@@ -47,10 +51,11 @@ const ShippingLabel = ({ name = 'Tu nombre', locker = 'BOXU 2001', className = '
         <div className="px-5 pt-3 pb-4 border-t-2 border-[#0B223D]">
             <Bars text={`UB${locker}${name}`} />
             <div className="flex justify-between text-[10px] font-mono font-semibold mt-1 text-[#0B223D]/70">
-                <span>{locker}</span><span>AÉREO · 2–3 DÍAS</span>
+                <span>{locker}</span><span>{t('AÉREO · 2–3 DÍAS')}</span>
             </div>
         </div>
     </div>
-);
+    );
+};
 
 export default ShippingLabel;

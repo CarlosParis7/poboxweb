@@ -17,7 +17,7 @@ const LogoPreview = () => {
                     <LogoIntro key={`l${run}`} />
                 </div>
             </div>
-            <button onClick={() => setRun(r => r + 1)} className="fixed bottom-6 right-6 bg-primary hover:bg-primary-glow text-white font-bold px-6 py-3 rounded-xl">
+            <button onClick={() => setRun(r => r + 1)} className="fixed bottom-6 right-6 bg-primary hover:bg-primary-glow text-snow font-bold px-6 py-3 rounded-xl">
                 Repetir
             </button>
         </div>

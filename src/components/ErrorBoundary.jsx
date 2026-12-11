@@ -36,7 +36,7 @@ class ErrorBoundary extends React.Component {
         if (this.state.hasError && 'fallback' in this.props) return this.props.fallback;
         if (this.state.hasError) {
             return (
-                <div className="min-h-screen bg-[#020617] flex items-center justify-center p-6">
+                <div className="min-h-screen bg-background flex items-center justify-center p-6">
                     <div className="max-w-md w-full text-center space-y-6">
                         {/* Icon */}
                         <div className="mx-auto w-20 h-20 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
@@ -67,7 +67,7 @@ class ErrorBoundary extends React.Component {
                         <div className="flex gap-3 justify-center">
                             <button
                                 onClick={this.handleReset}
-                                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold transition-all shadow-lg shadow-primary/20"
+                                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-glow text-snow font-bold transition-all shadow-lg shadow-primary/20"
                             >
                                 <RefreshCw size={18} />
                                 Reintentar

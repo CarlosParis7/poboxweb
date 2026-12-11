@@ -23,7 +23,7 @@ const monthlyPaid = (invoices) => {
 };
 
 const Kpi = ({ icon: Icon, label, value, hint, to }) => (
-    <Link to={to} className="bg-[#0A1424] border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
+    <Link to={to} className="bg-surface-sunken border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
         <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
             <Icon size={18} className="text-primary" aria-hidden="true" />
@@ -70,7 +70,7 @@ const DashboardHome = () => {
                     <button onClick={() => openClientModal()} className="px-4 py-2.5 rounded-xl border border-white/10 text-white hover:bg-white/5 flex items-center gap-2 text-sm font-semibold">
                         <UserPlus size={16} /> Cliente
                     </button>
-                    <button onClick={() => openPackageModal(null)} className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-glow text-white flex items-center gap-2 text-sm font-semibold">
+                    <button onClick={() => openPackageModal(null)} className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-glow text-snow flex items-center gap-2 text-sm font-semibold">
                         <Plus size={16} /> Registrar paquete
                     </button>
                 </div>
@@ -84,7 +84,7 @@ const DashboardHome = () => {
             </div>
 
             <div className="grid lg:grid-cols-3 gap-6">
-                <section className="bg-[#0A1424] border border-white/10 rounded-2xl p-5">
+                <section className="bg-surface-sunken border border-white/10 rounded-2xl p-5">
                     <h2 className="text-white font-bold mb-4">Paquetes por estado</h2>
                     <ul className="space-y-3">
                         {PACKAGE_STATUSES.map(s => {
@@ -101,7 +101,7 @@ const DashboardHome = () => {
                     </ul>
                 </section>
 
-                <section className="lg:col-span-2 bg-[#0A1424] border border-white/10 rounded-2xl p-5">
+                <section className="lg:col-span-2 bg-surface-sunken border border-white/10 rounded-2xl p-5">
                     <h2 className="text-white font-bold mb-4">Cobrado por mes</h2>
                     <div className="h-56">
                         <ResponsiveContainer width="100%" height="100%">
@@ -118,7 +118,7 @@ const DashboardHome = () => {
                 </section>
             </div>
 
-            <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
+            <section className="bg-surface-sunken border border-white/10 rounded-2xl overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                     <h2 className="text-white font-bold">Últimos paquetes</h2>
                     <Link to="/app/packages" className="text-sm text-primary hover:text-white flex items-center gap-1">Ver todos <ArrowRight size={14} /></Link>

@@ -110,7 +110,7 @@ const PackageModal = ({ isOpen, onClose, initialData = null, onSave }) => {
                 </div>
 
                 <button type="submit" disabled={saving}
-                    className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-white font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60">
+                    className="w-full py-3 rounded-xl bg-primary hover:bg-primary-glow text-snow font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60">
                     {saving ? <Loader2 className="animate-spin" size={18} /> : isEdit ? 'Guardar cambios' : 'Guardar paquete'}
                 </button>
             </form>

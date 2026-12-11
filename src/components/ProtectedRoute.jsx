@@ -25,7 +25,7 @@ const ProtectedRoute = ({ allowedRoles, children }) => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#020617] flex items-center justify-center">
+            <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <Loader2 className="animate-spin text-primary" size={40} />
                     <p className="text-gray-400 text-sm font-medium">Verificando sesión...</p>

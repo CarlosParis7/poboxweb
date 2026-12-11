@@ -53,7 +53,7 @@ const Packages = () => {
                     <p className="text-text-muted">{packages.length} en total · cambia el estado y el cliente lo ve en su portal.</p>
                 </div>
                 <button onClick={() => openPackageModal(null)}
-                    className="bg-primary hover:bg-primary-glow text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(23,126,249,0.25)]">
+                    className="bg-primary hover:bg-primary-glow text-snow px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-[0_2px_12px_rgba(23,126,249,0.25)]">
                     <Plus size={18} /> Registrar paquete
                 </button>
             </div>
@@ -66,13 +66,13 @@ const Packages = () => {
                         className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/40" />
                 </div>
                 <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} aria-label="Filtrar por estado"
-                    className="bg-[#081325] text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    className="bg-surface-sunken text-white border border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/40">
                     <option value="">Todos los estados</option>
                     {PACKAGE_STATUSES.map(s => <option key={s}>{s}</option>)}
                 </select>
             </div>
 
-            <div className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
+            <div className="bg-surface-sunken border border-white/10 rounded-2xl overflow-hidden">
                 {loading ? (
                     <div className="flex justify-center py-20"><Loader2 className="animate-spin text-primary" size={28} /></div>
                 ) : visible.length === 0 ? (
@@ -111,7 +111,7 @@ const Packages = () => {
                                                 onChange={e => changeStatus(pkg, e.target.value)}
                                                 aria-label={`Estado de ${pkg.id}`}
                                                 className={`text-xs font-bold rounded-full border px-3 py-1.5 bg-transparent cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 ${STATUS_STYLES[pkg.status] || ''}`}>
-                                                {PACKAGE_STATUSES.map(s => <option key={s} className="bg-[#0A1424] text-white">{s}</option>)}
+                                                {PACKAGE_STATUSES.map(s => <option key={s} className="bg-surface-sunken text-white">{s}</option>)}
                                             </select>
                                         </td>
                                         <td className="py-3.5 px-5 text-right">

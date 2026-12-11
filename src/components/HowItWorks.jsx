@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { WAREHOUSE } from '../config/business';
 import { LogoMark } from './Logo';
+import { useT } from '../i18n/prefs';
 
 // Es una secuencia real (registro → compra → entrega), por eso lleva números.
 const steps = [
@@ -13,6 +14,7 @@ const steps = [
 const HowItWorks = () => {
     // La caja recorre la ruta al ritmo del scroll: horizontal en escritorio, vertical en móvil.
     const ref = useRef(null);
+    const t = useT();
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 55%'] });
     const p = useTransform(scrollYProgress, v => `${(v * 100).toFixed(2)}%`);
 
@@ -20,7 +22,7 @@ const HowItWorks = () => {
         <section id="como-funciona" className="py-20 md:py-32 relative">
             <div className="container mx-auto px-6 md:px-4 max-w-7xl">
                 <h2 className="font-display font-extrabold text-white text-[2.25rem] md:text-[3.25rem] leading-[1.02] tracking-[-0.03em] max-w-[16ch]">
-                    Así llega tu compra a Panamá
+                    {t('Así llega tu compra a Panamá')}
                 </h2>
 
                 <motion.ol ref={ref} style={{ '--p': p }} className="mt-14 md:mt-20 grid md:grid-cols-3 gap-12 md:gap-8 relative">
@@ -34,13 +36,13 @@ const HowItWorks = () => {
                     </li>
                     {steps.map((step, i) => (
                         <li key={step.title} className="relative flex md:block gap-5">
-                            <span className="relative z-10 shrink-0 w-10 h-10 rounded-full bg-primary text-white font-display font-extrabold text-lg flex items-center justify-center ring-8 ring-background">
+                            <span className="relative z-10 shrink-0 w-10 h-10 rounded-full bg-primary text-snow font-display font-extrabold text-lg flex items-center justify-center ring-8 ring-background">
                                 {i + 1}
                             </span>
                             <div className="md:mt-7">
-                                <p className="text-sm text-primary font-semibold">{step.place}</p>
-                                <h3 className="mt-1 font-display text-2xl font-bold text-white tracking-[-0.02em]">{step.title}</h3>
-                                <p className="mt-3 text-text-muted leading-relaxed max-w-[34ch]">{step.desc}</p>
+                                <p className="text-sm text-primary font-semibold">{t(step.place)}</p>
+                                <h3 className="mt-1 font-display text-2xl font-bold text-white tracking-[-0.02em]">{t(step.title)}</h3>
+                                <p className="mt-3 text-text-muted leading-relaxed max-w-[34ch]">{t(step.desc)}</p>
                             </div>
                         </li>
                     ))}

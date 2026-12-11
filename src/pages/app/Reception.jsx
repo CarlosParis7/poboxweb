@@ -118,7 +118,7 @@ const Reception = () => {
             <div role="tablist" className="inline-flex p-1 rounded-2xl bg-white/[0.04] border border-white/10">
                 {[['receive', 'Recibir en Miami'], ['status', 'Cambiar estado']].map(([m, label]) => (
                     <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => switchMode(m)}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${mode === m ? 'bg-primary text-white' : 'text-text-muted hover:text-white'}`}>{label}</button>
+                        className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${mode === m ? 'bg-primary text-snow' : 'text-text-muted hover:text-white'}`}>{label}</button>
                 ))}
             </div>
 
@@ -141,7 +141,7 @@ const Reception = () => {
             )}
 
             {step === 'tracking' ? (
-                <form onSubmit={onScan} className="bg-[#0A1424] border border-white/10 rounded-2xl p-6">
+                <form onSubmit={onScan} className="bg-surface-sunken border border-white/10 rounded-2xl p-6">
                     <label htmlFor="scan-tracking" className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">Número de guía</label>
                     <div className="relative">
                         <input id="scan-tracking" ref={trackingRef} value={tracking} onChange={e => setTracking(e.target.value)} readOnly={busy}
@@ -151,7 +151,7 @@ const Reception = () => {
                     <p className="text-xs text-text-muted mt-3">{mode === 'status' ? `Cada guía que escanees pasa a "${target}" al instante.` : 'Si la etiqueta no se lee, escribe la guía a mano y presiona Enter.'}</p>
                 </form>
             ) : (
-                <form onSubmit={onSave} className="bg-[#0A1424] border border-white/10 rounded-2xl p-6 space-y-5">
+                <form onSubmit={onSave} className="bg-surface-sunken border border-white/10 rounded-2xl p-6 space-y-5">
                     <div className="flex items-center justify-between gap-3">
                         <span className="font-mono text-xl text-white break-all">{tracking}</span>
                         <button type="button" onClick={reset} className="text-sm text-text-muted hover:text-white shrink-0">Cambiar guía</button>
@@ -189,14 +189,14 @@ const Reception = () => {
                         <input id="scan-desc" value={description} onChange={e => setDescription(e.target.value)} placeholder="Ej. zapatos, laptop…" className={`${big} text-base py-3`} />
                     </div>
 
-                    <button type="submit" disabled={busy || lockerUnknown} className="w-full py-4 rounded-2xl bg-primary hover:bg-primary-glow text-white text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50">
+                    <button type="submit" disabled={busy || lockerUnknown} className="w-full py-4 rounded-2xl bg-primary hover:bg-primary-glow text-snow text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50">
                         {busy ? <Loader2 className="animate-spin" /> : 'Guardar  ·  Enter'}
                     </button>
                 </form>
             )}
 
             {mode === 'status' && moved.length > 0 && (
-                <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
+                <section className="bg-surface-sunken border border-white/10 rounded-2xl overflow-hidden">
                     <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex justify-between">
                         <span>Actualizados en esta sesión</span>
                         <span className="text-text-muted font-normal">{moved.length} {moved.length === 1 ? 'paquete' : 'paquetes'}</span>
@@ -213,7 +213,7 @@ const Reception = () => {
             )}
 
             {mode === 'receive' && session.length > 0 && (
-                <section className="bg-[#0A1424] border border-white/10 rounded-2xl overflow-hidden">
+                <section className="bg-surface-sunken border border-white/10 rounded-2xl overflow-hidden">
                     <h2 className="px-5 py-4 border-b border-white/10 text-white font-bold flex justify-between">
                         <span>Recibidos en esta sesión</span>
                         <span className="text-text-muted font-normal">{session.length} {session.length === 1 ? 'paquete' : 'paquetes'} · {totalLb.toFixed(2)} lb</span>

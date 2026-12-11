@@ -3,6 +3,57 @@
 @tailwind utilities;
 
 @layer base {
+  /* Tema: oscuro por defecto; html.light lo cambia (ver src/i18n/prefs.jsx). Valores en "R G B". */
+  :root {
+    color-scheme: dark;
+    --ink: 255 255 255;
+    --bg: 5 12 23;
+    --surface: 14 24 40;
+    --surface-raised: 21 34 58;
+    --surface-sunken: 10 20 36;
+    --surface-well: 15 22 35;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-800: 31 41 55;
+    --text-main: 244 247 255;
+    --text-muted: 192 198 212;
+    --text-faint: 138 145 163;
+    --success: 52 211 153;
+    --danger: 251 113 133;
+  }
+  html.light {
+    color-scheme: light;
+    --ink: 11 34 61;
+    --bg: 244 247 251;
+    --surface: 255 255 255;
+    --surface-raised: 255 255 255;
+    --surface-sunken: 255 255 255;
+    --surface-well: 238 242 247;
+    --gray-300: 55 65 81;
+    --gray-400: 75 85 99;
+    --gray-500: 100 110 125;
+    --gray-600: 140 150 165;
+    --gray-800: 226 232 240;
+    --text-main: 11 34 61;
+    --text-muted: 71 80 105;
+    --text-faint: 105 115 135;
+    --success: 5 150 105;
+    --danger: 225 29 72;
+  }
+  /* Logos de tiendas: en claro, siluetas oscuras (varios PNG son blancos). */
+  html.light .brand-logo { filter: brightness(0) !important; }
+
+  /* Textos de estado (amber/emerald/red...) pensados para fondo oscuro: en claro, tonos más profundos. */
+  html.light :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400, .text-yellow-400) { color: #B45309; }
+  html.light :is(.text-emerald-200, .text-emerald-300, .text-emerald-400, .text-green-400) { color: #047857; }
+  html.light :is(.text-red-300, .text-red-400, .hover\:text-red-400:hover) { color: #BE123C; }
+  html.light :is(.text-blue-300, .text-blue-400) { color: #1D4ED8; }
+  html.light :is(.text-purple-300, .text-purple-400) { color: #7E22CE; }
+  html.light .text-cyan-400 { color: #0E7490; }
+  html.light .text-orange-400 { color: #C2410C; }
+
   html {
     scroll-behavior: smooth;
   }

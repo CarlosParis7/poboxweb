@@ -43,7 +43,7 @@ const AdminModal = ({ isOpen, onClose, title, subtitle, icon: Icon, children }) 
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="admin-modal-title"
-                className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#0A1424] border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl"
+                className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-surface-sunken border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl"
             >
                 <button onClick={onClose} aria-label="Cerrar" className="absolute top-4 right-4 p-2 rounded-full text-text-muted hover:text-white hover:bg-white/5 transition-colors">
                     <X size={18} />
