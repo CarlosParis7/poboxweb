@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import { Plane } from 'lucide-react';
 import { LogoMark } from './Logo';
 import { useT } from '../i18n/prefs';
 
@@ -12,26 +13,62 @@ const face = (w, h, transform, background, extra = {}) => ({
     position: 'absolute', left: '50%', top: '50%',
     width: `${w}em`, height: `${h}em`, marginLeft: `${-w / 2}em`, marginTop: `${-h / 2}em`,
     transform, background: `${kraft}, ${background}`,
-    boxShadow: 'inset 0 0 0 1px rgba(70,40,10,.18)',
+    boxShadow: 'inset 0 0 0 1px rgba(70,40,10,.18), inset 0 -2.5em 3em -1.5em rgba(60,30,5,.28)',
     backfaceVisibility: 'hidden',
     ...extra,
 });
 
 // Cinta azul con el nombre repetido.
 const Tape = ({ style, text = false }) => (
-    <div className="absolute overflow-hidden flex items-center justify-center bg-gradient-to-r from-[#1270E0] via-[#177EF9] to-[#1270E0]" style={style}>
+    <div className="absolute overflow-hidden flex items-center justify-center bg-gradient-to-r from-[#1270E0] via-[#2088FF] to-[#1270E0] shadow-[0_0_0_1px_rgba(0,40,110,.25)]" style={style}>
         {text && (
-            <span className="font-brand font-extrabold text-snow whitespace-nowrap tracking-[0.25em] -rotate-90" style={{ fontSize: '0.7em' }}>
-                URBAN BOX&nbsp;&nbsp;URBAN BOX
+            <span className="font-brand font-extrabold text-snow whitespace-nowrap tracking-[0.3em]" style={{ fontSize: '0.75em', writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+                URBAN BOX · URBAN BOX · URBAN BOX
             </span>
         )}
+    </div>
+);
+
+// Tinta navy impresa sobre el cartón, como una caja hecha a medida.
+const ink = { color: 'rgba(11,34,61,.82)', mixBlendMode: 'multiply' };
+
+// Marca impresa en el frente.
+const Print = () => (
+    <div className="absolute flex items-center" style={{ left: '1.2em', top: '2.95em', gap: '0.55em', ...ink }}>
+        <LogoMark className="h-[2.6em] w-auto" />
+        <div className="flex flex-col leading-none">
+            <span className="font-brand font-extrabold" style={{ fontSize: '1.15em', letterSpacing: '-0.01em' }}>URBAN BOX</span>
+            <span className="font-brand font-semibold" style={{ fontSize: '0.42em', letterSpacing: '0.28em', marginTop: '0.6em' }}>DEL MUNDO A PANAMÁ</span>
+        </div>
+    </div>
+);
+
+// Ruta impresa en el costado: Miami → Panamá, y los íconos de manejo.
+const Route = ({ fragile }) => (
+    <div className="absolute inset-0 flex flex-col font-brand font-extrabold" style={{ padding: '1.3em 1.2em', ...ink }}>
+        <div className="flex items-center" style={{ gap: '0.5em', fontSize: '0.95em' }}>
+            <span>MIA</span>
+            <span className="flex-1 border-t-[0.12em] border-dashed border-current opacity-70" />
+            <Plane className="h-[1em] w-[1em] rotate-45" strokeWidth={2.5} />
+            <span className="flex-1 border-t-[0.12em] border-dashed border-current opacity-70" />
+            <span>PTY</span>
+        </div>
+        <span className="font-semibold opacity-70" style={{ fontSize: '0.4em', letterSpacing: '0.3em', marginTop: '0.9em' }}>MIAMI, FL · PANAMÁ</span>
+        <div className="mt-auto flex items-end justify-between">
+            <span style={{ fontSize: '0.7em', letterSpacing: '0.14em', opacity: 0.6 }}>{fragile}</span>
+            <span className="flex" style={{ gap: '0.35em' }}>
+                {['↑↑', '☂', '🍷︎'].map(i => (
+                    <span key={i} className="grid place-items-center border-[0.1em] border-current rounded-[0.2em] opacity-60" style={{ width: '1.7em', height: '1.7em', fontSize: '0.7em' }}>{i}</span>
+                ))}
+            </span>
+        </div>
     </div>
 );
 
 // Etiqueta de envío pegada al frente.
 const Label = () => (
     <div className="absolute bg-[#F4F7FB] text-[#0B223D] rounded-[0.35em] shadow-[0_0.2em_0.5em_rgba(0,0,0,.25)] flex flex-col"
-        style={{ left: '1.1em', bottom: '1.1em', width: '7.6em', height: '5.2em', padding: '0.45em 0.55em', transform: 'rotate(-3deg)' }}>
+        style={{ right: '1em', bottom: '0.75em', width: '6.6em', height: '4.3em', padding: '0.45em 0.55em', transform: 'rotate(-2deg)' }}>
         <div className="flex items-center justify-between">
             <LogoMark className="h-[1.1em] w-auto text-[#0B223D]" />
             <span className="font-brand font-extrabold" style={{ fontSize: '0.62em' }}>MIA → PTY</span>
@@ -77,20 +114,23 @@ const FlyingBox = ({ className = '' }) => {
                     <div style={{ transformStyle: 'preserve-3d', transform: 'rotateX(-20deg) rotateY(-34deg) rotateZ(4deg)', width: `${W}em`, height: `${H}em`, position: 'relative' }}>
                         {/* Frente con la etiqueta */}
                         <div style={face(W, H, `translateZ(${half(D)})`, 'linear-gradient(180deg,#D7A86E,#C38F55)')}>
-                            <Tape style={{ left: `${W / 2 - 1.4}em`, top: 0, width: '2.8em', height: '2.6em' }} />
+                            <Tape style={{ left: `${W / 2 - 1.5}em`, top: 0, width: '3em', height: '2.6em' }} />
+                            <Print />
                             <Label />
                         </div>
                         {/* Atrás */}
                         <div style={face(W, H, `rotateY(180deg) translateZ(${half(D)})`, '#B9844C')} />
                         {/* Lado derecho, en sombra */}
                         <div style={face(D, H, `rotateY(90deg) translateZ(${half(W)})`, 'linear-gradient(180deg,#B98449,#A0703D)')}>
-                            <span className="absolute font-brand font-extrabold text-[#5a3a17]/35" style={{ left: '1em', top: '1em', fontSize: '0.8em', letterSpacing: '0.12em' }}>{t('FRÁGIL')} ↑↑</span>
+                            <Route fragile={t('FRÁGIL')} />
                         </div>
                         {/* Lado izquierdo */}
                         <div style={face(D, H, `rotateY(-90deg) translateZ(${half(W)})`, '#C18D53')} />
                         {/* Tapa: costura de las solapas y la cinta encima */}
-                        <div style={face(W, D, `rotateX(90deg) translateZ(${half(H)})`, 'linear-gradient(135deg,#E8BE86,#D4A367)')}>
-                            <Tape text style={{ left: `${W / 2 - 1.4}em`, top: 0, width: '2.8em', height: '100%' }} />
+                        <div style={face(W, D, `rotateX(90deg) translateZ(${half(H)})`, 'linear-gradient(135deg,#ECC48E,#D4A367)', { boxShadow: 'inset 0 0 0 1px rgba(255,240,210,.45)' })}>
+                            {/* Costura entre las dos solapas */}
+                            <div className="absolute top-0 bottom-0 left-1/2 w-[0.12em] bg-[rgba(90,55,20,.35)]" />
+                            <Tape text style={{ left: `${W / 2 - 1.5}em`, top: 0, width: '3em', height: '100%' }} />
                         </div>
                         {/* Base */}
                         <div style={face(W, D, `rotateX(-90deg) translateZ(${half(H)})`, '#8F6233')} />
