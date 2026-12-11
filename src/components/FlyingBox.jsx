@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useReducedMotion, useAnimate } from 'framer-motion';
-import { Plane } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion, useAnimate } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { Plane, ArrowRight } from 'lucide-react';
+import { RATES } from '../config/business';
+import { STORES } from '../config/stores';
 import { LogoMark } from './Logo';
 import { useT } from '../i18n/prefs';
 
@@ -79,6 +82,58 @@ const Label = () => (
     </div>
 );
 
+// Premio por spamear la caja: un producto al azar y lo que costaría traerlo.
+const PRIZES = [
+    ['🎧', 'Audífonos inalámbricos', 0.5, 'amazon'],
+    ['🎮', 'Control de videojuegos', 0.8, 'amazon'],
+    ['🎒', 'Mochila', 1.8, 'amazon'],
+    ['👗', 'Vestido de verano', 0.6, 'shein'],
+    ['💄', 'Set de maquillaje', 0.7, 'shein'],
+    ['⌚', 'Reloj inteligente', 0.4, 'aliexpress'],
+    ['🕶️', 'Lentes de sol', 0.3, 'aliexpress'],
+    ['📱', 'Funda para celular', 0.2, 'temu'],
+    ['💡', 'Tira de luces LED', 0.6, 'temu'],
+    ['👟', 'Tenis para correr', 2.5, 'nike'],
+    ['📷', 'Cámara instantánea', 1.5, 'ebay'],
+    ['🧢', 'Gorra', 0.4, 'ebay'],
+    ['🧸', 'Peluche gigante', 3, 'walmart'],
+    ['☕', 'Cafetera', 6, 'walmart'],
+];
+const SPAM = 5, WINDOW = 2500; // 5 clicks en 2.5 s
+
+const Prize = ({ prize, t }) => {
+    const [emoji, name, lb, slug] = prize;
+    const store = STORES.find(s => s.slug === slug)?.name;
+    return (
+        <motion.div
+            className="absolute left-1/2 z-10 w-[min(18rem,90vw)] pointer-events-auto"
+            style={{ bottom: 'calc(50% + 4em)', x: '-50%' }}
+            initial={{ opacity: 0, y: 70, scale: 0.3, rotate: -8 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: -2 }}
+            exit={{ opacity: 0, y: -20, scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+            role="status"
+        >
+            <div className="rounded-2xl bg-surface/95 backdrop-blur ring-1 ring-white/10 shadow-[0_20px_50px_-12px_rgba(0,0,0,.6)] p-4 text-left">
+                <p className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-primary">{t('¡Te salió un paquete!')}</p>
+                <div className="mt-2 flex items-center gap-3">
+                    <span className="text-4xl leading-none" aria-hidden="true">{emoji}</span>
+                    <div className="min-w-0">
+                        <p className="font-bold text-white leading-tight">{t(name)}</p>
+                        <p className="text-sm text-text-muted">{t('de {store}', { store })}</p>
+                    </div>
+                </div>
+                <p className="mt-3 text-sm text-text-muted">
+                    {t('~{lb} lb · traerlo te cuesta ~${cost}', { lb, cost: (lb * RATES.pound).toFixed(2) })}
+                </p>
+                <Link to={`/envios/${slug}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-glow">
+                    {t('Cómo comprar en {store}', { store })} <ArrowRight className="h-4 w-4" />
+                </Link>
+            </div>
+        </motion.div>
+    );
+};
+
 const FlyingBox = ({ className = '' }) => {
     const t = useT();
     const still = useReducedMotion();
@@ -100,6 +155,28 @@ const FlyingBox = ({ className = '' }) => {
     const [scope, animate] = useAnimate();
     const busy = useRef(false);
     const [hops, setHops] = useState(0);
+    // Si le dan muchos clicks seguidos, sale un producto al azar.
+    const clicks = useRef([]);
+    const [prize, setPrize] = useState(null);
+    useEffect(() => {
+        if (!prize) return;
+        const timer = setTimeout(() => setPrize(null), 7000);
+        return () => clearTimeout(timer);
+    }, [prize]);
+    const onClick = () => {
+        const now = Date.now();
+        clicks.current = [...clicks.current.filter(c => now - c < WINDOW), now];
+        if (clicks.current.length >= SPAM) {
+            clicks.current = [];
+            setPrize(p => {
+                let next;
+                do next = PRIZES[Math.floor(Math.random() * PRIZES.length)]; while (next === p);
+                return next;
+            });
+        }
+        hop();
+    };
+
     const hop = async () => {
         if (still || busy.current) return;
         busy.current = true;
@@ -116,26 +193,28 @@ const FlyingBox = ({ className = '' }) => {
     const half = (n) => `${n / 2}em`;
 
     return (
-        <div className={`relative grid place-items-center ${className}`} style={{ perspective: '120em' }} aria-hidden="true">
+        <div className={`relative grid place-items-center ${className}`} style={{ perspective: '120em' }}>
+            <AnimatePresence>{prize && <Prize key={prize[1]} prize={prize} t={t} />}</AnimatePresence>
+
             {/* Estelas: el paquete va volando */}
             {!still && [0, 1, 2, 3].map(i => (
-                <span key={i} className="flying-streak absolute h-[0.18em] rounded-full bg-gradient-to-l from-primary/70 to-transparent"
+                <span key={i} aria-hidden="true" className="flying-streak absolute h-[0.18em] rounded-full bg-gradient-to-l from-primary/70 to-transparent"
                     style={{ width: `${7 + (i % 2) * 4}em`, top: `${44 + i * 7}%`, right: '62%', animationDelay: `${i * 0.35}s` }} />
             ))}
 
             {/* Sombra en el piso, se achica cuando la caja sube */}
-            <div className={`absolute rounded-[50%] bg-primary/30 blur-2xl ${still ? '' : 'flying-shadow'}`} style={{ width: '15em', height: '2.2em', top: 'calc(50% + 9em)' }} />
+            <div aria-hidden="true" className={`absolute rounded-[50%] bg-primary/30 blur-2xl ${still ? '' : 'flying-shadow'}`} style={{ width: '15em', height: '2.2em', top: 'calc(50% + 9em)' }} />
 
             {/* Onda en el piso cuando aterriza */}
             {hops > 0 && (
-                <motion.span key={hops} className="absolute rounded-[50%] border-2 border-primary/70"
+                <motion.span key={hops} aria-hidden="true" className="absolute rounded-[50%] border-2 border-primary/70"
                     style={{ width: '14em', height: '2.6em', top: 'calc(50% + 8.6em)' }}
                     initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [0.4, 0.4, 1.9], opacity: [0, 0.9, 0] }}
                     transition={{ duration: 1.7, times: [0, 0.54, 1], ease: 'easeOut' }} />
             )}
 
-            <div className={still ? '' : 'flying-bob'} style={{ transformStyle: 'preserve-3d' }}>
-                <motion.div ref={scope} onClick={hop} className={still ? '' : 'pointer-events-auto cursor-pointer'} style={{ transformStyle: 'preserve-3d' }}>
+            <div className={still ? '' : 'flying-bob'} style={{ transformStyle: 'preserve-3d' }} aria-hidden="true">
+                <motion.div ref={scope} onClick={onClick} className="pointer-events-auto cursor-pointer touch-manipulation select-none" style={{ transformStyle: 'preserve-3d' }}>
                 <motion.div style={{ rotateY: tiltY, rotateX: tiltX, transformStyle: 'preserve-3d' }}>
                     <div style={{ transformStyle: 'preserve-3d', transform: 'rotateX(-20deg) rotateY(-34deg) rotateZ(4deg)', width: `${W}em`, height: `${H}em`, position: 'relative' }}>
                         {/* Frente con la etiqueta */}
